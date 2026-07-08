@@ -1,0 +1,166 @@
+{% extends "form/forms.html" %}
+
+
+<div class="form-content">
+{% block form_content %}
+
+
+    <!-- ─── TAB: POP-UPS ────────────────────────────────────────── -->
+    <div class="tab-panel active" id="panel-popups">
+      <div class="empty-card">
+
+        <!-- LEFT visual -->
+        <div class="empty-visual">
+          <div class="empty-visual-bg"></div>
+          <div class="ev-grid"></div>
+          <div class="ev-glow"></div>
+          <div class="ev-glow2"></div>
+          <div class="mockup-chrome">
+            <!-- chrome bar -->
+            <div class="mockup-bar">
+              <div class="mockup-dot" style="background:#ff5f57"></div>
+              <div class="mockup-dot" style="background:#ffbd2e"></div>
+              <div class="mockup-dot" style="background:#28ca41"></div>
+              <div class="mockup-tabs">
+                <div class="mockup-tab act">Pop-up form</div>
+                <div class="mockup-tab">Success</div>
+              </div>
+              <div style="display:flex;gap:5px;margin-left:auto">
+                <div style="padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.1);font-size:.6rem;color:rgba(255,255,255,.5);font-weight:600">Preview</div>
+                <div class="mockup-done">Done editing</div>
+              </div>
+            </div>
+
+            <!-- type selector -->
+            <div class="type-selector">
+              <div style="font-size:.58rem;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.08em;margin-right:4px;white-space:nowrap;align-self:center">Popup type</div>
+              <div class="type-opt sel">
+                <svg width="13" height="10" viewBox="0 0 20 14" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="18" height="12" rx="2"/></svg>
+              </div>
+              <div class="type-opt">
+                <svg width="10" height="13" viewBox="0 0 14 20" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="12" height="18" rx="2"/></svg>
+              </div>
+              <div class="type-opt">
+                <svg width="13" height="7" viewBox="0 0 20 10" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="18" height="8" rx="2"/></svg>
+              </div>
+              <div class="type-opt">
+                <svg width="8" height="13" viewBox="0 0 12 20" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="10" height="18" rx="2"/></svg>
+              </div>
+            </div>
+
+            <!-- body -->
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="ms-label">Background style</div>
+                <div class="ms-row">
+                  <div class="ms-swatch" style="background:#fff"></div>
+                  <div class="ms-text">#ffffff</div>
+                </div>
+                <div style="margin:4px 0 2px"><div class="ms-label">Width</div></div>
+                <div class="ms-input" style="position:relative">
+                  <div style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:.55rem;color:rgba(255,255,255,.35)">500px</div>
+                </div>
+                <div style="margin:4px 0 2px"><div class="ms-label">Corners</div></div>
+                <div class="ms-row" style="gap:4px">
+                  <div class="ms-toggle on"></div>
+                  <div class="ms-input" style="flex:1;height:12px;background:rgba(255,255,255,.12);border-radius:2px"></div>
+                  <div class="ms-text">8px</div>
+                </div>
+                <div style="margin:4px 0 2px"><div class="ms-label">Popup layout</div></div>
+                <div class="ms-row" style="gap:3px">
+                  <div class="ms-tag active">Default</div>
+                  <div class="ms-tag">Boxed</div>
+                </div>
+                <div style="margin:6px 0 2px"><div class="ms-label">Shadow</div></div>
+                <div class="ms-toggle-row">
+                  <div class="ms-text">Enable shadow</div>
+                  <div class="ms-toggle"></div>
+                </div>
+              </div>
+              <div class="mockup-canvas">
+                <!-- popup card preview -->
+                <div class="popup-preview">
+                  <div class="pp-close">
+                    <svg width="7" height="7" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/></svg>
+                  </div>
+                  <div class="pp-header">
+                    <h4>🎉 Special Offer!</h4>
+                    <p>Subscribe for 20% off your first order</p>
+                  </div>
+                  <div class="pp-body">
+                    <div style="font-size:.6rem;font-weight:700;color:var(--sub);margin-bottom:3px">Your email address</div>
+                    <div class="pp-input"></div>
+                    <div class="pp-btn">Subscribe &amp; Get Discount</div>
+                    <div style="font-size:.52rem;color:var(--muted);text-align:center;margin-top:5px">No spam · Unsubscribe anytime</div>
+                  </div>
+                </div>
+                <!-- floating label -->
+                <div style="position:absolute;bottom:12px;right:12px;background:rgba(24,71,237,.8);color:#fff;font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:5px;backdrop-filter:blur(4px)">Live preview</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT description -->
+        <div class="empty-desc">
+          <div class="ed-eyebrow ed-eyebrow--free">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Available on Free plan
+          </div>
+          <h2 class="ed-title">Create your first<br>pop-up form</h2>
+          <p class="ed-desc">Capture subscriber sign-ups at the perfect moment. Design beautiful pop-ups and schedule exactly when they appear to maximize conversions.</p>
+
+          <div class="ed-features">
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--blue-lt);color:var(--blue)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              </div>
+              <div class="ed-feat-text">Choose from <strong>multiple pop-up types</strong> — modals, floating bars, slide-boxes &amp; full-screen</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--green-lt);color:var(--green)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="ed-feat-text">Set <strong>trigger timing</strong> based on scroll depth, time on page, or exit intent</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--purple-lt);color:var(--purple)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              </div>
+              <div class="ed-feat-text">Design with <strong>pre-built templates</strong> or start from scratch with full control</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--amber-lt);color:var(--amber)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="ed-feat-text">Track <strong>conversion rates</strong> and A/B test variants to optimize performance</div>
+            </div>
+          </div>
+
+          <div class="ed-actions">
+            <button class="btn-create btn-create--green" onclick="showToast('Opening pop-up builder…')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Create pop-up
+            </button>
+            <a href="#" class="btn-learn">
+              Learn more
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Avg. 3.2% conversion rate
+            </div>
+            <div class="stat-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+              GDPR compliant
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+{% endblock %}
+</div>

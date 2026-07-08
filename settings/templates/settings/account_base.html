@@ -1,0 +1,43 @@
+{% extends "settings/base_settings.html" %}
+
+{% block contents %}
+
+<h1 class="stg-section-title">Account settings</h1>
+<p class="stg-section-sub">
+    Manage your organization info, time zone and branding preferences.
+</p>
+
+<div class="stg-tabs">
+
+    <a href="{% url 'settings:account_profile' %}"
+    class="stg-tab {% if active_tab == 'company' %}active{% endif %}">
+        Company profile
+    </a>
+
+    <a href="{% url 'settings:default_settings' %}"
+       class="stg-tab {% if active_tab == 'defaults' %}active{% endif %}">
+       Default settings
+    </a>
+
+    <a href="{% url 'settings:ecommerce' %}"
+       class="stg-tab {% if active_tab == 'ecommerce' %}active{% endif %}">
+       E-commerce
+    </a>
+
+    <a href="{% url 'settings:domain' %}"
+        class="stg-tab {% if active_tab == 'domain' %}active{% endif %}">
+        Domains
+    </a>
+
+    <a href="{% url 'settings:tracking' %}"
+       class="stg-tab {% if active_tab == 'tracking' %}active{% endif %}">
+       Link tracking
+    </a>
+
+</div>
+
+<!-- CHILD PAGE CONTENT GOES HERE -->
+{% block account_content %}
+{% endblock %}
+
+{% endblock contents %}

@@ -1,0 +1,409 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+
+  <!-- STEP INDICATOR -->
+  <div class="campaign-steps">
+
+    <div class="step-item done">
+      <span class="step-num">
+        <i class="fas fa-check"></i>
+      </span>
+      <span class="step-label">Details</span>
+    </div>
+
+    <div class="step-connector step-connector--done"></div>
+
+    <div class="step-item active">
+      <span class="step-num">2</span>
+      <span class="step-label">Content</span>
+    </div>
+
+    <div class="step-connector"></div>
+
+    <div class="step-item">
+      <span class="step-num">3</span>
+      <span class="step-label">Review & Schedule</span>
+    </div>
+
+  </div>
+
+  <div class="step-line">
+    <div class="step-line-fill"></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+
+    <a href="{% url 'campaigns:campaign_content' campaign_id=campaign.id %}" class="tab">
+      Start from Scratch
+    </a>
+
+    <a href="{% url 'campaigns:campaign_templates' campaign_id=campaign.id %}" class="tab active">
+      Templates
+    </a>
+
+  </div>
+
+  <!-- HEADER -->
+  <div class="tmpl-header">
+
+    <div class="tmpl-heading">
+      <h2>Choose a Template</h2>
+      <p>Pick one, customize it inside the editor, then send.</p>
+    </div>
+
+    <div class="tmpl-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="promotional">Promotional</button>
+      <button class="filter-btn" data-filter="newsletter">Newsletter</button>
+      <button class="filter-btn" data-filter="onboarding">Onboarding</button>
+      <button class="filter-btn" data-filter="transactional">Transactional</button>
+    </div>
+
+  </div>
+
+  <!-- TEMPLATE GRID -->
+  <div class="templates-grid">
+
+    <!-- PRODUCT LAUNCH -->
+    <div class="tmpl-card" data-category="promotional">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render">
+
+          <div class="tr-header product-bg">
+            <div class="product-title">🚀 Product Launch</div>
+          </div>
+
+          <div class="tr-body">
+
+            <div class="tr-hero product-hero">
+              Hero Image
+            </div>
+
+            <div class="tr-line tr-line--title"></div>
+            <div class="tr-line"></div>
+            <div class="tr-line short"></div>
+
+            <div class="tr-btn product-btn"></div>
+
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('product_launch')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('product_launch')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Product Launch</span>
+        <span class="tmpl-cat promotional">Promotional</span>
+      </div>
+
+    </div>
+
+    <!-- NEWSLETTER -->
+    <div class="tmpl-card" data-category="newsletter">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render newsletter-bg">
+
+          <div class="newsletter-inner">
+            <h3>📰 Weekly Newsletter</h3>
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('newsletter')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('newsletter')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Weekly Newsletter</span>
+        <span class="tmpl-cat newsletter">Newsletter</span>
+      </div>
+
+    </div>
+
+    <!-- WELCOME -->
+    <div class="tmpl-card" data-category="onboarding">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render welcome-bg">
+
+          <div class="newsletter-inner">
+            <h3>👋 Welcome Email</h3>
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('welcome')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('welcome')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Welcome Email</span>
+        <span class="tmpl-cat onboarding">Onboarding</span>
+      </div>
+
+    </div>
+
+    <!-- BLACK FRIDAY -->
+    <div class="tmpl-card" data-category="promotional">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render">
+
+          <div class="tr-header" style="background:#000;padding:24px;text-align:center;">
+            <div style="color:#facc15;font-size:1.4rem;font-weight:900;">
+              BLACK FRIDAY
+            </div>
+          </div>
+
+          <div class="tr-body">
+
+            <div style="background:#111827;height:70px;border-radius:12px;margin-bottom:14px;"></div>
+
+            <div class="tr-line tr-line--title"></div>
+            <div class="tr-line"></div>
+            <div class="tr-line short"></div>
+
+            <div class="tr-btn" style="background:#facc15;"></div>
+
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('black_friday')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('black_friday')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Black Friday</span>
+        <span class="tmpl-cat promotional">Promotional</span>
+      </div>
+
+    </div>
+
+    <!-- WEBINAR -->
+    <div class="tmpl-card" data-category="newsletter">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render">
+
+          <div style="background:#4f46e5;padding:24px;text-align:center;">
+            <div style="font-size:2rem;">🎤</div>
+            <div style="color:#fff;font-weight:800;margin-top:6px;">
+              Webinar Invite
+            </div>
+          </div>
+
+          <div class="tr-body">
+
+            <div class="tr-line tr-line--title"></div>
+            <div class="tr-line"></div>
+            <div class="tr-line short"></div>
+
+            <div class="tr-btn" style="background:#4f46e5;"></div>
+
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('webinar')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('webinar')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Webinar Invite</span>
+        <span class="tmpl-cat newsletter">Newsletter</span>
+      </div>
+
+    </div>
+
+    <!-- PASSWORD RESET -->
+    <div class="tmpl-card" data-category="transactional">
+
+      <div class="tmpl-preview">
+
+        <div class="tmpl-render">
+
+          <div style="background:#ef4444;padding:24px;text-align:center;">
+            <div style="font-size:2rem;">🔒</div>
+            <div style="color:#fff;font-weight:800;margin-top:6px;">
+              Password Reset
+            </div>
+          </div>
+
+          <div class="tr-body">
+
+            <div class="tr-line tr-line--title"></div>
+            <div class="tr-line"></div>
+            <div class="tr-line short"></div>
+
+            <div class="tr-btn" style="background:#ef4444;"></div>
+
+          </div>
+
+        </div>
+
+        <div class="tmpl-overlay">
+
+          <button class="tmpl-preview-btn" onclick="previewTemplate('password_reset')">
+            <i class="fas fa-eye"></i>
+            Preview
+          </button>
+
+          <button class="tmpl-use-btn" onclick="useTemplate('password_reset')">
+            Use Template
+            <i class="fas fa-arrow-right"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="tmpl-info">
+        <span class="tmpl-name">Password Reset</span>
+        <span class="tmpl-cat transactional">Transactional</span>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="preview-modal-backdrop" id="previewBackdrop">
+
+  <div class="preview-modal">
+
+    <div class="preview-modal-header">
+
+      <h3 id="previewModalTitle">
+        Template Preview
+      </h3>
+
+      <button class="preview-close-btn" onclick="closePreview()">
+        <i class="fas fa-times"></i>
+      </button>
+
+    </div>
+
+    <div class="preview-modal-body">
+
+      <!-- PHONE -->
+      <div class="phone-frame">
+        <div class="phone-screen" id="phoneScreen"></div>
+      </div>
+
+      <!-- DESKTOP -->
+      <div class="desktop-frame">
+
+        <div class="desktop-bar">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="desktop-screen" id="desktopScreen"></div>
+
+      </div>
+
+    </div>
+
+    <div class="preview-modal-footer">
+
+      <button class="btn-outline-modal" onclick="closePreview()">
+        Close
+      </button>
+
+      <button class="btn-solid-modal" id="useThisBtn">
+        Use This Template
+        <i class="fas fa-arrow-right"></i>
+      </button>
+
+    </div>
+
+  </div>
+
+<!-- DJANGO DATA -->
+<script>
+window.campaignData = {
+  useTemplateUrl: "{% url 'campaigns:use_template' campaign.id %}",
+  csrfToken: "{{ csrf_token }}"
+};
+</script>
+
+<script src="{% static 'js/templates-data.js' %}"></script>
+<script src="{% static 'js/campaign-templates.js' %}"></script>
+
+{% endblock %}

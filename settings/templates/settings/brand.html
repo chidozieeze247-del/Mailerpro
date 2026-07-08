@@ -1,0 +1,43 @@
+{% extends "settings/base_settings.html" %}
+{% block contents %}
+    <!-- BRAND -->
+    <div class="stg-section" id="sec-brand">
+      <h1 class="stg-section-title">Brand styles</h1>
+      <p class="stg-section-sub">Your brand colors and logo used as defaults in email templates.</p>
+      <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+        {% csrf_token %}<input type="hidden" name="section" value="brand">
+        <div class="stg-card">
+          <div class="stg-card-head"><h2>Brand identity</h2><p>Colors and logo used as defaults in your email templates.</p></div>
+          <div class="stg-fields">
+            <div class="stg-row"><div class="stg-field">
+              <label>Brand logo</label>
+              <div class="stg-upload" onclick="this.querySelector('input').click()">
+                <div class="stg-upload-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                </div>
+                <p>Drag &amp; drop your logo or <strong>click to upload</strong></p>
+                <span>PNG, JPG or SVG — max 2 MB — 200×60 px recommended</span>
+                <input type="file" name="logo" accept="image/*" hidden>
+              </div>
+            </div></div>
+            <div class="stg-row stg-row--2">
+              <div class="stg-field">
+                <label>Primary colour</label>
+                <div class="stg-color-wrap"><input type="color" class="stg-color-swatch" value="{{ settings.brand_color|default:'#2563eb' }}"><input type="text" class="stg-color-hex" value="{{ settings.brand_color|default:'#2563eb' }}" maxlength="7"></div>
+              </div>
+              <div class="stg-field">
+                <label>Secondary colour</label>
+                <div class="stg-color-wrap"><input type="color" class="stg-color-swatch" value="{{ settings.secondary_color|default:'#10b981' }}"><input type="text" class="stg-color-hex" value="{{ settings.secondary_color|default:'#10b981' }}" maxlength="7"></div>
+              </div>
+            </div>
+            <div class="stg-row"><div class="stg-field">
+              <label>Default font</label>
+              <select name="font"><option>Inter</option><option>Roboto</option><option>Open Sans</option><option>Lato</option><option>Montserrat</option><option>Georgia (Serif)</option></select>
+            </div></div>
+          </div>
+        </div>
+        <div class="stg-save-row"><button type="submit" class="btn-primary">Save brand styles</button></div>
+      </form>
+    </div>
+
+{% endblock contents %}

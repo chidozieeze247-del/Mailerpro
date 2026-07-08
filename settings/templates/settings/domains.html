@@ -1,0 +1,24 @@
+{% extends "settings/account_base.html" %}
+
+{% block account_content %}
+    <!-- DOMAINS -->
+    <div class="stg-section" id="sec-domains">
+      <h1 class="stg-section-title">Domains</h1>
+      <p class="stg-section-sub">Verify your sending domains to improve email deliverability.</p>
+      <div class="stg-card">
+        <div class="stg-card-head stg-card-head--row">
+          <div><h2>Verified domains</h2><p>Add and verify your sending domains.</p></div>
+          <button type="button" class="btn-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Domain
+          </button>
+        </div>
+        <div class="stg-empty">
+          <div class="stg-empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
+          <h3>No domains verified yet</h3>
+          <p>Verifying your domain builds trust with email providers and improves inbox placement rates.</p>
+        </div>
+      </div>
+    </div>
+
+{% endblock account_content %}

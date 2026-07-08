@@ -1,0 +1,742 @@
+{% extends "layout.html" %}
+{% load static %}
+
+
+{% block contents %}
+    
+<div class="main-content">
+
+<!-- Dashboard Title -->
+<div class="dashboard-title">
+    <h1>Dashboard</h1>
+</div>
+
+<!-- ================= ONBOARDING CARD ================= -->
+
+<div class="onboarding-card">
+
+    <!-- HEADER -->
+    <div class="onboarding-header">
+
+    <div class="header-text">
+        <h2>Let’s get you started</h2>
+        <p>Complete these steps to unlock your full dashboard.</p>
+    </div>
+
+    <div class="onboarding-visual">
+        <img src="{% static 'images/email-send-icon.svg' %}">
+    </div>
+
+</div>
+
+<div class="progress-wrapper">
+    <span>{{ completed_steps }} / {{ steps|length }} completed</span>
+    <span class="progress-percent">{{ progress_percent }}%</span>
+
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ progress_percent }}%;"></div>
+    </div>
+</div>
+
+    <!-- STEPS -->
+    <div class="onboarding-list">
+
+        {% for step in steps %}
+
+        <div class="onboarding-item {% if step.done %}done{% endif %}">
+
+            <div class="icon">
+                {% if step.done %}
+                    <i class="fa-solid fa-check"></i>
+                {% else %}
+                    <span>{{ forloop.counter }}</span>
+                {% endif %}
+            </div>
+
+            <div class="content">
+
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.description }}</p>
+
+                <div class="action-area">
+
+                    {% if step.done %}
+                        <span class="badge done-badge">Completed</span>
+                    {% else %}
+                        {% if step.url %}
+                            <a href="{% url step.url %}" class="btn-primary">
+                                {{ step.button }}
+                            </a>
+                        {% else %}
+                            <button class="btn-secondary">
+                                {{ step.button }}
+                            </button>
+                        {% endif %}
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+
+
+  <!-- ── WELCOME HEADER ── -->
+  <div class="db-welcome">
+    <div class="db-welcome-left">
+      <div class="db-greeting">
+        <span id="dbGreeting">Good morning</span>,
+        <strong>{{ first_name|default:request.user.username }}</strong> 👋
+      </div>
+      <p class="db-welcome-sub">
+        Here's what's happening with your account today.
+      </p>
+    </div>
+    <div class="db-welcome-right">
+      <div class="db-date-range">
+        <button class="db-drp active" data-range="30">30D</button>
+        <button class="db-drp" data-range="7">7D</button>
+        <button class="db-drp" data-range="90">90D</button>
+      </div>
+      <button class="db-export-btn" id="dbExportBtn">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SUBSCRIBER STATS
+  ══════════════════════════════════ -->
+  <div class="db-section">
+
+    <div class="db-section-hd">
+      <h2>Performance Overview</h2>
+      <select class="db-select" id="perfRange">
+        <option value="30">Last 30 days</option>
+        <option value="7">Last 7 days</option>
+        <option value="90">This quarter</option>
+        <option value="365">This year</option>
+      </select>
+    </div>
+
+    <div class="db-stats-grid">
+
+      <div class="db-stat-card db-stat-card--blue">
+        <div class="db-stat-icon"><i class="fas fa-users"></i></div>
+        <div class="db-stat-body">
+          <div class="db-stat-label">Total Subscribers</div>
+          <div class="db-stat-val"
+               data-target="{{ total_subscribers|default:0 }}"
+               data-format="number">0</div>
+          <div class="db-stat-change {% if subscriber_change >= 0 %}up{% else %}down{% endif %}">
+            <i class="fas fa-arrow-{% if subscriber_change >= 0 %}up{% else %}down{% endif %}"></i>
+            {{ subscriber_change|default:0 }}% vs last period
+          </div>
+        </div>
+        {% if total_subscribers == 0 %}
+        <a href="{% url 'subscribers:subscribers' %}" class="db-stat-cta">
+          Add your first subscriber →
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="db-stat-card db-stat-card--green">
+        <div class="db-stat-icon"><i class="fas fa-user-plus"></i></div>
+        <div class="db-stat-body">
+          <div class="db-stat-label">New Today</div>
+          <div class="db-stat-val"
+               data-target="{{ subscribers_today|default:0 }}"
+               data-format="number">0</div>
+          <div class="db-stat-change {% if subscribers_today > 0 %}up{% else %}neutral{% endif %}">
+            {% if subscribers_today > 0 %}
+            <i class="fas fa-arrow-up"></i> {{ subscribers_today }} joined today
+            {% else %}
+            No new subscribers today yet
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="db-stat-card db-stat-card--purple">
+        <div class="db-stat-icon"><i class="fas fa-calendar-plus"></i></div>
+        <div class="db-stat-body">
+          <div class="db-stat-label">New Last 30 Days</div>
+          <div class="db-stat-val"
+               data-target="{{ new_subscribers_30|default:0 }}"
+               data-format="number">0</div>
+          <div class="db-stat-change {% if new_subscribers_30 > 0 %}up{% else %}neutral{% endif %}">
+            {% if new_subscribers_30 > 0 %}
+            <i class="fas fa-arrow-up"></i> Growing steadily
+            {% else %}
+            Start promoting your signup form
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="db-stat-card db-stat-card--amber">
+        <div class="db-stat-icon"><i class="fas fa-user-minus"></i></div>
+        <div class="db-stat-body">
+          <div class="db-stat-label">Unsubscribed</div>
+          <div class="db-stat-val"
+               data-target="{{ total_unsubscribed|default:0 }}"
+               data-format="number">0</div>
+          <div class="db-stat-change {% if total_unsubscribed == 0 %}up{% else %}down{% endif %}">
+            {% if total_unsubscribed == 0 %}
+            <i class="fas fa-check"></i> None — great retention!
+            {% else %}
+            <i class="fas fa-arrow-down"></i> {{ unsubscribe_rate|default:0 }}% unsubscribe rate
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Subscriber Growth Chart -->
+    <div class="db-chart-card">
+      <div class="db-chart-hd">
+        <div>
+          <h3>Subscriber Growth</h3>
+          <p>New subscribers over time</p>
+        </div>
+        <div class="db-chart-legend">
+          <span class="db-dot" style="background:#005bff"></span> New Subscribers
+          <span class="db-dot" style="background:#ef4444"></span> Unsubscribes
+        </div>
+      </div>
+      {% if total_subscribers == 0 %}
+      <div class="db-chart-empty">
+        <i class="fas fa-chart-line"></i>
+        <h4>No subscriber data yet</h4>
+        <p>Your subscriber growth chart will appear here once people start joining your list.</p>
+        <a href="{% url 'subscribers:subscribers' %}" class="db-empty-action">Add Subscribers →</a>
+      </div>
+      {% else %}
+      <canvas id="subscriberChart" height="280"></canvas>
+      {% endif %}
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       CAMPAIGN ANALYTICS
+  ══════════════════════════════════ -->
+  <div class="db-section">
+
+    <div class="db-section-hd">
+      <h2>Campaign Performance</h2>
+      <a href="{% url 'campaigns:campaigns' %}" class="db-view-all">View all campaigns →</a>
+    </div>
+
+    <div class="db-metrics-grid">
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#e8f0ff;color:#005bff">
+          <i class="fas fa-bullhorn"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ total_campaigns|default:0 }}"
+             data-format="number">0</div>
+        <div class="db-metric-lbl">Campaigns Sent</div>
+      </div>
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#dcfce7;color:#10b981">
+          <i class="fas fa-paper-plane"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ total_emails_sent|default:0 }}"
+             data-format="number">0</div>
+        <div class="db-metric-lbl">Emails Sent</div>
+      </div>
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#f3e8ff;color:#8b5cf6">
+          <i class="fas fa-envelope-open"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ avg_open_rate|default:0 }}"
+             data-format="pct">0%</div>
+        <div class="db-metric-lbl">Avg Open Rate</div>
+      </div>
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#fef3c7;color:#f59e0b">
+          <i class="fas fa-mouse-pointer"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ avg_click_rate|default:0 }}"
+             data-format="pct">0%</div>
+        <div class="db-metric-lbl">Avg Click Rate</div>
+      </div>
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#cffafe;color:#06b6d4">
+          <i class="fas fa-percentage"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ avg_ctr|default:0 }}"
+             data-format="pct">0%</div>
+        <div class="db-metric-lbl">Click-to-Open</div>
+      </div>
+
+      <div class="db-metric">
+        <div class="db-metric-icon" style="background:#fee2e2;color:#ef4444">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="db-metric-val"
+             data-target="{{ spam_rate|default:0 }}"
+             data-format="pct">0.0%</div>
+        <div class="db-metric-lbl">Spam Complaints</div>
+      </div>
+
+    </div>
+
+    <!-- Campaign Engagement Chart -->
+    <div class="db-chart-card">
+      <div class="db-chart-hd">
+        <div>
+          <h3>Campaign Engagement</h3>
+          <p>Opens and clicks across your recent campaigns</p>
+        </div>
+        <div class="db-chart-legend">
+          <span class="db-dot" style="background:#005bff"></span> Sent
+          <span class="db-dot" style="background:#10b981"></span> Opened
+          <span class="db-dot" style="background:#8b5cf6"></span> Clicked
+        </div>
+      </div>
+      {% if total_campaigns == 0 %}
+      <div class="db-chart-empty">
+        <i class="fas fa-envelope-open-text"></i>
+        <h4>No campaigns sent yet</h4>
+        <p>Send your first campaign to see engagement data here.</p>
+        <a href="{% url 'campaigns:campaign_type' %}" class="db-empty-action">Create Campaign →</a>
+      </div>
+      {% else %}
+      <canvas id="campaignChart" height="280"></canvas>
+      {% endif %}
+    </div>
+
+    <!-- Recent Campaigns Table -->
+    {% if recent_campaigns %}
+    <div class="db-table-card">
+      <div class="db-table-hd">
+        <h3>Recent Campaigns</h3>
+        <a href="{% url 'campaigns:campaigns' %}" class="db-view-all">See all →</a>
+      </div>
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>Campaign</th>
+            <th>Status</th>
+            <th>Sent</th>
+            <th>Open Rate</th>
+            <th>Click Rate</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for campaign in recent_campaigns %}
+          <tr>
+            <td>
+              <div class="db-camp-name">{{ campaign.campaign_name|default:"Untitled" }}</div>
+              <div class="db-camp-sub">{{ campaign.subject_line|default:"—" }}</div>
+            </td>
+            <td>
+              <span class="db-status db-status--{{ campaign.status }}">
+                {{ campaign.get_status_display|default:campaign.status }}
+              </span>
+            </td>
+            <td class="db-num">{{ campaign.sent_count|default:"—" }}</td>
+            <td>
+              <div class="db-rate-row">
+                <div class="db-rate-bar">
+                  <div class="db-rate-fill" style="width:{{ campaign.open_rate|default:0 }}%;background:#10b981"></div>
+                </div>
+                <span>{{ campaign.open_rate|default:0 }}%</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-rate-row">
+                <div class="db-rate-bar">
+                  <div class="db-rate-fill" style="width:{{ campaign.click_rate|default:0 }}%;background:#005bff"></div>
+                </div>
+                <span>{{ campaign.click_rate|default:0 }}%</span>
+              </div>
+            </td>
+            <td class="db-date">
+              {{ campaign.sent_at|date:"M d, Y"|default:campaign.created_at|date:"M d, Y" }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+  </div>
+
+
+  <!-- ══════════════════════════════════
+       GROWTH TOOLS
+  ══════════════════════════════════ -->
+  <div class="db-section">
+
+    <div class="db-section-hd">
+      <h2>Growth Tools</h2>
+    </div>
+
+    <div class="db-tools-grid">
+
+      <div class="db-tool-card">
+        <div class="db-tool-icon" style="background:#e8f0ff;color:#005bff">
+          <i class="fas fa-robot"></i>
+        </div>
+        <h3>Automation</h3>
+        <p>Create automated journeys that send emails based on subscriber behavior and triggers.</p>
+        <div class="db-tool-stat">
+          <span class="db-tool-stat-val">{{ total_automations|default:0 }}</span>
+          <span class="db-tool-stat-lbl">active automations</span>
+        </div>
+        <a href="{% url 'automation:automation' %}" class="db-tool-btn">
+          {% if total_automations == 0 %}Create Automation{% else %}Manage Automations{% endif %}
+        </a>
+      </div>
+
+      <div class="db-tool-card">
+        <div class="db-tool-icon" style="background:#dcfce7;color:#10b981">
+          <i class="fas fa-wpforms"></i>
+        </div>
+        <h3>Signup Forms</h3>
+        <p>Build signup forms to capture leads and grow your subscriber list faster.</p>
+        <div class="db-tool-stat">
+          <span class="db-tool-stat-val">{{ total_forms|default:0 }}</span>
+          <span class="db-tool-stat-lbl">forms created</span>
+        </div>
+        <a href="#" class="db-tool-btn">
+          {% if total_forms == 0 %}Create Form{% else %}Manage Forms{% endif %}
+        </a>
+      </div>
+
+      <div class="db-tool-card">
+        <div class="db-tool-icon" style="background:#f3e8ff;color:#8b5cf6">
+          <i class="fas fa-globe"></i>
+        </div>
+        <h3>Landing Pages</h3>
+        <p>Launch simple landing pages that convert visitors into subscribers instantly.</p>
+        <div class="db-tool-stat">
+          <span class="db-tool-stat-val">{{ total_sites|default:0 }}</span>
+          <span class="db-tool-stat-lbl">pages published</span>
+        </div>
+        <a href="#" class="db-tool-btn">
+          {% if total_sites == 0 %}Create Landing Page{% else %}Manage Pages{% endif %}
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Growth Sources Chart -->
+    <div class="db-chart-card">
+      <div class="db-chart-hd">
+        <div>
+          <h3>Growth Sources</h3>
+          <p>Where your subscribers are coming from</p>
+        </div>
+      </div>
+      {% if total_subscribers == 0 %}
+      <div class="db-chart-empty">
+        <i class="fas fa-chart-pie"></i>
+        <h4>No data yet</h4>
+        <p>Your subscriber source breakdown will appear here once you start growing your list.</p>
+      </div>
+      {% else %}
+      <canvas id="growthChart" height="240"></canvas>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div><!-- /.main-content -->
+
+
+
+
+
+
+{% comment %} Floating chat button {% endcomment %}
+<!-- Customer Support -->
+<div class="support-widget">
+
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+            MailerPro Support
+            <span onclick="toggleChat()">×</span>
+        </div>
+
+        <div class="chat-body">
+            <p class="bot">👋 Hi there! How can we help?</p>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" placeholder="Type a message...">
+            <button>Send</button>
+        </div>
+    </div>
+
+    <button class="chat-button" onclick="toggleChat()">
+        💬
+    </button>
+
+</div>
+
+
+
+
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ── GREETING BASED ON TIME ──
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning'
+                 : hour < 17 ? 'Good afternoon'
+                 : 'Good evening';
+  const el = document.getElementById('dbGreeting');
+  if (el) el.textContent = greeting;
+
+  // ── COUNTER ANIMATION ──
+  document.querySelectorAll('[data-target]').forEach(function (el) {
+    const target = parseFloat(el.dataset.target) || 0;
+    const format = el.dataset.format || 'number';
+    const duration = 1000;
+    const steps    = 50;
+    const step     = target / steps;
+    let   current  = 0;
+    let   count    = 0;
+
+    const timer = setInterval(function () {
+      current = Math.min(current + step, target);
+      count++;
+      if (format === 'pct') {
+        el.textContent = current.toFixed(1) + '%';
+      } else {
+        el.textContent = Math.floor(current).toLocaleString();
+      }
+      if (count >= steps) clearInterval(timer);
+    }, duration / steps);
+  });
+
+  // ── DATE RANGE BUTTONS ──
+  document.querySelectorAll('.db-drp').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.db-drp').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ── CHART CONFIG ──
+  const tooltipConfig = {
+    backgroundColor: '#0f172a',
+    titleColor: '#fff',
+    bodyColor: 'rgba(255,255,255,0.75)',
+    padding: 12,
+    cornerRadius: 10,
+  };
+
+  // ── SUBSCRIBER GROWTH CHART ──
+  const subChartEl = document.getElementById('subscriberChart');
+  if (subChartEl) {
+    // Use real data from Django if available, else demo
+    const subLabels = {{ subscriber_chart_labels|safe|default:'["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]' }};
+    const subNew    = {{ subscriber_chart_new|safe|default:'[0,0,0,0,0,0,0,0,0,0,0,0]' }};
+    const subUnsub  = {{ subscriber_chart_unsub|safe|default:'[0,0,0,0,0,0,0,0,0,0,0,0]' }};
+
+    new Chart(subChartEl, {
+      type: 'line',
+      data: {
+        labels: subLabels,
+        datasets: [
+          {
+            label: 'New Subscribers',
+            data: subNew,
+            borderColor: '#005bff',
+            backgroundColor: 'rgba(0,91,255,0.06)',
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#005bff',
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Unsubscribes',
+            data: subUnsub,
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239,68,68,0.04)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#ef4444',
+            pointRadius: 3,
+            pointHoverRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipConfig, mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
+          y: {
+            grid: { color: '#f1f5f9' },
+            ticks: { font: { size: 11 }, color: '#94a3b8' },
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+  }
+
+  // ── CAMPAIGN ENGAGEMENT CHART ──
+  const campChartEl = document.getElementById('campaignChart');
+  if (campChartEl) {
+    const campLabels = {{ campaign_chart_labels|safe|default:'["No campaigns yet"]' }};
+    const campSent   = {{ campaign_chart_sent|safe|default:'[0]' }};
+    const campOpened = {{ campaign_chart_opened|safe|default:'[0]' }};
+    const campClicked = {{ campaign_chart_clicked|safe|default:'[0]' }};
+
+    new Chart(campChartEl, {
+      type: 'bar',
+      data: {
+        labels: campLabels,
+        datasets: [
+          {
+            label: 'Sent',
+            data: campSent,
+            backgroundColor: 'rgba(0,91,255,0.75)',
+            borderRadius: 5,
+            borderSkipped: false,
+          },
+          {
+            label: 'Opened',
+            data: campOpened,
+            backgroundColor: 'rgba(16,185,129,0.75)',
+            borderRadius: 5,
+            borderSkipped: false,
+          },
+          {
+            label: 'Clicked',
+            data: campClicked,
+            backgroundColor: 'rgba(139,92,246,0.75)',
+            borderRadius: 5,
+            borderSkipped: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipConfig }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
+          y: {
+            grid: { color: '#f1f5f9' },
+            ticks: { font: { size: 11 }, color: '#94a3b8' },
+            beginAtZero: true,
+          }
+        }
+      }
+    });
+  }
+
+  // ── GROWTH SOURCES CHART ──
+  const growthEl = document.getElementById('growthChart');
+  if (growthEl) {
+    const growthLabels = {{ growth_source_labels|safe|default:'["Manual","Forms","Import","API"]' }};
+    const growthData   = {{ growth_source_data|safe|default:'[1,0,0,0]' }};
+
+    new Chart(growthEl, {
+      type: 'doughnut',
+      data: {
+        labels: growthLabels,
+        datasets: [{
+          data: growthData,
+          backgroundColor: ['#005bff','#10b981','#8b5cf6','#f59e0b'],
+          borderWidth: 0,
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            display: true,
+            position: 'right',
+            labels: { font: { size: 12, weight: '600' }, color: '#64748b', padding: 16 }
+          },
+          tooltip: {
+            ...tooltipConfig,
+            callbacks: {
+              label: function (ctx) {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct   = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
+                return ' ' + ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ── EXPORT CSV ──
+  document.getElementById('dbExportBtn').addEventListener('click', function () {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Total Subscribers', '{{ total_subscribers|default:0 }}'],
+      ['New Today', '{{ subscribers_today|default:0 }}'],
+      ['New Last 30 Days', '{{ new_subscribers_30|default:0 }}'],
+      ['Total Unsubscribed', '{{ total_unsubscribed|default:0 }}'],
+      ['Total Campaigns', '{{ total_campaigns|default:0 }}'],
+      ['Total Emails Sent', '{{ total_emails_sent|default:0 }}'],
+      ['Avg Open Rate', '{{ avg_open_rate|default:0 }}%'],
+      ['Avg Click Rate', '{{ avg_click_rate|default:0 }}%'],
+    ];
+
+    const csv  = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'mailerpro-dashboard-{{ request.user.username }}.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+});
+</script>
+{% endblock scripts %}
+{% load static %}
+{% endblock contents %}
+
+
+

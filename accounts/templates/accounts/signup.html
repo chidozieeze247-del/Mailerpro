@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+{% load socialaccount %}
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MailPro — Create Your Account</title>
+  <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> 
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <header>
+    <div class="logo">Mail<span>Pro</span></div>
+    <a href="{% url 'login' %}">Log In</a>
+  </header>
+
+  <main>
+    <section class="signup-panel">
+      <div class="signup-card">
+        <h1>Create Your MailPro Account</h1>
+        <p>Join thousands of professionals automating their email campaigns with AI precision.</p>
+
+    <form method="POST" action="{% url 'signup' %}">
+    {% csrf_token %}
+
+    <!-- First name -->
+    <label for="id_first_name">First Name</label>
+    <input type="text" id="id_first_name" name="first_name" placeholder="Emmanuel" class="input-field" required>
+
+    <!-- Middle name (optional) -->
+    <label for="id_middle_name">Middle Name</label>
+    <input type="text" id="id_middle_name" name="middle_name" placeholder="Eze" class="input-field">
+
+    <!-- Last name -->
+    <label for="id_last_name">Last Name</label>
+    <input type="text" id="id_last_name" name="last_name" placeholder="Chiedozie" class="input-field" required>
+
+    <!-- Username -->
+    <label for="id_username">Username</label>
+    <input type="text" id="id_username" name="username" placeholder="username" class="input-field" required>
+
+    <!-- Email -->
+    <label for="id_email">Email Address</label>
+    <input type="email" id="id_email" name="email" placeholder="mailerpro@g.com" class="input-field" required>
+
+    <!-- Password -->
+    <!-- Password -->
+<label for="id_password1">Password</label>
+
+<div class="password-box">
+    <input
+        type="password"
+        id="id_password1"
+        name="password1"
+        placeholder="••••••••"
+        class="input-field"
+        required
+    >
+
+    <i class="fa-solid fa-eye toggle-password"
+       data-target="id_password1"></i>
+</div>
+
+
+<!-- Confirm Password -->
+<label for="id_password2">Confirm Password</label>
+
+    <div class="password-box">
+        <input type="password" id="id_password2" name="password2" placeholder="••••••••" class="input-field"required>
+        <i class="fa-solid fa-eye toggle-password"
+        data-target="id_password2"></i>
+    </div>
+
+    <!-- Terms checkbox -->
+    <div class="terms">
+        <input type="checkbox" id="id_terms" class="checkbox-field" required>
+        <label for="id_terms">I agree to the Terms & Privacy Policy</label>
+    </div>
+    <div class="social-divider">
+    <span class="social-divider-text">or sign up with</span>
+</div>
+
+<div class="social-buttons">
+
+        <a href="{% provider_login_url 'google' %}" class="social-btn google-btn">
+            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
+            Sign in with Google
+        </a>
+
+    <a href="{% provider_login_url 'github' %}" class="social-btn github-btn">
+        <i class="fa-brands fa-github"></i>
+        Sign in with GitHub
+    </a>
+
+</div>
+<button class="btn-primary" type="submit">
+    Create Account
+</button>
+
+<div class="alt-action">
+    Already have an account? <a href="{% url 'login' %}">Log in</a>
+</div>
+</form>
+
+
+      </div>
+    </section>
+
+    <section class="visual-panel">
+
+    <span class="visual-tag">
+        🚀 Join 12,000+ Growing Businesses
+    </span>
+
+    <h2>
+        Start Growing Your Audience<br>
+        With Smarter Email Marketing.
+    </h2>
+
+    <p class="visual-text">
+        Create your free MailPro account today and start sending beautiful,
+        high-converting email campaigns in minutes. No technical skills
+        required. Just powerful automation, AI, and results.
+    </p>
+
+    <div class="visual-features">
+
+        <div class="feature-item">
+            <span class="feature-icon">🎁</span>
+            <div>
+                <strong>Free to Get Started</strong>
+                <small>Create your account in under 60 seconds. No credit card required.</small>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-icon">⚡</span>
+            <div>
+                <strong>Launch Your First Campaign Today</strong>
+                <small>Import contacts, design emails, and start reaching customers immediately.</small>
+            </div>
+        </div>
+
+        <div class="feature-item">
+            <span class="feature-icon">🤖</span>
+            <div>
+                <strong>Powered by AI</strong>
+                <small>Generate better subject lines, personalized emails, and smarter automations effortlessly.</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+  </main>
+
+  <footer>
+    © 2025 MailPro Inc. • All rights reserved
+  </footer>
+
+
+
+
+
+<script>
+
+document.querySelectorAll(".toggle-password").forEach(icon => {
+
+    icon.addEventListener("click", () => {
+
+        const input = document.getElementById(
+            icon.dataset.target
+        );
+
+        if(input.type === "password"){
+
+            input.type = "text";
+
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+
+        }else{
+
+            input.type = "password";
+
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+
+        }
+
+    });
+
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+{% extends "settings/account_base.html" %}
+
+{% block account_content %}
+
+<!-- Company / Organization Settings Panel -->
+<div class="stg-panel active" id="tab-company">
+
+  <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+    {% csrf_token %}
+    <input type="hidden" name="section" value="account">
+
+    <!-- ORGANIZATION INFO -->
+    <div class="stg-card">
+      <div class="stg-card-head">
+        <h2>Organization information</h2>
+        <p>
+          This helps us build your email footers to comply with CAN-SPAM and international anti-spam laws.
+        </p>
+      </div>
+
+      <div class="stg-fields">
+
+        <!-- Company Name -->
+        <div class="stg-row">
+          <div class="stg-field">
+            <label>Company / Organization name <span class="stg-req">*</span></label>
+            <input
+              type="text"
+              name="company_name"
+              value="{{ settings.company_name|default:request.user.get_full_name }}"
+              placeholder="Your company name"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Website -->
+        <div class="stg-row">
+          <div class="stg-field">
+            <label>Website URL</label>
+            <input
+              type="url"
+              name="website"
+              value="{{ settings.website|default:'' }}"
+              placeholder="https://yourwebsite.com"
+            >
+            <span class="stg-hint">Used in your email footer</span>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="stg-row">
+          <div class="stg-field">
+            <label>Street Address <span class="stg-req">*</span></label>
+            <input
+              type="text"
+              name="address"
+              value="{{ settings.address|default:'' }}"
+              placeholder="123 Main Street"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- City + State -->
+        <div class="stg-row stg-row--2">
+
+          <div class="stg-field">
+            <label>City <span class="stg-req">*</span></label>
+            <input
+              type="text"
+              name="city"
+              value="{{ settings.city|default:'' }}"
+              placeholder="City"
+              required
+            >
+          </div>
+
+          <div class="stg-field">
+            <label>State / Province</label>
+            <input
+              type="text"
+              name="state"
+              value="{{ settings.state|default:'' }}"
+              placeholder="State"
+            >
+          </div>
+
+        </div>
+
+        <!-- Country + ZIP -->
+        <div class="stg-row stg-row--2">
+
+          <div class="stg-field">
+            <label>Country <span class="stg-req">*</span></label>
+            <select name="country" required>
+              <option value="">Select country</option>
+
+              <option value="NG" {% if settings.country == 'NG' %}selected{% endif %}>🇳🇬 Nigeria</option>
+              <option value="US" {% if settings.country == 'US' %}selected{% endif %}>🇺🇸 United States</option>
+              <option value="GB" {% if settings.country == 'GB' %}selected{% endif %}>🇬🇧 United Kingdom</option>
+              <option value="CA" {% if settings.country == 'CA' %}selected{% endif %}>🇨🇦 Canada</option>
+              <option value="AU" {% if settings.country == 'AU' %}selected{% endif %}>🇦🇺 Australia</option>
+              <option value="GH" {% if settings.country == 'GH' %}selected{% endif %}>🇬🇭 Ghana</option>
+              <option value="KE" {% if settings.country == 'KE' %}selected{% endif %}>🇰🇪 Kenya</option>
+              <option value="ZA" {% if settings.country == 'ZA' %}selected{% endif %}>🇿🇦 South Africa</option>
+              <option value="DE" {% if settings.country == 'DE' %}selected{% endif %}>🇩🇪 Germany</option>
+              <option value="FR" {% if settings.country == 'FR' %}selected{% endif %}>🇫🇷 France</option>
+              <option value="IN" {% if settings.country == 'IN' %}selected{% endif %}>🇮🇳 India</option>
+              <option value="BR" {% if settings.country == 'BR' %}selected{% endif %}>🇧🇷 Brazil</option>
+
+            </select>
+          </div>
+
+          <div class="stg-field">
+            <label>ZIP / Postal Code</label>
+            <input
+              type="text"
+              name="zip"
+              value="{{ settings.zip|default:'' }}"
+              placeholder="ZIP code"
+            >
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TIME SETTINGS -->
+    <div class="stg-card">
+      <div class="stg-card-head">
+        <h2>Time</h2>
+        <p>Current time: <strong id="stgClock">—</strong></p>
+      </div>
+
+      <div class="stg-fields">
+
+        <div class="stg-row stg-row--2">
+
+          <div class="stg-field">
+            <label>Time zone</label>
+            <select name="timezone">
+
+              <option value="UTC" {% if settings.timezone == "UTC" %}selected{% endif %}>UTC (+00:00)</option>
+              <option value="Africa/Lagos" {% if settings.timezone == "Africa/Lagos" %}selected{% endif %}>Africa/Lagos (+01:00)</option>
+              <option value="Africa/Cairo" {% if settings.timezone == "Africa/Cairo" %}selected{% endif %}>Africa/Cairo (+02:00)</option>
+              <option value="Africa/Nairobi" {% if settings.timezone == "Africa/Nairobi" %}selected{% endif %}>Africa/Nairobi (+03:00)</option>
+              <option value="Europe/London" {% if settings.timezone == "Europe/London" %}selected{% endif %}>Europe/London (+00:00)</option>
+              <option value="Europe/Paris" {% if settings.timezone == "Europe/Paris" %}selected{% endif %}>Europe/Paris (+01:00)</option>
+              <option value="America/New_York" {% if settings.timezone == "America/New_York" %}selected{% endif %}>America/New York (-05:00)</option>
+              <option value="America/Los_Angeles" {% if settings.timezone == "America/Los_Angeles" %}selected{% endif %}>America/Los Angeles (-08:00)</option>
+              <option value="Asia/Dubai" {% if settings.timezone == "Asia/Dubai" %}selected{% endif %}>Asia/Dubai (+04:00)</option>
+              <option value="Asia/Kolkata" {% if settings.timezone == "Asia/Kolkata" %}selected{% endif %}>Asia/Kolkata (+05:30)</option>
+              <option value="Asia/Singapore" {% if settings.timezone == "Asia/Singapore" %}selected{% endif %}>Asia/Singapore (+08:00)</option>
+
+            </select>
+          </div>
+
+          <div class="stg-field">
+            <label>Time format</label>
+            <select name="time_format">
+              <option value="24h" {% if settings.time_format == "24h" %}selected{% endif %}>24-hour (14:30:00)</option>
+              <option value="12h" {% if settings.time_format == "12h" %}selected{% endif %}>12-hour (2:30 PM)</option>
+            </select>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BRANDING -->
+    <div class="stg-card">
+      <div class="stg-card-head">
+        <h2>MailerPro branding</h2>
+        <p>Show "Sent with MailerPro" at the bottom of your emails, forms and landing pages.</p>
+      </div>
+
+      <div class="stg-card-pad">
+        <label class="stg-toggle">
+          <input
+            type="checkbox"
+            name="show_branding"
+            {% if settings.show_branding %}checked{% endif %}
+          >
+          <span class="stg-toggle-track"></span>
+        </label>
+
+        <span style="font-size:.85rem;font-weight:600;color:var(--text)">
+          Show MailerPro branding
+        </span>
+      </div>
+    </div>
+
+    <!-- SAVE -->
+    <div class="stg-save-row">
+      <button type="submit" class="btn-primary">Save changes</button>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock account_content %}

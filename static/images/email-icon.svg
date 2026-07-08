@@ -1,0 +1,45 @@
+<svg width="420" height="260" viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Background Glow -->
+  <circle cx="210" cy="130" r="120" fill="#EEF2FF" opacity="0.6"></circle>
+
+  <!-- EMAIL ICON (SENDING) -->
+  <rect x="60" y="90" width="70" height="50" rx="10" fill="#6366F1"></rect>
+  <path d="M70 105 L95 123 L120 105" stroke="white" stroke-width="3" fill="none"></path>
+
+  <!-- ARROW 1 -->
+  <path d="M140 115 C170 115, 170 115, 190 115" stroke="#8B5CF6" stroke-width="3"></path>
+  <polygon points="190,115 180,108 180,122" fill="#8B5CF6"></polygon>
+
+  <!-- SUBSCRIBERS NODE -->
+  <circle cx="230" cy="115" r="30" fill="#10B981"></circle>
+  <circle cx="220" cy="110" r="4" fill="white"></circle>
+  <circle cx="240" cy="110" r="4" fill="white"></circle>
+  <path d="M215 125 Q230 140 245 125" stroke="white" stroke-width="3" fill="none"></path>
+
+  <!-- ARROW 2 -->
+  <path d="M270 115 C300 115, 300 115, 320 115" stroke="#F59E0B" stroke-width="3"></path>
+  <polygon points="320,115 310,108 310,122" fill="#F59E0B"></polygon>
+
+  <!-- AUTOMATION GEAR -->
+  <circle cx="350" cy="115" r="28" fill="#F59E0B"></circle>
+  <path d="M350 95 L355 105 L366 107 L358 115 L360 126 L350 120 L340 126 L342 115 L334 107 L345 105 Z" fill="white"></path>
+
+  <!-- ANALYTICS CHART -->
+  <rect x="170" y="170" width="120" height="60" rx="12" fill="#111827" opacity="0.9"></rect>
+
+  <polyline points="180,210 200,195 220,205 240,185 270,195" stroke="#60A5FA" stroke-width="3" fill="none"></polyline>
+
+  <circle cx="180" cy="210" r="3" fill="#60A5FA"></circle>
+  <circle cx="200" cy="195" r="3" fill="#60A5FA"></circle>
+  <circle cx="220" cy="205" r="3" fill="#60A5FA"></circle>
+  <circle cx="240" cy="185" r="3" fill="#60A5FA"></circle>
+  <circle cx="270" cy="195" r="3" fill="#60A5FA"></circle>
+
+  <!-- FLOATING DOTS -->
+  <circle cx="100" cy="40" r="3" fill="#6366F1" opacity="0.6"></circle>
+  <circle cx="140" cy="30" r="2" fill="#8B5CF6" opacity="0.5"></circle>
+  <circle cx="320" cy="40" r="3" fill="#F59E0B" opacity="0.5"></circle>
+  <circle cx="360" cy="70" r="2" fill="#10B981" opacity="0.5"></circle>
+
+</svg>

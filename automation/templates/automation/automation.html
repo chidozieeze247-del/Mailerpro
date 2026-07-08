@@ -1,0 +1,193 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+
+<div class="main-content atn-page">
+
+  <!-- ══════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════ -->
+  <div class="atn-page-header">
+    <h1 class="atn-page-title">Automations</h1>
+  </div>
+
+  <!-- ══════════════════════════════════
+       EMPTY STATE — shown when no automations
+  ══════════════════════════════════ -->
+  {% if not automations %}
+  <div class="atn-empty-wrap">
+
+    <!-- Left: Workflow preview illustration -->
+    <div class="atn-preview-panel">
+      <div class="atn-preview-inner">
+
+        <!-- Workflow mock -->
+        <div class="atn-wf-mock">
+          <div class="atn-wf-trigger">
+            <i class="fas fa-user-plus"></i>
+            <span>When subscriber joins a group <strong>Website subscribers</strong></span>
+          </div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-add"><i class="fas fa-plus"></i></div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-email-mock">
+            <div class="atn-wf-email-bar"></div>
+            <div class="atn-wf-email-bar short"></div>
+            <div class="atn-wf-email-bar"></div>
+          </div>
+          <div class="atn-wf-step-label">Welcome</div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-add"><i class="fas fa-plus"></i></div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-step">
+            <i class="fas fa-clock"></i>
+            <span>Wait 7 day(s)</span>
+          </div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-add"><i class="fas fa-plus"></i></div>
+          <div class="atn-wf-line"></div>
+          <div class="atn-wf-step">
+            <i class="fas fa-envelope-open"></i>
+            <span>Welcome was opened</span>
+          </div>
+        </div>
+
+        <!-- Stats panel overlay -->
+        <div class="atn-stats-overlay">
+          <div class="atn-stats-name">
+            Automation 1
+            <span class="atn-stats-toggle"></span>
+          </div>
+          <div class="atn-stats-row">
+            <div class="atn-stat-item">
+              <div class="atn-stat-val">0</div>
+              <div class="atn-stat-lbl">Completed</div>
+            </div>
+            <div class="atn-stat-item">
+              <div class="atn-stat-val">0</div>
+              <div class="atn-stat-lbl">Queue</div>
+            </div>
+          </div>
+          <div class="atn-stats-btn">View workflow activity</div>
+          <div class="atn-stats-divider"></div>
+          <div class="atn-stat-full">
+            <div class="atn-stat-full-lbl">Total emails sent</div>
+            <div class="atn-stat-full-val">0</div>
+          </div>
+          <div class="atn-stats-row small">
+            <div>
+              <div class="atn-stat-lbl">Avg. open rate</div>
+              <div class="atn-stat-val-sm">—</div>
+            </div>
+            <div>
+              <div class="atn-stat-lbl">Avg. click rate</div>
+              <div class="atn-stat-val-sm">—</div>
+            </div>
+          </div>
+          <div class="atn-stats-row small">
+            <div>
+              <div class="atn-stat-lbl">Subscribe rate</div>
+              <div class="atn-stat-val-sm">—</div>
+            </div>
+            <div>
+              <div class="atn-stat-lbl">Avg. bounce rate</div>
+              <div class="atn-stat-val-sm">—</div>
+            </div>
+          </div>
+          <div class="atn-stats-btn">View full report</div>
+        </div>
+
+        <!-- Play icon -->
+        <div class="atn-play-btn">
+          <i class="fas fa-play"></i>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right: CTA -->
+    <div class="atn-empty-cta">
+      <h2>Create your first automation</h2>
+      <p>Set it up once, and let it do all the work! Build engagement with workflows that automatically send emails based on subscribers' actions.</p>
+      <ul class="atn-feature-list">
+        <li><i class="fas fa-circle-dot"></i> Automate welcome emails, anniversaries, birthdays and more</li>
+        <li><i class="fas fa-circle-dot"></i> Use link triggers to activate email workflows</li>
+        <li><i class="fas fa-circle-dot"></i> Tag subscribers to create new groups and segments</li>
+        <li><i class="fas fa-circle-dot"></i> Guide customers through every step of their journey</li>
+        <li><i class="fas fa-circle-dot"></i> Sell more products with abandoned cart emails</li>
+      </ul>
+      <div class="atn-cta-btns">
+        <a href="{% url 'automation:choose_template' %}" class="atn-btn-create">
+          Create
+        </a>
+        <a href="#" class="atn-btn-learn">Learn more</a>
+      </div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════
+       EXISTING AUTOMATIONS LIST
+       shown when automations exist
+  ══════════════════════════════════ -->
+  {% if automations %}
+  <div class="atn-list-header">
+    <div class="atn-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Search automations..." id="atnSearch">
+    </div>
+    <a href="{% url 'automation:choose_template' %}" class="atn-btn-create">
+      <i class="fas fa-plus"></i> Create automation
+    </a>
+  </div>
+
+  <div class="atn-list">
+    {% for atn in automations %}
+    <div class="atn-list-card">
+      <div class="atn-list-card-left">
+        <div class="atn-list-icon"><i class="fas fa-robot"></i></div>
+        <div class="atn-list-info">
+          <div class="atn-list-name">{{ atn.name }}</div>
+          <div class="atn-list-trigger">Trigger: {{ atn.trigger_label }}</div>
+        </div>
+      </div>
+      <div class="atn-list-stats">
+        <div class="atn-list-stat"><div class="atn-list-stat-val">{{ atn.completed }}</div><div class="atn-list-stat-lbl">Completed</div></div>
+        <div class="atn-list-stat"><div class="atn-list-stat-val">{{ atn.queue }}</div><div class="atn-list-stat-lbl">Queue</div></div>
+        <div class="atn-list-stat"><div class="atn-list-stat-val">{{ atn.open_rate }}%</div><div class="atn-list-stat-lbl">Open rate</div></div>
+      </div>
+      <div class="atn-list-card-right">
+        <label class="atn-toggle-pill">
+          <input type="checkbox" {% if atn.active %}checked{% endif %}>
+          <span class="atn-toggle-track"></span>
+        </label>
+        <a href="#" class="atn-list-edit-btn"><i class="fas fa-pen"></i></a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const search = document.getElementById('atnSearch');
+  if (search) {
+    search.addEventListener('input', function () {
+      const q = this.value.toLowerCase();
+      document.querySelectorAll('.atn-list-card').forEach(function (card) {
+        const name = card.querySelector('.atn-list-name')?.textContent.toLowerCase() || '';
+        card.style.display = name.includes(q) ? '' : 'none';
+      });
+    });
+  }
+});
+</script>
+{% endblock scripts %}
+
+{% endblock contents %}

@@ -1,0 +1,32 @@
+<svg width="400" height="260" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+
+  <!-- Soft background blob -->
+  <rect x="40" y="30" width="320" height="200" rx="30" fill="#EEF2FF"></rect>
+
+  <!-- Email card -->
+  <rect x="120" y="70" width="160" height="100" rx="16" fill="#6366F1"></rect>
+
+  <!-- Envelope lines -->
+  <path d="M140 95 L200 130 L260 95" stroke="white" stroke-width="4" fill="none"></path>
+  <path d="M140 95 L140 145 L260 145 L260 95" stroke="white" stroke-width="4" fill="none"></path>
+
+  <!-- Small sender dot -->
+  <circle cx="90" cy="130" r="18" fill="#10B981"></circle>
+  <circle cx="85" cy="125" r="3" fill="white"></circle>
+  <circle cx="95" cy="125" r="3" fill="white"></circle>
+  <path d="M82 138 Q90 146 98 138" stroke="white" stroke-width="3" fill="none"></path>
+
+  <!-- Arrow flow -->
+  <path d="M110 130 L120 130" stroke="#8B5CF6" stroke-width="3"></path>
+  <polygon points="120,130 114,126 114,134" fill="#8B5CF6"></polygon>
+
+  <!-- Automation gear -->
+  <circle cx="310" cy="130" r="22" fill="#F59E0B"></circle>
+  <path d="M310 115 L314 122 L322 124 L316 130 L318 138 L310 134 L302 138 L304 130 L298 124 L306 122 Z" fill="white"></path>
+
+  <!-- Bottom analytics line -->
+  <rect x="120" y="190" width="160" height="40" rx="10" fill="#111827"></rect>
+
+  <polyline points="130,220 160,205 190,215 220,200 250,210" stroke="#60A5FA" stroke-width="3" fill="none"></polyline>
+
+</svg>

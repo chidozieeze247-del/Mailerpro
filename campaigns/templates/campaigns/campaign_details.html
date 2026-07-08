@@ -1,0 +1,676 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+
+<div class="main-content">
+
+  <!-- ══════════════════════════════════
+       STEP INDICATOR
+  ══════════════════════════════════ -->
+ <div class="campaign-steps">
+
+  <!-- STEP 1 -->
+  <div class="step-item
+      {% if current_step == 1 %}active{% elif current_step > 1 %}done{% endif %}">
+      
+      <span class="step-num">
+        {% if current_step > 1 %}
+          <i class="fas fa-check"></i>
+        {% else %}
+          1
+        {% endif %}
+      </span>
+
+      <span class="step-label">Details</span>
+  </div>
+
+  <div class="step-connector"></div>
+
+  <!-- STEP 2 -->
+  <div class="step-item
+      {% if current_step == 2 %}active{% elif current_step > 2 %}done{% endif %}">
+
+      <span class="step-num">
+        {% if current_step > 2 %}
+          <i class="fas fa-check"></i>
+        {% else %}
+          2
+        {% endif %}
+      </span>
+
+      <span class="step-label">Content</span>
+  </div>
+
+  <div class="step-connector"></div>
+
+  <!-- STEP 3 -->
+  <div class="step-item {% if current_step == 3 %}active{% endif %}">
+      <span class="step-num">3</span>
+      <span class="step-label">Review & Schedule</span>
+  </div>
+
+</div>
+  <div class="step-line"></div>
+
+  <!-- ══════════════════════════════════
+       FORM
+  ══════════════════════════════════ -->
+  <form method="POST"
+        action="{% url 'campaigns:campaign_details' campaign.id %}"
+        class="campaign-body"
+        id="campaignDetailsForm">
+
+    {% csrf_token %}
+
+    <!-- ── LEFT: FORM FIELDS ── -->
+    <div class="campaign-form">
+
+      <!-- Campaign Name -->
+      <div class="form-field">
+        <label for="campaign_name">Campaign Name <span class="required">*</span></label>
+        <input type="text"
+               id="campaign_name"
+               name="campaign_name"
+               value="{{ campaign.campaign_name }}"
+               placeholder="e.g. Summer Sale 2025"
+               required
+               autocomplete="off">
+        <span class="field-hint">Give your campaign a clear internal name.</span>
+      </div>
+
+      <!-- Subject Line -->
+      <div class="form-field">
+        <div class="label-with-btns">
+          <label for="subject_line">Subject Line <span class="required">*</span></label>
+          <div class="subject-buttons">
+            <button type="button" class="ai-btn" id="aiSuggestBtn">
+              <i class="fas fa-robot"></i> AI Suggestion
+            </button>
+            <button type="button" class="personal-btn" id="personalizationBtn">
+              <i class="fas fa-user-edit"></i> Personalization
+            </button>
+          </div>
+        </div>
+      
+        <input type="text"id= "subject_line"
+               name="subject_line"
+               value="{{ campaign.subject_line }}"
+               placeholder="e.g. Exciting Updates Just For You!"
+               required
+               maxlength="150"
+               autocomplete="off">
+        <div class="char-count">
+          <span id="subjectCount">0</span>/150 characters
+        </div>
+
+        <!-- AI Suggestion dropdown -->
+        <div class="ai-suggestions" id="aiSuggestions" style="display:none;">
+          <div class="ai-suggestion-title">
+            <i class="fas fa-robot"></i> AI Suggestions
+            <i class="fas fa-times" id="closeAiSuggestions"></i>
+          </div>
+          <div class="ai-suggestion-list" id="aiSuggestionList">
+            <div class="ai-suggestion-item" onclick="applySubject(this)">🔥 Don't Miss Out — Exclusive Offer Inside!</div>
+            <div class="ai-suggestion-item" onclick="applySubject(this)">👋 Hey [First Name], We Have Something Special For You</div>
+            <div class="ai-suggestion-item" onclick="applySubject(this)">🎉 Big News — You're Going To Love This</div>
+            <div class="ai-suggestion-item" onclick="applySubject(this)">⚡ Limited Time: Our Best Deal Yet</div>
+            <div class="ai-suggestion-item" onclick="applySubject(this)">📢 Important Update For Our Subscribers</div>
+          </div>
+        </div>
+
+        <!-- Personalization tokens -->
+        <div class="personalization-panel" id="personalizationPanel" style="display:none;">
+          <div class="ai-suggestion-title">
+            <i class="fas fa-user-edit"></i> Personalization Tokens
+            <i class="fas fa-times" id="closePersonalization"></i>
+          </div>
+          <div class="token-grid">
+            <span class="token" onclick="insertToken('[First Name]')">[First Name]</span>
+            <span class="token" onclick="insertToken('[Last Name]')">[Last Name]</span>
+            <span class="token" onclick="insertToken('[Email]')">[Email]</span>
+            <span class="token" onclick="insertToken('[Company]')">[Company]</span>
+            <span class="token" onclick="insertToken('[City]')">[City]</span>
+            <span class="token" onclick="insertToken('[Country]')">[Country]</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sender Name -->
+      <div class="form-field">
+        <label for="sender_name">Sender Name <span class="required">*</span></label>
+        <input type="text"
+               id="sender_name"
+               name="sender_name"
+               value="{{ campaign.sender_name }}"
+               placeholder="e.g. John from MailPro"
+               required
+               autocomplete="off">
+        <span class="field-hint">This is the name subscribers will see in their inbox.</span>
+      </div>
+
+      <!-- Sender Email -->
+      <div class="form-field">
+        <label for="sender_email">Sender Email <span class="required">*</span></label>
+        <input type="email"
+               id="sender_email"
+               name="sender_email"
+               value="{{ campaign.sender_email }}"
+               placeholder="e.g. hello@yourdomain.com"
+               required
+               autocomplete="off">
+        <span class="field-hint">Must be a domain-authenticated email address.</span>
+      </div>
+
+      <!-- Preview Text -->
+      <div class="form-field">
+        <label for="preview_text">Preview Text</label>
+        <input type="text"
+               id="preview_text"
+               name="preview_text"
+               value="{{ campaign.preview_text }}"
+               placeholder="e.g. Check out our latest features..."
+               maxlength="200"
+               autocomplete="off">
+        <div class="char-count">
+          <span id="previewCount">0</span>/200 characters
+        </div>
+        <span class="field-hint">Shown after the subject line in most email clients.</span>
+      </div>
+
+      <!-- Recipient List -->
+      <div class="form-field">
+        <div class="label-with-btns">
+          <label for="recipient_list">Recipient List <span class="required">*</span></label>
+        </div>
+        <select id="recipient_list" name="recipient_list" required>
+          <option value="">-- Select a list --</option>
+          {% for lst in lists %}
+          <option value="{{ lst.id }}"
+            {% if campaign.recipient_list == lst.id|stringformat:"s" %}selected{% endif %}>
+            {{ lst.name }} ({{ lst.subscriber_count }} subscribers)
+          </option>
+          {% empty %}
+          <option disabled>No lists found — create one first</option>
+          {% endfor %}
+        </select>
+        <span class="field-hint">
+          No list yet?
+          <a href="{% url 'subscribers:subscribers' %}">
+            Create a subscriber list
+          </a>
+        </span>
+      </div>
+
+      <!-- Track Opens & UTM -->
+      <div class="form-field toggles-row">
+        <label class="toggle">
+          <input type="checkbox"
+                 name="track_opens"
+                 id="track_opens"
+                 {% if campaign.track_opens %}checked{% endif %}>
+          <span class="slider"></span>
+          <span class="toggle-text">Track Opens</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox"
+                 name="utm_tags"
+                 id="utm_tags"
+                 {% if campaign.utm_tags %}checked{% endif %}>
+          <span class="slider"></span>
+          <span class="toggle-text">UTM Tags</span>
+        </label>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT: LIVE PREVIEW ── -->
+    <div class="campaign-preview">
+
+      <div class="preview-header">
+        <h3><i class="fas fa-eye"></i> Live Preview</h3>
+        <div class="preview-device-toggle">
+          <button type="button" class="device-btn active" id="desktopBtn" onclick="switchDevice('desktop')">
+            <i class="fas fa-desktop"></i>
+          </button>
+          <button type="button" class="device-btn" id="mobileBtn" onclick="switchDevice('mobile')">
+            <i class="fas fa-mobile-alt"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Email client mock -->
+      <div class="email-client-mock" id="emailMock">
+        <div class="email-client-bar">
+          <div class="email-client-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="email-client-title">Inbox</div>
+        </div>
+
+        <div class="email-inbox-row">
+          <div class="email-avatar" id="previewAvatar">JD</div>
+          <div class="email-inbox-content">
+            <div class="email-inbox-top">
+              <span class="email-from" id="previewSenderName">Sender Name</span>
+              <span class="email-time">Just now</span>
+            </div>
+            <div class="email-subject" id="previewSubjectLine">Your subject line</div>
+            <div class="email-preview-snippet" id="previewSnippet">Your preview text will appear here...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Language selector -->
+      <div class="preview-controls">
+        <span class="lang-label"><i class="fas fa-globe"></i> Language</span>
+        <div class="lang-btn" id="langToggle">
+          <span id="selectedLang">English</span>
+          <i class="fas fa-chevron-down"></i>
+          <div class="lang-dropdown" id="langDropdown">
+            <div onclick="setLang('English')">🌍 English</div>
+            <div onclick="setLang('French')">🇫🇷 French</div>
+            <div onclick="setLang('Spanish')">🇪🇸 Spanish</div>
+            <div onclick="setLang('German')">🇩🇪 German</div>
+            <div onclick="setLang('Portuguese')">🇵🇹 Portuguese</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign type badge -->
+      <div class="campaign-type-badge">
+        <i class="fas fa-tag"></i>
+        Type: <strong>{{ campaign.get_campaign_type_display }}</strong>
+      </div>
+
+      <!-- Continue button -->
+      <button class="continue-btn" type="submit" id="continueBtn">
+        Save & Continue <i class="fas fa-arrow-right"></i>
+      </button>
+
+      <p class="save-note">
+        <i class="fas fa-save"></i> Progress is saved automatically
+      </p>
+
+    </div>
+
+  </form>
+</div>
+
+{% block scripts %}
+<script>
+// ── AI SUGGESTIONS ──
+const aiBtn         = document.getElementById('aiSuggestBtn');
+const aiPanel       = document.getElementById('aiSuggestions');
+
+const closeAiBtn    = document.getElementById('closeAiSuggestions');
+
+const personalBtn   = document.getElementById('personalizationBtn');
+const personalPanel = document.getElementById('personalizationPanel');
+
+const closePersonal = document.getElementById('closePersonalization');
+
+
+
+
+// OPEN AI
+aiBtn?.addEventListener('click', function (e) {
+  e.stopPropagation();
+
+  aiPanel.style.display =
+    aiPanel.style.display === 'block'
+      ? 'none'
+      : 'block';
+
+  personalPanel.style.display = 'none';
+});
+
+
+// OPEN PERSONALIZATION
+personalBtn?.addEventListener('click', function (e) {
+  e.stopPropagation();
+
+  personalPanel.style.display =
+    personalPanel.style.display === 'block'
+      ? 'none'
+      : 'block';
+
+  aiPanel.style.display = 'none';
+});
+
+
+// KEEP PANEL OPEN WHEN CLICKING INSIDE
+aiPanel?.addEventListener('click', function (e) {
+  e.stopPropagation();
+});
+
+personalPanel?.addEventListener('click', function (e) {
+  e.stopPropagation();
+});
+
+
+// CLOSE BUTTONS
+closeAiBtn?.addEventListener('click', function () {
+  aiPanel.style.display = 'none';
+});
+
+closePersonal?.addEventListener('click', function () {
+  personalPanel.style.display = 'none';
+});
+
+
+// CLICK OUTSIDE CLOSES THEM
+document.addEventListener('click', function () {
+  aiPanel.style.display = 'none';
+  personalPanel.style.display = 'none';
+});
+
+
+
+// INSERT PERSONALIZATION TOKEN
+
+function insertToken(token) {
+
+  // GET SUBJECT INPUT
+  const subjectInput =
+    document.getElementById('subject_line');
+
+  // GET CURRENT CURSOR POSITION
+  const cursorPosition =
+    subjectInput.selectionStart;
+
+  // GET CURRENT INPUT VALUE
+  const currentValue =
+    subjectInput.value;
+
+  // INSERT TOKEN AT CURSOR POSITION
+  subjectInput.value =
+    currentValue.slice(0, cursorPosition)
+    +
+    token
+    +
+    currentValue.slice(cursorPosition);
+
+  // MOVE CURSOR AFTER INSERTED TOKEN
+  subjectInput.selectionStart =
+  subjectInput.selectionEnd =
+    cursorPosition + token.length;
+
+  // FOCUS BACK INPUT
+  subjectInput.focus();
+
+  // TRIGGER INPUT EVENT
+  subjectInput.dispatchEvent(
+    new Event('input')
+  );
+
+}
+
+
+
+
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  const langToggle = document.getElementById('langToggle');
+  const langDropdown = document.getElementById('langDropdown');
+  const selectedLang = document.getElementById('selectedLang');
+
+  langToggle.addEventListener('click', function (e) {
+
+    e.stopPropagation();
+
+    if (
+      langDropdown.style.display === 'block'
+    ) {
+      langDropdown.style.display = 'none';
+    } else {
+      langDropdown.style.display = 'block';
+    }
+
+  });
+
+  const languages =
+    document.querySelectorAll('#langDropdown div');
+
+  languages.forEach(function (lang) {
+
+    lang.addEventListener('click', function () {
+
+      selectedLang.textContent =
+        this.textContent;
+
+      langDropdown.style.display = 'none';
+    });
+
+  });
+
+  // close outside
+  document.addEventListener('click', function (e) {
+
+    if (
+      !langToggle.contains(e.target)
+      &&
+      !langDropdown.contains(e.target)
+    ) {
+      langDropdown.style.display = 'none';
+    }
+
+  });
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+  const senderInput = document.getElementById('sender_name');
+  const subjectInput = document.getElementById('subject_line');
+  const previewInput = document.getElementById('preview_text');
+
+  const previewSender = document.getElementById('previewSenderName');
+  const previewSubject = document.getElementById('previewSubjectLine');
+  const previewSnippet = document.getElementById('previewSnippet');
+  const previewAvatar = document.getElementById('previewAvatar');
+
+  const emailMock = document.getElementById('emailMock');
+  const desktopBtn = document.getElementById('desktopBtn');
+  const mobileBtn = document.getElementById('mobileBtn');
+
+  function getInitials(name) {
+      return name
+      .trim()
+      .split(' ')
+      .map(word => word[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2) || 'SN';
+  }
+
+  function updatePreview() {
+
+    const sender = senderInput.value.trim();
+    const subject = subjectInput.value.trim();
+    const preview = previewInput.value.trim();
+
+    // SAMPLE USER DATA FOR LIVE PREVIEW
+    const sampleUser = {
+
+      first_name: 'John',
+      last_name: 'Doe',
+      email: 'john@example.com',
+      company: 'Tesla',
+      city: 'London',
+      country: 'United Kingdom'
+
+    };
+
+    // REPLACE TOKENS WITH REAL VALUES
+    const finalSubject = subject
+
+      .replace(/\[First Name\]/gi, sampleUser.first_name)
+      .replace(/\[Last Name\]/gi, sampleUser.last_name)
+      .replace(/\[Email\]/gi, sampleUser.email)
+      .replace(/\[Company\]/gi, sampleUser.company)
+      .replace(/\[City\]/gi, sampleUser.city)
+      .replace(/\[Country\]/gi, sampleUser.country);
+
+    const finalPreview = preview
+
+      .replace(/\[First Name\]/gi, sampleUser.first_name)
+      .replace(/\[Last Name\]/gi, sampleUser.last_name)
+      .replace(/\[Email\]/gi, sampleUser.email)
+      .replace(/\[Company\]/gi, sampleUser.company)
+      .replace(/\[City\]/gi, sampleUser.city)
+      .replace(/\[Country\]/gi, sampleUser.country);
+
+    previewSender.textContent =
+      sender || 'Sender Name';
+
+    previewSubject.textContent =
+      finalSubject || 'Your subject line';
+
+    previewSnippet.textContent =
+      finalPreview || 'Your preview text...';
+
+    previewAvatar.textContent =
+      getInitials(sender);
+  }
+
+
+  senderInput.addEventListener('input', updatePreview);
+  subjectInput.addEventListener('input', updatePreview);
+  previewInput.addEventListener('input', updatePreview);
+
+  updatePreview();
+
+  // Desktop view
+  desktopBtn.addEventListener('click', function () {
+
+    emailMock.classList.remove('mobile-view');
+
+    desktopBtn.classList.add('active');
+    mobileBtn.classList.remove('active');
+  });
+
+  // Mobile view
+  mobileBtn.addEventListener('click', function () {
+
+    emailMock.classList.add('mobile-view');
+
+    mobileBtn.classList.add('active');
+    desktopBtn.classList.remove('active');
+  });
+
+});
+
+
+
+if (window.performance && window.performance.navigation.type !== 2) {
+  // type 2 = back/forward button — don't clear in that case
+  window.addEventListener('load', function() {
+    document.getElementById('campaignDetailsForm').reset();
+  });
+}
+
+
+
+
+
+
+
+
+// SUBJECT LINE CHARACTER COUNT
+const subjectInput = document.getElementById('subject_line');
+const subjectCount = document.getElementById('subjectCount');
+
+function updateSubjectCount() {
+
+  subjectCount.textContent =
+    subjectInput.value.length;
+
+}
+
+subjectInput.addEventListener('input', updateSubjectCount);
+
+updateSubjectCount();
+ 
+
+function applySubject(element) {
+  const subjectInput = document.getElementById('subject_line');
+  subjectInput.value = element.textContent.trim();
+  subjectInput.dispatchEvent(new Event('input')); // trigger input event to update preview and count
+}
+
+
+
+// PREVIEW TEXT CHARACTER COUNT
+const previewInput = document.getElementById('preview_text');
+const previewCount = document.getElementById('previewCount');
+
+function updatePreviewCount() {
+
+  previewCount.textContent =
+    previewInput.value.length;
+
+}
+
+previewInput.addEventListener('input', updatePreviewCount);
+
+updatePreviewCount();
+
+
+
+
+
+
+
+
+
+
+
+
+
+// SAVE & CONTINUE LOADING STATE
+
+const campaignForm = document.getElementById('campaignDetailsForm');
+const continueBtn = document.getElementById('continueBtn');
+
+campaignForm.addEventListener('submit', function () {
+
+  // DISABLE BUTTON
+  continueBtn.disabled = true;
+
+  // CHANGE BUTTON CONTENT
+  continueBtn.innerHTML = `
+    <i class="fas fa-spinner fa-spin"></i>
+    Saving...
+  `;
+
+  // OPTIONAL STYLE
+  continueBtn.style.opacity = '0.8';
+  continueBtn.style.cursor = 'not-allowed';
+
+});
+</script>
+{% endblock scripts %}
+<script src="{% static 'js/campaign.js' %}"></script>
+
+{% endblock contents %}
+

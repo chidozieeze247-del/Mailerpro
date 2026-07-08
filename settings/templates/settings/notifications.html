@@ -1,0 +1,23 @@
+{% extends "settings/base_settings.html" %}
+
+{% block contents %}
+
+    <!-- NOTIFICATIONS -->
+    <div class="stg-section" id="sec-notifications">
+      <h1 class="stg-section-title">Email notifications</h1>
+      <p class="stg-section-sub">Choose which emails MailerPro sends to <strong>{{ request.user.email }}</strong></p>
+      <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+        {% csrf_token %}<input type="hidden" name="section" value="notifications">
+        <div class="stg-card">
+          <div class="stg-card-head"><h2>Notification preferences</h2><p>Control what MailerPro notifies you about.</p></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="notify_sent" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Campaign sent</div><div class="stg-toggle-desc">Notify me when a campaign has been sent successfully</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="notify_sub" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">New subscriber</div><div class="stg-toggle-desc">Notify me when someone joins my list</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="notify_unsub"><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Unsubscribe</div><div class="stg-toggle-desc">Notify me when someone unsubscribes</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="notify_report" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Weekly performance report</div><div class="stg-toggle-desc">Receive a weekly summary of your account performance</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="notify_billing"><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Billing &amp; invoices</div><div class="stg-toggle-desc">Notify me about payments, receipts and plan changes</div></div></div>
+        </div>
+        <div class="stg-save-row"><button type="submit" class="btn-primary">Save preferences</button></div>
+      </form>
+    </div>
+
+{% endblock contents %}

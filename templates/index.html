@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MailerPro Landing</title>
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  <link rel="stylesheet" href="{% static 'css/check.css' %}">
+
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+
+  <nav id="nav">
+
+    <!-- LEFT -->
+    <div class="nav-left">
+
+      <button class="icon-btn nav-toggle" onclick="openMobile()">
+          <i data-lucide="menu"></i>
+      </button>
+
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="logo" aria-label="MailerPro">
+            <div class="mark">MP</div>
+            <div>
+              <div class="logo-text">Mailer<span >Pro</span></div>
+              <div class="logo-subtext">AI-powered System</div>
+            </div>
+          </div>
+        </div>
+
+    </div>
+
+
+    <!-- CENTER -->
+    <ul class="nav-middle" role="menubar">
+      <li class="nav-item">
+        <div class="nav-link" aria-haspopup="true" aria-expanded="false">Features ▾</div>
+
+        <div class="mega" id="features">
+          <div>
+            <h4>Automation</h4>
+            <ul>
+              <li><a href="#">Drip & Welcome Flows</a></li>
+              <li><a href="#">Behavioral Triggers</a></li>
+              <li><a href="#">Automated Segmentation</a></li>
+              <li><a href="#">Resend to Non-openers</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Creators</h4>
+            <ul>
+              <li><a href="#">AI Template Builder</a></li>
+              <li><a href="#">Drag & Drop Editor</a></li>
+              <li><a href="#">Template Marketplace</a></li>
+              <li><a href="#">Personalization Tokens</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Deliverability</h4>
+            <ul>
+              <li><a href="#">DKIM / SPF Setup</a></li>
+              <li><a href="#">Dedicated Sending Domains</a></li>
+              <li><a href="#">Bounce & Complaints</a></li>
+              <li><a href="#">IP Warmup</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Reporting</h4>
+            <ul>
+              <li><a href="#">Open & Click Tracking</a></li>
+              <li><a href="#">A/B Test Reports</a></li>
+              <li><a href="#">Revenue Attribution</a></li>
+              <li><a href="#">Exportable CSV/JSON</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <li class="nav-item">
+      <div class="nav-link">Resources ▾</div>
+        <div class="mega" id="resources">
+          <div>
+            <h4>Learn</h4>
+            <ul>
+              <li><a href="#">Blog</a></li>
+              <li><a href="#">Guides & Playbooks</a></li>
+              <li><a href="#">Email Marketing 101</a></li>
+              <li><a href="#">Deliverability Tips</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Support</h4>
+            <ul>
+              <li><a href="#">Help Center</a></li>
+              <li><a href="#">Developers API</a></li>
+              <li><a href="#">Community Forum</a></li>
+              <li><a href="#">Contact Support</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Templates</h4>
+            <ul>
+              <li><a href="#">Promotional</a></li>
+              <li><a href="#">Onboarding</a></li>
+              <li><a href="#">Newsletters</a></li>
+              <li><a href="#">Transactional</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>More</h4>
+            <ul>
+              <li><a href="#">Events</a></li>
+              <li><a href="#">Partners</a></li>
+              <li><a href="#">Integrations</a></li>
+              <li><a href="#">Privacy & Policy</a></li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <li class="nav-item">
+        <a href="{% url "pricing" %}" class="nav-link">Pricing</a>
+      </li>
+
+    </ul>
+
+
+    <!-- RIGHT -->
+    <div class="nav-actions">
+
+        <!-- Language -->
+        <div class="lang-wrapper">
+
+        <button
+            class="lang-btn"
+            id="langBtn"
+            onclick="toggleLangMenu()"
+            aria-haspopup="true"
+            aria-expanded="false">
+
+            <i data-lucide="globe-2" class="lang-icon"></i>
+
+            <span id="currentLang">English</span>
+
+            <i data-lucide="chevron-down" class="lang-arrow"></i>
+
+        </button>
+
+        <div class="lang-menu" id="langMenu">
+
+            <div class="lang-header">
+                Select Language
+            </div>
+
+            <div class="lang-list">
+
+                <div class="lang-item active" onclick="setLang('English','en')">
+                    <span class="flag">🇺🇸</span>
+                    <div class="lang-info">
+                        <span class="lang-name">English</span>
+                        <small>EN</small>
+                    </div>
+                    <i data-lucide="check" class="lang-check"></i>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Français','fr')">
+                    <span class="flag">🇫🇷</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Français</span>
+                        <small>FR</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Español','es')">
+                    <span class="flag">🇪🇸</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Español</span>
+                        <small>ES</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Português','pt')">
+                    <span class="flag">🇵🇹</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Português</span>
+                        <small>PT</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Deutsch','de')">
+                    <span class="flag">🇩🇪</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Deutsch</span>
+                        <small>DE</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Italiano','it')">
+                    <span class="flag">🇮🇹</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Italiano</span>
+                        <small>IT</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Nederlands','nl')">
+                    <span class="flag">🇳🇱</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Nederlands</span>
+                        <small>NL</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Русский','ru')">
+                    <span class="flag">🇷🇺</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Русский</span>
+                        <small>RU</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('中文','zh')">
+                    <span class="flag">🇨🇳</span>
+                    <div class="lang-info">
+                        <span class="lang-name">中文</span>
+                        <small>ZH</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('日本語','ja')">
+                    <span class="flag">🇯🇵</span>
+                    <div class="lang-info">
+                        <span class="lang-name">日本語</span>
+                        <small>JA</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('한국어','ko')">
+                    <span class="flag">🇰🇷</span>
+                    <div class="lang-info">
+                        <span class="lang-name">한국어</span>
+                        <small>KO</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('العربية','ar')">
+                    <span class="flag">🇸🇦</span>
+                    <div class="lang-info">
+                        <span class="lang-name">العربية</span>
+                        <small>AR</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('हिन्दी','hi')">
+                    <span class="flag">🇮🇳</span>
+                    <div class="lang-info">
+                        <span class="lang-name">हिन्दी</span>
+                        <small>HI</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Türkçe','tr')">
+                    <span class="flag">🇹🇷</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Türkçe</span>
+                        <small>TR</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Polski','pl')">
+                    <span class="flag">🇵🇱</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Polski</span>
+                        <small>PL</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Svenska','sv')">
+                    <span class="flag">🇸🇪</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Svenska</span>
+                        <small>SV</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Tiếng Việt','vi')">
+                    <span class="flag">🇻🇳</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Tiếng Việt</span>
+                        <small>VI</small>
+                    </div>
+                </div>
+
+                <div class="lang-item" onclick="setLang('Kiswahili','sw')">
+                    <span class="flag">🇰🇪</span>
+                    <div class="lang-info">
+                        <span class="lang-name">Kiswahili</span>
+                        <small>SW</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        </div>
+
+        <!-- Search -->
+        <button class="icon-btn desktop-search">
+            <i data-lucide="search"></i>
+        </button>
+
+        <a href="{% url 'login' %}" class="btn-login">
+            Login
+        </a>
+
+        <a href="{% url 'signup' %}" class="btn-signup">
+            Sign Up
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+
+    <div class="mobile-drawer" id="mobileDrawer" onclick="closeMobile()">
+    <div class="mobile-panel" id="mobilePanel" onclick="event.stopPropagation()">
+
+      
+          <div class="mobile-close">
+            <button class="icon-btn" onclick="closeMobile()">✕</button>
+          </div>
+
+      <div style="margin-bottom:10px;font-weight:800;font-size:1.05rem">Menu</div>
+
+      <div class="mobile-link" onclick="toggleMobileSub('m-features')">Features ▾</div>
+      <div class="mobile-sub" id="m-features">
+        <a href="#">Drip & Welcome Flows</a>
+        <a href="#">AI Template Builder</a>
+        <a href="#">A/B Testing</a>
+        <a href="#">Dedicated IPs</a>
+      </div>
+
+      <div class="mobile-link" onclick="toggleMobileSub('m-resources')">Resources ▾</div>
+      <div class="mobile-sub" id="m-resources">
+        <a href="#">Blog</a>
+        <a href="#">Guides</a>
+        <a href="#">API Docs</a>
+        <a href="#">Community</a>
+      </div>
+
+      <div  class="mobile-link" onclick="toggleMobileSub('m-pricing')">Pricing ▾</div>
+      <div class="mobile-sub" id="m-pricing">
+        <a href="#">Free</a>
+        <a href="#">Starter</a>
+        <a href="#">Enterprise</a>
+        <a href="#">Contact Sales</a>
+      </div>
+
+      <div class="mobile-link">
+        <a href="{% url 'login' %}" class="mobile-btn-login">
+            Login
+        </a>
+
+        <a href="{% url 'signup' %}" class="mobile-btn-signup">
+            Sign Up
+        </a>
+      </div>
+
+    </div>
+    </div>
+  </div>
+
+
+
+
+
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shape-1 float-shape" aria-hidden="true"></div>
+      <div class="shape-2 float-shape" aria-hidden="true"></div>
+
+      <div class="hero-inner" role="region" aria-label="Hero">
+        <div class="eyebrow">NEW • AI Email Builder</div>
+
+        <h1 id="hero-title" class="hero-title">
+          Automate & personalize
+          <div class="rotating" aria-live="polite" aria-atomic="true">
+            <div class="phrase show">high-converting newsletters</div>
+            <div class="phrase">behavior-triggered flows</div>
+            <div class="phrase">AI-generated subject lines</div>
+            <div class="phrase">personalized recommendations</div>
+          </div>
+        </h1>
+
+        <p class="lead">Upload contacts, design responsive templates, and send targeted campaigns with deliverability-first tools and AI assistance — built for marketers who want results, not headaches.</p>
+
+        <div class="cta-row">
+          <a href="{% url "signup" %}" class="cta-primary" onclick="openSignUp()">Get started free</a>
+          <a href="{% url "signup" %}" class="cta-ghost" onclick="openDemo()">Request a demo</a>
+        </div>
+
+        <div class="stats" aria-hidden="true">
+          <div class="stat">🚀 2M+ emails sent</div>
+          <div class="stat">📈 95% avg open rate</div>
+          <div class="stat">🤖 AI subject line +20% lifts</div>
+        </div>
+      </div>
+    </section>
+
+
+
+
+  </main>
+
+  
+
+
+
+<!-- ============================================================
+  BELOW IS JUST MOCKUP CONTENT TO FLESH OUT THE DESIGN.
+     ============================================================ -->
+
+<!-- ─── SOCIAL PROOF STRIP ─── -->
+<section id="logos">
+  <div class="logos-label"><strong>Trusted by 12,000+ marketers worldwide</strong></div>
+
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+
+      <!-- ─── SET 1 (original) ─── -->
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify">
+        <span>Shopify</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce">
+        <span>WooCommerce</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot">
+        <span>HubSpot</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/notion/000000" alt="Notion">
+        <span>Notion</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/salesforce.svg" alt="Salesforce" style="filter: invert(42%) sepia(93%) saturate(500%) hue-rotate(170deg);">
+        <span>Salesforce</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier">
+        <span>Zapier</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe">
+        <span>Stripe</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/mailchimp/FFE01B" alt="Mailchimp">
+        <span>Mailchimp</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
+        <span>Google Analytics</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/airtable/18BFFF" alt="Airtable">
+        <span>Airtable</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/intercom/6AFDEF" alt="Intercom">
+        <span>Intercom</span>
+      </div>
+      <div class="logo-pill">
+        <svg width="28" height="28" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 16.645c0 .56-.14 1.006-.42 1.342-.267.322-.7.484-1.3.484h-1.176v-3.65h1.19c.588 0 1.015.156 1.281.469.28.312.425.756.425 1.355zm-1.659-.854h-.347v1.708h.34c.272 0 .46-.072.564-.216.109-.143.163-.378.163-.703 0-.326-.054-.56-.163-.703-.103-.124-.285-.186-.557-.186zm-3.307 2.68h-1.001v-3.65h1v3.65zm-2.593-1.47c0 .336-.033.613-.1.83a1.3 1.3 0 0 1-.307.554 1.164 1.164 0 0 1-.502.307 2.208 2.208 0 0 1-.68.096h-1.19v-3.65h1.205c.45 0 .81.117 1.082.35.392.328.588.844.492 1.513zm-1.04-.013c0-.28-.052-.494-.155-.64-.104-.15-.268-.224-.493-.224h-.193v1.736h.17c.244 0 .415-.078.515-.232.107-.155.156-.371.156-.64zM10.7 18.47l-.965-1.504-.293.357v1.147H8.44v-3.65h1.001v1.368l1.155-1.368h1.197l-1.33 1.508 1.394 2.142H10.7zm-3.734 0H5.16l-1.16-3.65h1.06l.728 2.59.735-2.59h1.053l-1.61 3.65zM2 16.64c0-.56.14-1.006.42-1.342.268-.322.7-.484 1.301-.484h1.176v3.65H3.707c-.588 0-1.015-.156-1.282-.469C2.146 17.684 2 17.24 2 16.64z" fill="#006EFF"/>
+          <text x="2" y="11" font-size="7" font-weight="900" fill="#006EFF" font-family="Arial, sans-serif">KLAVIYO</text>
+        </svg>
+        <span>Klaviyo</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/twilio.svg" alt="Twilio" style="filter: invert(27%) sepia(89%) saturate(1200%) hue-rotate(330deg);">
+        <span>Twilio</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/webflow/4353FF" alt="Webflow">
+        <span>Webflow</span>
+      </div>
+
+      <!-- ─── SET 2 (exact duplicate for seamless loop) ─── -->
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify">
+        <span>Shopify</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce">
+        <span>WooCommerce</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot">
+        <span>HubSpot</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/notion/000000" alt="Notion">
+        <span>Notion</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/salesforce/00A1E0" alt="Salesforce">
+        <span>Salesforce</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier">
+        <span>Zapier</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe">
+        <span>Stripe</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/mailchimp/FFE01B" alt="Mailchimp">
+        <span>Mailchimp</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
+        <span>Google Analytics</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/airtable/18BFFF" alt="Airtable">
+        <span>Airtable</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/intercom/6AFDEF" alt="Intercom">
+        <span>Intercom</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/klaviyo/000000" alt="Klaviyo">
+        <span>Klaviyo</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/twilio/F22F46" alt="Twilio">
+        <span>Twilio</span>
+      </div>
+      <div class="logo-pill">
+        <img src="https://cdn.simpleicons.org/webflow/4353FF" alt="Webflow">
+        <span>Webflow</span>
+      </div>
+
+    </div>
+</section>
+
+
+
+
+
+<!-- ─── FEATURES ─── -->
+<section id="features">
+  <div class="container">
+    <div class="features-header">
+      <div class="section-label">✦ Everything You Need</div>
+      <h2 class="section-title">Built for serious email <span>marketers</span></h2>
+      <p class="section-sub">From AI-crafted copy to real-time analytics, every tool you need to turn subscribers into customers.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <!-- AI Email Writer -->
+      <div class="feat-card feat-featured">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="rgba(255,255,255,0.15)"/>
+            <path d="M9 9h1.5l1.5 4 1.5-4H15M9 15h6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18" cy="6" r="3" fill="white" opacity="0.9"/>
+            <path d="M17 6l.8.8L19.5 5" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>AI Email Writer</h3>
+        <p>Generate high-converting subject lines, preview text, and full email copy tailored to your brand voice in seconds.</p>
+      </div>
+
+      <!-- Smart Segmentation -->
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="9" cy="7" r="3" stroke="#005bff" stroke-width="1.5"/>
+            <circle cx="17" cy="7" r="3" stroke="#005bff" stroke-width="1.5"/>
+            <path d="M3 19c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M16 14c1.5 0 5 .8 5 5" stroke="#005bff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/>
+            <rect x="14" y="14" width="8" height="5" rx="2" stroke="#005bff" stroke-width="1.2" fill="#e8f0ff" opacity="0.6"/>
+            <path d="M16 16.5h4M16 18h2.5" stroke="#005bff" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Smart Segmentation</h3>
+        <p>Automatically group subscribers by behavior, purchase history, location, or custom attributes for laser-targeted campaigns.</p>
+      </div>
+
+      <!-- Automation Flows -->
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="3" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+            <rect x="9" y="10" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+            <rect x="16" y="17" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+            <path d="M5 7v3.5c0 .828.672 1.5 1.5 1.5H9" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M12 14v3.5c0 .828.672 1.5 1.5 1.5H16" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="5" cy="5" r="1" fill="#005bff"/>
+            <circle cx="12" cy="12" r="1" fill="#005bff"/>
+            <circle cx="19" cy="19" r="1" fill="#005bff"/>
+          </svg>
+        </div>
+        <h3>Automation Flows</h3>
+        <p>Build drip sequences, welcome series, cart abandonment flows, and re-engagement campaigns with a visual drag-and-drop builder.</p>
+      </div>
+
+      <!-- A/B Testing -->
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="14" width="8" height="7" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+            <rect x="14" y="10" width="8" height="11" rx="1.5" fill="#005bff" stroke="#005bff" stroke-width="1.5"/>
+            <path d="M4 14V8l2-5 2 5v6" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 11h4" stroke="#005bff" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M16 10V6l2-3 2 3v4" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 8h4" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M11 5v14" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"/>
+            <circle cx="11" cy="5" r="1.5" fill="#005bff"/>
+          </svg>
+        </div>
+        <h3>A/B Testing</h3>
+        <p>Test subject lines, send times, content blocks, and CTAs. Auto-send the winner when you hit statistical significance.</p>
+      </div>
+
+      <!-- Real-time Analytics -->
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 17l4-5 4 3 4-7 4 4" stroke="#005bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="12" r="2.5" fill="#005bff" opacity="0.2" stroke="#005bff" stroke-width="1.2"/>
+            <circle cx="19" cy="12" r="1" fill="#005bff"/>
+            <rect x="2" y="19" width="20" height="1.5" rx="0.75" fill="#e8f0ff"/>
+            <rect x="2" y="19" width="14" height="1.5" rx="0.75" fill="#005bff"/>
+            <rect x="3" y="4" width="1.5" height="13" rx="0.75" fill="#e8f0ff"/>
+          </svg>
+        </div>
+        <h3>Real-time Analytics</h3>
+        <p>Track opens, clicks, revenue, and unsubscribes live. Export clean CSV or JSON reports. Link heatmaps show what gets clicked.</p>
+      </div>
+
+      <!-- Deliverability First -->
+      <div class="feat-card">
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9 12l2 2 4-4" stroke="#005bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2" fill="#005bff" opacity="0.1"/>
+          </svg>
+        </div>
+        <h3>Deliverability First</h3>
+        <p>Dedicated sending IPs, automatic bounce management, DKIM/SPF setup, and inbox placement monitoring ensure your emails land right.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section id="how">
+  <div class="container">
+    <div class="how-inner">
+
+      <div class="how-visual">
+        <div class="float-badge float-tl">
+          <div class="badge-dot" style="background:#10b981;"></div>
+          <span>Campaign live · 3,241 sent</span>
+        </div>
+
+        <div class="how-dashboard">
+          <div class="dash-header">
+            <div class="dash-dot" style="background:#ef4444;"></div>
+            <div class="dash-dot" style="background:#f59e0b;"></div>
+            <div class="dash-dot" style="background:#10b981;"></div>
+          </div>
+
+          <div class="dash-row">
+            <div class="dash-avatar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="5" width="20" height="14" rx="3" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+                  <path d="M2 9l10 6 10-6" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+                  <path d="M18 3c1 .5 2 1.5 2 3" stroke="#005bff" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M20 3c1 1 1.5 2.5 1.5 4" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="dash-bar-wrap">
+              <div class="dash-label">Welcome Series — Day 1</div>
+              <div class="dash-bar"><div class="dash-fill" style="width:92%;"></div></div>
+            </div>
+            <div class="dash-pct">92%</div>
+          </div>
+
+          <div class="dash-row">
+            <div class="dash-avatar" style="background:#ecfdf5;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="9" cy="20" r="1.5" fill="#10b981"/>
+                  <circle cx="18" cy="20" r="1.5" fill="#10b981"/>
+                  <path d="M16 7v3M16 12v.5" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="dash-bar-wrap">
+              <div class="dash-label">Abandoned Cart Recovery</div>
+              <div class="dash-bar"><div class="dash-fill" style="width:78%;background:#10b981;"></div></div>
+            </div>
+            <div class="dash-pct" style="color:#10b981;">78%</div>
+          </div>
+
+          <div class="dash-row">
+          <div class="dash-avatar" style="background:#fffbeb;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 3L5 13h6l-2 8 10-12h-6l2-6H9z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+          </div>
+            <div class="dash-bar-wrap">
+              <div class="dash-label">Black Friday Blast</div>
+              <div class="dash-bar"><div class="dash-fill" style="width:65%;background:#f59e0b;"></div></div>
+            </div>
+            <div class="dash-pct" style="color:#f59e0b;">65%</div>
+          </div>
+
+          <div class="dash-row">
+            <div class="dash-avatar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="5" y="7" width="14" height="10" rx="3" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
+                <circle cx="9" cy="12" r="1.5" fill="#005bff"/>
+                <circle cx="15" cy="12" r="1.5" fill="#005bff"/>
+                <path d="M9 6V4M15 6V4" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M12 4h0" stroke="#005bff" stroke-width="2" stroke-linecap="round"/>
+                <path d="M5 12H3M21 12h-2" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M20 5l-1.5 1.5M20 5v2M20 5h-2" stroke="#f59e0b" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="dash-bar-wrap">
+              <div class="dash-label">AI Product Reco Digest</div>
+              <div class="dash-bar"><div class="dash-fill" style="width:88%;"></div></div>
+            </div>
+            <div class="dash-pct">88%</div>
+          </div>
+        </div>
+
+        <div class="float-badge float-br">
+          <div class="badge-dot" style="background:#005bff;"></div>
+          <span>+$14,280 revenue attributed 🚀</span>
+        </div>
+      </div>
+
+      <div class="how-copy">
+        <div class="section-label">✦ How It Works</div>
+        <h2 class="section-title">Launch in <span>minutes,</span><br>not months</h2>
+        <p class="section-sub">No developer required. No complex setup. Just sign in and start sending campaigns that actually convert.</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-left">
+              <div class="step-num">1</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="step-content">
+              <h3>Import your contacts</h3>
+              <p>Upload a CSV, connect your CRM, or use our API. MailPro cleans duplicates and auto-validates emails instantly.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-left">
+              <div class="step-num">2</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="step-content">
+              <h3>Design with AI assistance</h3>
+              <p>Pick a template, let the AI write your copy and subject lines, or use the drag-and-drop builder. Responsive by default.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-left">
+              <div class="step-num">3</div>
+              <div class="step-line"></div>
+            </div>
+            <div class="step-content">
+              <h3>Schedule & automate</h3>
+              <p>Send immediately, schedule for optimal open times, or trigger emails based on user behavior. Set it and scale it.</p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-left">
+              <div class="step-num">4</div>
+            </div>
+            <div class="step-content">
+              <h3>Track revenue, not just opens</h3>
+              <p>See which emails drove actual purchases. Revenue attribution connects your campaigns directly to your bottom line.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- ─── RECOMMENDED SECTION ─── -->
+<!-- Paste inside your <main> in landing.html -->
+
+<section id="recommended">
+  <div class="rec-container">
+
+    <!-- Header Row -->
+    <div class="rec-header">
+      <h2 class="rec-title">Recommended for your business</h2>
+      <button class="rec-customize-btn">✦ Customize my experience</button>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="rec-grid">
+
+      <!-- Card 1: SMS -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--sms">
+          <div class="sms-mock">
+            <div class="sms-date"><strong>Tue, Aug 4, 2025</strong></div>
+            <div class="sms-bubble-wrap">
+              <div class="sms-tag">BLACK<br>HISTORY<br>MONTH</div>
+              <p class="sms-text">Join us in honoring the contributions of African Americans to our culture.</p>
+            </div>
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Reach more customers with SMS</h3>
+          <p>Boost results and use integrated SMS to reach your audience with the right message on the right device.</p>
+          <a href="#" class="rec-link">Learn about SMS marketing <span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          
+        </div>
+      </div>
+
+      <!-- Card 2: Drive Sales -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--sales">
+          <div class="sales-mock">
+            <div class="sales-subject"><strong>Subject: Packing pro tips</strong></div>
+            <div class="sales-stats">
+              <div class="sales-stat-block">
+                <div class="sales-num">3,296</div>
+                <div class="sales-lbl">Opened</div>
+              </div>
+              <div class="sales-stat-block">
+                <div class="sales-num">14.1%</div>
+                <div class="sales-lbl">Clickthrough</div>
+              </div>
+            </div>
+            <div class="sales-bars">
+              <div class="sales-bar-row"><div class="sales-bar-fill" style="width:72%"></div></div>
+              <div class="sales-bar-row"><div class="sales-bar-fill" style="width:45%;background:#10b981"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Discover new ways to drive sales</h3>
+          <p>Use AI-powered tools to create effective, targeted emails that turn shoppers into buyers.</p>
+          <a href="#" class="rec-link">Learn about driving sales<span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+    
+    
+      <!-- Card 3: Content Creation -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--content">
+          <div class="content-mock">
+            <div class="content-subject"><strong>Subject: You forgot this</strong></div>
+            <div class="content-menu">
+              <div class="content-menu-title">Choose an objective</div>
+              <div class="content-menu-item">Advertise a sale</div>
+              <div class="content-menu-item">Promote an event</div>
+              <div class="content-menu-item content-menu-active">Sell a product ✓</div>
+              <div class="content-menu-item">Other</div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Send high-quality content with ease</h3>
+          <p>With our drag-and-drop builder, AI-powered tools, and 300+ beautiful templates, designing emails is a breeze.</p>
+          <a href="#" class="rec-link">See our content creation tools <span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+    
+    
+      <!-- Card 4: Automation -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--automation">
+          <div class="auto-mock">
+            <div class="auto-step">
+              <div class="auto-icon">👤</div>
+              <div class="auto-label">Customer signs up</div>
+            </div>
+            <div class="auto-line-wrap">
+              <div class="auto-line"></div>
+              <div class="auto-dot"></div>
+            </div>
+            <div class="auto-step">
+              <div class="auto-icon">✉️</div>
+              <div class="auto-label">Send welcome email</div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Save time on repetitive tasks</h3>
+          <p>Use always-on automations to help drive revenue with less attention from you and your team.</p>
+          <a href="#" class="rec-link">Check out marketing automations <span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+    
+      <!-- Card 5: Integrations -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--integrations">
+          <div class="int-bubble-grid">
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/google/4285F4" alt="Google"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook"></div>
+            <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/github/181717" alt="GitHub"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/instagram/E1306C" alt="Instagram"></div>
+            <div class="int-bubble"><img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube"></div>
+
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Discover 300+ integrations</h3>
+          <p>MailPro seamlessly connects to the apps and platforms your business already uses.</p>
+          <a href="#" class="rec-link">Visit the integrations directory <span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" 
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+      <!-- Card 6: Support -->
+      <div class="rec-card">
+        <div class="rec-visual rec-visual--support">
+          <div class="support-mock">
+            <div class="support-chat">
+              <div class="support-bubble">Hi! How can I help you today? 👋</div>
+              <div class="support-bubble support-bubble--reply">I need help with my campaign</div>
+              <div class="support-bubble">On it! Pulling that up for you right now.</div>
+            </div>
+            <div class="support-input">
+              <span>Type a message…</span>
+              <div class="support-send">→</div>
+            </div>
+          </div>
+        </div>
+        <div class="rec-body">
+          <h3>Count on award-winning support</h3>
+          <p>Every paid MailPro plan includes 24/7 live chat and email support. We're here to help, around the clock.</p>
+          <a href="#" class="rec-link">See support options<span class="rec-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="rec-footer">
+      <a href="/core/pricing/" class="rec-pricing-btn">See pricing</a>
+    </div>
+
+  </div>
+</section>
+
+
+
+
+
+<!-- ─── STATS / METRICS ─── -->
+<section id="metrics">
+  <div class="container">
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <div class="metric-num">2M+</div>
+        <div class="metric-label">Emails sent monthly</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-num">95%</div>
+        <div class="metric-label">Average inbox delivery rate</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-num">12K+</div>
+        <div class="metric-label">Active businesses</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-num">3.8x</div>
+        <div class="metric-label">Average ROI with AI copy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ─── TESTIMONIALS ─── -->
+<section id="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="section-label">✦ Customer Stories</div>
+      <h2 class="section-title">Real results, real <span>businesses</span></h2>
+      <p class="section-sub">Don't take our word for it — here's what our customers say about growing with MailPro.</p>
+    </div>
+
+    <div class="testi-grid">
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"MailerPro's AI writer cut our campaign production time from 3 days to 30 minutes. Our open rates jumped from 18% to 41% in the first month."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#005bff;">AK</div>
+          <div>
+            <div class="author-name">Amaka Kelechi</div>
+            <div class="author-role">Head of Growth · ShopNG</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The automation flows are insane. We set up an abandoned cart sequence in 20 minutes and recovered $12K in the first week. Absolutely worth every cent."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#10b981;">BM</div>
+          <div>
+            <div class="author-name">Ben Martinez</div>
+            <div class="author-role">Founder · Luxe Apparel Co.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"We moved from Mailchimp and haven't looked back. The deliverability is noticeably better — our complaint rate dropped to near zero after DKIM setup."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#f59e0b;">SC</div>
+          <div>
+            <div class="author-name">Sarah Chen</div>
+            <div class="author-role">Marketing Manager · TechStart</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"As a solo founder, having an AI that writes my newsletters is a game-changer. I focus on the business; MailPro handles the words."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#8b5cf6;">DO</div>
+          <div>
+            <div class="author-name">Daniel Okonkwo</div>
+            <div class="author-role">Solo Founder · LearnCode Africa</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Revenue attribution changed everything. I can now see exactly which campaigns make money — not just which ones get opened. That's the data that actually matters."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#ef4444;">LR</div>
+          <div>
+            <div class="author-name">Laura Ribeiro</div>
+            <div class="author-role">E-commerce Director · Lumo Store</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The segmentation is incredibly powerful for a platform this affordable. We send hyper-targeted campaigns to micro-segments and the results speak for themselves."</p>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#0891b2;">JA</div>
+          <div>
+            <div class="author-name">James Adeyemi</div>
+            <div class="author-role">Digital Lead · FintechLagos</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── INTEGRATIONS ─── -->
+<section id="integrations">
+  <div class="container">
+    <div class="integrations-inner">
+
+    <div class="int-grid">
+      <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify">
+            </div>
+            <div class="int-name">Shopify</div>
+      </div>
+
+
+      <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce">
+            </div>
+            <div class="int-name">WooCommerce</div>
+      </div>
+
+      <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier">
+            </div>
+            <div class="int-name">Zapier</div>
+       </div>
+
+        <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot">
+            </div>
+            <div class="int-name">HubSpot</div>
+        </div>
+
+        <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe">
+            </div>
+            <div class="int-name">Stripe</div>
+        </div>
+
+        <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
+            </div>
+            <div class="int-name">Google Analytics</div>
+        </div>
+
+       <div class="int-card">
+  <div class="int-icon">
+    <svg width="36" height="36" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#E01E5A"/>
+    </svg>
+  </div>
+  <div class="int-name">Slack</div>
+</div>
+
+        <div class="int-card">
+            <div class="int-icon">
+              <img src="https://cdn.simpleicons.org/openapiinitiative/6BA539" alt="REST API">
+            </div>
+            <div class="int-name">REST API</div>
+        </div>
+    </div>
+
+      <div class="int-copy">
+        <div class="section-label">✦ Integrations</div>
+        <h2 class="section-title">Plugs into your <span>entire stack</span></h2>
+        <p class="section-sub">Connect MailPro to 50+ apps in one click. Or use our REST API to build anything custom.</p>
+        <ul class="int-features">
+          <li>
+            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
+            <div><strong>One-click CRM sync</strong> — contacts auto-sync from HubSpot, Salesforce, and Pipedrive in real time.</div>
+          </li>
+          <li>
+            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
+            <div><strong>E-commerce triggers</strong> — fire automations on purchase events, cart abandonment, and browsing behavior.</div>
+          </li>
+          <li>
+            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
+            <div><strong>REST API + webhooks</strong> — connect any system. Full API docs, SDKs in Python, Node, and PHP.</div>
+          </li>
+          <li>
+            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
+            <div><strong>Zapier & Make flows</strong> — automate across 5,000+ apps without writing a single line of code.</div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA BANNER ─── -->
+<section id="cta-banner">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="section-label cta-label">✦ Start Today</div>
+      <h2 class="section-title cta-title">Ready to send smarter emails?</h2>
+      <p class="section-sub cta-sub">Join 12,000+ businesses using MailPro to grow their revenue with AI-powered email marketing. No credit card needed.</p>
+      <div class="cta-btns">
+        <a href="{% url 'signup' %}" class="btn-white">Get started — it's free</a>
+        <a href="{% url 'signup' %}" class="btn-outline-white">Book a 15-min demo</a>
+      </div>
+      <p class="cta-note">Free forever plan · No credit card required · Cancel anytime</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <div class="footer-logo">Mailer<span>Pro</span></div>
+        <p>AI-powered email marketing for modern businesses. Send smarter, automate faster, grow further.</p>
+        <div class="social-links">
+          <a href="#" class="social-btn"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-linkedin-in"></i></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-btn"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Features</a></li>
+          <li><a href="#">AI Email Writer</a></li>
+          <li><a href="#">Automations</a></li>
+          <li><a href="#">Analytics</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="{% url 'pricing' %}">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Guides & Playbooks</a></li>
+          <li><a href="#">API Documentation</a></li>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Templates</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Partners</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy 2026 MailerPro. All rights reserved.</p>
+      <div class="footer-badges">
+        <span class="footer-badge">🔒 SOC 2 Type II</span>
+        <span class="footer-badge">✅ GDPR Compliant</span>
+        <span class="footer-badge">🛡️ CAN-SPAM Ready</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/scripts.js' %}"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    lucide.createIcons();
+</script>
+</body>
+</html>

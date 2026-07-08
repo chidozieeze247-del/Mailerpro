@@ -1,0 +1,20 @@
+{% extends "settings/base_settings.html" %}
+
+{% block contents %}
+    <!-- UNSUBSCRIBE -->
+    <div class="stg-section" id="sec-unsubscribe">
+      <h1 class="stg-section-title">Unsubscribe settings</h1>
+      <p class="stg-section-sub">Control how subscribers can opt out of your emails.</p>
+      <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+        {% csrf_token %}<input type="hidden" name="section" value="unsubscribe">
+        <div class="stg-card">
+          <div class="stg-card-head"><h2>Unsubscribe options</h2><p>Configure the unsubscribe experience for your subscribers.</p></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="one_click_unsub" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">One-click unsubscribe</div><div class="stg-toggle-desc">Required by Gmail &amp; Yahoo — allow subscribers to unsubscribe in one click</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="unsub_survey"><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Show unsubscribe survey</div><div class="stg-toggle-desc">Ask subscribers why they're leaving to improve your campaigns</div></div></div>
+          <div class="stg-fields"><div class="stg-row"><div class="stg-field"><label>Custom unsubscribe page URL</label><input type="url" name="unsub_url" placeholder="https://yourdomain.com/unsubscribe"><span class="stg-hint">Leave blank to use MailerPro's default unsubscribe page</span></div></div></div>
+        </div>
+        <div class="stg-save-row"><button type="submit" class="btn-primary">Save changes</button></div>
+      </form>
+    </div>
+
+{% endblock contents %}

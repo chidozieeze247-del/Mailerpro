@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+  <a type="button" class="back-btn" onclick="history.back()">
+    <i class="fas fa-arrow-left"></i> Back
+  </a>
+
+  <div class="page-title">Select Your Campaign Type</div>
+  <div class="page-desc">Choose the type that best fits your marketing goal.</div>
+
+  <div class="campaign-cards">
+
+    <!-- Regular -->
+    <a href="{% url 'campaigns:select_campaign_type' %}?type=regular" class="campaign-card steady">
+      <div class="card-icon card-icon--blue">
+        <i class="fas fa-envelope"></i>
+      </div>
+      <div class="card-body">
+        <h3>Regular Campaign</h3>
+        <p>Create and send a campaign to your selected subscribers.</p>
+      </div>
+      <i class="fas fa-arrow-right arrow"></i>
+    </a>
+
+    <!-- A/B Testing -->
+    <a href="{% url 'campaigns:select_campaign_type' %}?type=ab" class="campaign-card steady">
+      <div class="card-icon card-icon--purple">
+        <i class="fas fa-vial"></i>
+      </div>
+      <div class="card-body">
+        <h3>A/B Testing</h3>
+        <p>Test different email versions to find what works best.</p>
+      </div>
+      <i class="fas fa-arrow-right arrow"></i>
+    </a>
+
+    <!-- RSS -->
+    <a href="{% url 'campaigns:select_campaign_type' %}?type=rss" class="campaign-card steady">
+      <div class="card-icon card-icon--orange">
+        <i class="fas fa-rss"></i>
+      </div>
+      <div class="card-body">
+        <h3>RSS Campaign</h3>
+        <p>Automatically send emails when new content is published.</p>
+      </div>
+      <i class="fas fa-arrow-right arrow"></i>
+    </a>
+
+  </div>
+
+{% endblock contents %}

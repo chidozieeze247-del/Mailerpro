@@ -1,0 +1,20 @@
+{% extends "settings/base_settings.html" %}
+
+{% block contents %}
+
+    <!-- SUBSCRIBE -->
+    <div class="stg-section" id="sec-subscribe">
+      <h1 class="stg-section-title">Subscribe settings</h1>
+      <p class="stg-section-sub">Control how subscribers are added to your lists.</p>
+      <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+        {% csrf_token %}<input type="hidden" name="section" value="subscribe">
+        <div class="stg-card">
+          <div class="stg-card-head"><h2>Opt-in settings</h2><p>Configure how new subscribers confirm their email address.</p></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="double_optin" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Double opt-in</div><div class="stg-toggle-desc">Require subscribers to confirm their email before being added to your list</div></div></div>
+          <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="welcome_email" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Send welcome email</div><div class="stg-toggle-desc">Automatically send a welcome email when someone subscribes</div></div></div>
+        </div>
+        <div class="stg-save-row"><button type="submit" class="btn-primary">Save changes</button></div>
+      </form>
+    </div>
+
+{% endblock contents %}

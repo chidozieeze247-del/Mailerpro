@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MailPro Pricing</title>
+  <link rel="stylesheet" href="{% static 'css/pricing.css' %}">
+</head>
+<body>
+  <section class="pricing-hero">
+    <h1>MailerPro Pricing Plans</h1>
+    <p>Scale smarter — flexible pricing that grows with your audience, built for modern email marketing teams.</p>
+  </section>
+
+  <div class="slider-box">
+    <label for="contactSlider">Number of Contacts</label>
+    <input type="range" id="contactSlider" min="500" max="100000" step="500" value="5000">
+    <div class="contact-count" id="contactCount">5,000 Contacts</div>
+
+    <div class="toggle-container">
+      <span>Monthly</span>
+      <div class="toggle" id="billingToggle"></div>
+      <span>Yearly (Save 20%)</span>
+    </div>
+  </div>
+
+  <div class="pricing-container">
+    <div class="plan" id="freePlan">
+      <h3>Free Plan</h3>
+      <div class="price" id="freePrice">$0</div>
+      <div class="billing-type">per month</div>
+      <ul class="features">
+        <li>Up to 500 contacts</li>
+        <li>Basic automation templates</li>
+        <li>Email editor & scheduling</li>
+        <li>Performance dashboard</li>
+        <li>Community & email support</li>
+      </ul>
+      <button class="btn">Start Free</button>
+    </div>
+
+    <div class="plan" id="starterPlan">
+      <h3>Starter</h3>
+      <div class="price" id="starterPrice">$19</div>
+      <div class="billing-type">per month</div>
+      <ul class="features">
+        <li>Up to 5,000 contacts</li>
+        <li>Automation & segmentation tools</li>
+        <li>Custom branding & templates</li>
+        <li>AI-powered content optimization</li>
+        <li>Smart send-time AI</li>
+        <li>Basic eCommerce integration</li>
+        <li>Email & chat support</li>
+      </ul>
+      <button class="btn">Choose Starter</button>
+    </div>
+
+    <div class="plan" id="proPlan">
+      <div class="badge">MOST POPULAR</div>
+      <h3>Pro</h3>
+      <div class="price" id="proPrice">$49</div>
+      <div class="billing-type">per month</div>
+      <ul class="features">
+        <li>Up to 50,000 contacts</li>
+        <li>Advanced multi-step automation</li>
+        <li>Behavioral triggers</li>
+        <li>A/B testing & heatmaps</li>
+        <li>CRM & analytics integration</li>
+        <li>Team collaboration tools</li>
+        <li>Priority 24/7 support</li>
+      </ul>
+      <button class="btn">Choose Pro</button>
+    </div>
+
+    <div class="plan" id="customPlan">
+      <h3>Enterprise</h3>
+      <div class="price" id="customPrice">$99</div>
+      <div class="billing-type">per month</div>
+      <ul class="features">
+        <li>Unlimited contacts</li>
+        <li>All Pro features</li>
+        <li>Dedicated success manager</li>
+        <li>Custom API & integrations</li>
+        <li>White-labeling options</li>
+        <li>Onboarding & migration support</li>
+        <li>Guaranteed 99.9% deliverability</li>
+        <li>24/7 priority enterprise support</li>
+      </ul>
+      <button class="btn">Contact Sales</button>
+    </div>
+  </div>
+
+  <script>
+    const contactSlider = document.getElementById("contactSlider");
+    const contactCount = document.getElementById("contactCount");
+    const billingToggle = document.getElementById("billingToggle");
+
+    const plans = {
+      starter: { base: 19 },
+      pro: { base: 49 },
+      custom: { base: 99 }
+    };
+
+    let yearly = false;
+
+    function updatePricing() {
+      const contacts = parseInt(contactSlider.value);
+      contactCount.textContent = contacts.toLocaleString() + " Contacts";
+
+      let multiplier = yearly ? 12 * 0.8 : 1;
+
+      if (contacts <= 5000) {
+        plans.starter.base = 19;
+        plans.pro.base = 49;
+        plans.custom.base = 99;
+      } else if (contacts <= 20000) {
+        plans.starter.base = 29;                               
+        plans.pro.base = 69;
+        plans.custom.base = 129;
+      } else if (contacts <= 50000) {
+        plans.starter.base = 49;
+        plans.pro.base = 99;
+        plans.custom.base = 179;
+      } else {
+        plans.starter.base = 69;
+        plans.pro.base = 149;
+        plans.custom.base = 249;
+      }
+      
+
+      document.getElementById("starterPrice").textContent = "$" + (plans.starter.base * multiplier).toFixed(0);
+      document.getElementById("proPrice").textContent = "$" + (plans.pro.base * multiplier).toFixed(0);
+      document.getElementById("customPrice").textContent = "$" + (plans.custom.base * multiplier).toFixed(0);
+    }
+
+    contactSlider.addEventListener("input", updatePricing);
+    billingToggle.addEventListener("click", () => {
+      yearly = !yearly;
+      billingToggle.classList.toggle("active");
+      updatePricing();
+    });
+
+    updatePricing();
+  </script>
+</body>
+</html>

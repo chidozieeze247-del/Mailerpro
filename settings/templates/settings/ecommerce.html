@@ -1,0 +1,55 @@
+{% extends "settings/account_base.html" %}
+{% load static %}
+
+{% block account_content %}
+
+ <!-- Ecommerce tab -->
+      <div class="stg-panel" id="tab-ecommerce">
+        <div class="stg-card">
+          <div class="stg-card-head"><h2>E-commerce integration</h2><p>Connect your store to sync customers and track revenue.</p></div>
+      <div class="int-grid">
+
+          <div class="int-card">
+              <img src="{% static 'images/shopify.png' %}"
+                  class="int-logo"
+                  alt="Shopify">
+              <div class="int-body">
+                  <div class="int-name">Shopify</div>
+                  <div class="int-desc">
+                      Sync customers and orders from Shopify
+                  </div>
+              </div>
+              <button class="int-btn" type="button">Connect</button>
+          </div>
+
+          <div class="int-card">
+              <img src="{% static 'images/woocommerce.png' %}"
+                  class="int-logo"
+                  alt="WooCommerce">
+              <div class="int-body">
+                  <div class="int-name">WooCommerce</div>
+                  <div class="int-desc">
+                      Integrate with WordPress WooCommerce
+                  </div>
+              </div>
+              <button class="int-btn" type="button">Connect</button>
+          </div>
+
+          <div class="int-card">
+              <img src="{% static 'images/bigcommerce.png' %}"
+                  class="int-logo"
+                  alt="BigCommerce">
+              <div class="int-body">
+                  <div class="int-name">BigCommerce</div>
+                  <div class="int-desc">
+                      Sync your BigCommerce store automatically
+                  </div>
+              </div>
+              <button class="int-btn" type="button">Connect</button>
+          </div>
+
+      </div>
+        </div>
+      </div>
+
+{% endblock account_content %}

@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+  <a href="{% url 'campaigns:campaign_type' %}" class="create-top-btn">
+    <i class="fas fa-plus"></i> Create Campaign
+  </a>
+
+  <div class="campaign-info">
+    <h2 class="section-title">
+      <i class="fas fa-rocket"></i>
+      Before You Launch Your Next Campaign
+    </h2>
+    <ul>
+      <li>A/B testing makes it easy to find which elements work best.</li>
+      <li>Auto resend gives subscribers a second chance to open.</li>
+      <li>RSS campaigns automatically send emails with new content updates.</li>
+      <li>Pre-designed templates let you craft emails that match your goals.</li>
+      <li>Make sure you are sending your campaign with a domain-linked email.</li>
+      <li>Choose whether to start with Drag & Drop or Editor template.</li>
+      <li>Then you are good to go — happy sending!</li>
+    </ul>
+  </div>
+
+
+{% endblock contents %}

@@ -1,0 +1,61 @@
+{% extends "settings/base_settings.html" %}
+
+{% load static %}
+
+ {% block contents %}
+
+    <!-- BILLING -->
+    <div class="stg-section" id="sec-billing">
+      <h1 class="stg-section-title">Plan and billing</h1>
+      <p class="stg-section-sub">Manage your subscription and upgrade your plan.</p>
+      <div class="stg-card">
+        <div class="stg-card-head"><h2>Current plan</h2></div>
+        <div class="stg-plan-body">
+          <div class="plan-badge plan-badge--free">Free plan</div>
+          <div class="plan-limits">
+            <div class="plan-limit-row"><div><span class="plan-limit-val">{{ total_subscribers|default:0 }} / 1,000 subscribers</span></div><div class="plan-bar"><div class="plan-bar-fill" style="width:{{ subscriber_pct|default:5 }}%"></div></div></div>
+            <div class="plan-limit-row"><div><span class="plan-limit-val">{{ emails_sent|default:0 }} / 12,000 emails this month</span></div><div class="plan-bar"><div class="plan-bar-fill" style="width:{{ email_pct|default:2 }}%"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="plan-grid">
+        <div class="plan-card">
+          <div class="plan-card-name">Growing</div>
+          <div class="plan-card-price">$9<span>/mo</span></div>
+          <ul class="plan-feats">
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>500 subscribers</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited emails</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Remove branding</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>A/B testing</li>
+          </ul>
+          <button class="plan-card-btn" type="button">Upgrade</button>
+        </div>
+        <div class="plan-card plan-card--pop">
+          <div class="plan-pop-tag">Most Popular</div>
+          <div class="plan-card-name">Advanced</div>
+          <div class="plan-card-price">$19<span>/mo</span></div>
+          <ul class="plan-feats">
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>2,500 subscribers</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited emails</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Custom domains</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Analytics &amp; reports</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Priority support</li>
+          </ul>
+          <button class="plan-card-btn plan-card-btn--primary" type="button">Upgrade</button>
+        </div>
+        <div class="plan-card">
+          <div class="plan-card-name">Enterprise</div>
+          <div class="plan-card-price">$49<span>/mo</span></div>
+          <ul class="plan-feats">
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited subscribers</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited emails</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Dedicated IP</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>SLA uptime guarantee</li>
+            <li><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Dedicated manager</li>
+          </ul>
+          <button class="plan-card-btn" type="button">Upgrade</button>
+        </div>
+      </div>
+    </div>
+
+{% endblock contents %}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+{% load socialaccount %}
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MailerPro — Login</title>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+</head>
+<body>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-paper-plane"></i>
+      Mailer<span>Pro</span>
+    </div>
+    <a href="{% url "signup" %}">Sign Up</a>
+  </header>
+
+  <main>
+  <div class="login-card">
+    <h1>Welcome Back</h1>
+    <p>Sign in to continue managing your AI-powered email campaigns.</p>
+<form method="POST" id="loginForm">
+    {% csrf_token %}
+
+    <label>Email Address</label>
+    <input type="email" name="username" placeholder="you@company.com" required>
+
+    <label>Password</label>
+
+    <div class="password-box">
+        <input type="password" id="password" name="password" placeholder="••••••••" required>
+        <i class="fa-solid fa-eye" id="togglePassword"></i>
+    </div>
+
+    <div class="extra-options">
+
+        <label class="remember-box">
+            <input type="checkbox" name="remember_me">
+            Remember me
+        </label>
+
+        <a href="#" class="forgot-link">
+            Forgot Password?
+        </a>
+
+    </div>
+
+    <button type="submit" class="btn-primary" id="loginBtn">
+        Log In
+    </button>
+
+    <div class="social-divider">
+        <span>or continue with</span>
+    </div>
+
+    <div class="social-buttons">
+
+        <a href="{% provider_login_url 'google' %}" class="social-btn google-btn">
+            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
+            Continue with Google
+        </a>
+
+        <a href="{% provider_login_url 'github' %}" class="social-btn github-btn">
+            <i class="fa-brands fa-github"></i>
+            Continue with GitHub
+        </a>
+
+    </div>
+
+    <div class="alt-action">
+        Don't have an account?
+        <a href="{% url 'signup' %}">Sign Up</a>
+    </div>
+
+</form>
+
+
+    </div>
+</main>
+
+<footer>
+  © 2025 MailPro Inc. • All rights reserved
+</footer>
+
+<script>
+
+{% comment %} Password Visibility Toggle {% endcomment %}
+const togglePassword = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+togglePassword.addEventListener("click", () => {
+
+if(password.type === "password"){
+    password.type = "text";
+    togglePassword.classList.replace("fa-eye","fa-eye-slash");
+}else{
+    password.type = "password";
+    togglePassword.classList.replace("fa-eye-slash","fa-eye");
+}
+
+});
+
+
+
+
+{% comment %} Button Loading {% endcomment %}
+
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+
+loginForm.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    loginBtn.disabled = true;
+
+    loginBtn.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Signing you in...
+    `;
+
+    // Keep spinner visible for 1.8 seconds
+    setTimeout(() => {
+
+        loginBtn.innerHTML = `
+            <i class="fa-solid fa-check"></i>
+            Success
+        `;
+
+        // Redirect immediately after success appears
+        setTimeout(() => {
+            loginForm.submit();
+        }, 20);
+
+    }, 2500);
+
+});
+</script>
+</body>
+</html>

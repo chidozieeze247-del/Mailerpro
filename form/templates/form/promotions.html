@@ -1,0 +1,156 @@
+{% extends "form/forms.html" %}
+
+<div class="form-content">
+{% block form_content %}
+
+<!-- ─── TAB: PROMOTIONS ──────────────────────────────────────── -->
+    <div class="tab-panel" id="panel-promotions">
+      <div class="empty-card">
+
+        <!-- LEFT visual -->
+        <div class="empty-visual">
+          <div class="empty-visual-bg"></div>
+          <div class="ev-grid"></div>
+          <div class="ev-glow" style="background:radial-gradient(circle,rgba(245,159,0,.2),transparent 70%)"></div>
+          <div class="ev-glow2" style="background:radial-gradient(circle,rgba(109,40,217,.2),transparent 70%)"></div>
+          <div class="mockup-chrome">
+            <div class="mockup-bar">
+              <div class="mockup-dot" style="background:#ff5f57"></div>
+              <div class="mockup-dot" style="background:#ffbd2e"></div>
+              <div class="mockup-dot" style="background:#28ca41"></div>
+              <div class="mockup-tabs">
+                <div class="mockup-tab act">Promotion</div>
+                <div class="mockup-tab">Settings</div>
+              </div>
+              <div style="display:flex;gap:5px;margin-left:auto">
+                <div style="padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.1);font-size:.6rem;color:rgba(255,255,255,.5);font-weight:600">Preview</div>
+                <div class="mockup-done">Done editing</div>
+              </div>
+            </div>
+
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="ms-label">Promo type</div>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <div class="ms-tag active" style="justify-content:flex-start;gap:4px">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    Announcement bar
+                  </div>
+                  <div class="ms-tag" style="justify-content:flex-start;gap:4px">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    Slide-in card
+                  </div>
+                  <div class="ms-tag" style="justify-content:flex-start;gap:4px">
+                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    Countdown timer
+                  </div>
+                </div>
+                <div style="margin:8px 0 2px"><div class="ms-label">Theme</div></div>
+                <div class="ms-row" style="gap:4px">
+                  <div class="ms-swatch" style="background:linear-gradient(135deg,var(--amber),#e07800)"></div>
+                  <div class="ms-swatch" style="background:linear-gradient(135deg,var(--blue),var(--blue-dk))"></div>
+                  <div class="ms-swatch" style="background:linear-gradient(135deg,var(--green),#007a55)"></div>
+                  <div class="ms-swatch" style="background:linear-gradient(135deg,var(--purple),#4c1d95)"></div>
+                </div>
+                <div style="margin:8px 0 2px"><div class="ms-label">Schedule</div></div>
+                <div class="ms-input" style="height:12px"></div>
+                <div style="margin-top:3px"><div class="ms-input" style="height:12px"></div></div>
+                <div style="margin:8px 0 2px"><div class="ms-label">Display rules</div></div>
+                <div class="ms-toggle-row">
+                  <div class="ms-text">All pages</div>
+                  <div class="ms-toggle on" style="transform:scale(.8)"></div>
+                </div>
+              </div>
+              <div class="mockup-canvas" style="flex-direction:column;justify-content:center;gap:14px;padding:12px">
+                <div class="promo-preview">
+                  <div class="promo-bar">
+                    <div class="promo-bar-icon">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="promo-bar-text">
+                      <h5>⚡ Limited-time offer</h5>
+                      <p>Use code MAILERPRO for 30% off</p>
+                    </div>
+                    <button class="promo-bar-btn">Claim now</button>
+                  </div>
+                  <div class="promo-slide">
+                    <div class="ps-icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="ps-text">
+                      <h5>New feature available!</h5>
+                      <p>AI-powered subject line optimizer</p>
+                    </div>
+                    <button class="ps-action">Try it →</button>
+                  </div>
+                </div>
+                <div style="position:absolute;bottom:12px;right:12px;background: rgba(24, 119, 242, .85);;color:#fff;font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:5px;backdrop-filter:blur(4px)">13 templates</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT description -->
+        <div class="empty-desc">
+          <div class="ed-eyebrow ed-eyebrow--premium">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Premium plan only
+          </div>
+          <h2 class="ed-title">Create your first<br>promotion</h2>
+          <p class="ed-desc">Display important announcements, discounts, and time-sensitive offers on your website using beautiful promotional banners and bars.</p>
+
+          <div class="ed-features">
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--amber-lt);color:var(--amber)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              </div>
+              <div class="ed-feat-text">Choose from <strong>13 professionally-designed templates</strong> for every use case</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--purple-lt);color:var(--purple)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+              <div class="ed-feat-text">Select from <strong>announcement bars, slide-in cards</strong>, countdown timers &amp; more</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--green-lt);color:var(--green)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="ed-feat-text">Schedule exactly <strong>when &amp; where promotions appear</strong> — by page, device, or visitor</div>
+            </div>
+            <div class="ed-feat">
+              <div class="ed-feat-icon" style="background:var(--blue-lt);color:var(--blue)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="ed-feat-text">Track <strong>click-through rates</strong> and measure the impact of every promotion</div>
+            </div>
+          </div>
+
+          <div class="ed-actions">
+            <button class="btn-create btn-create--amber" onclick="showToast('Upgrade to Pro to unlock Promotions')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Upgrade to Pro
+            </button>
+            <a href="#" class="btn-learn">
+              Learn more
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              13 templates included
+            </div>
+            <div class="stat-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Smart scheduling
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+{% endblock %}
+</div>
+    

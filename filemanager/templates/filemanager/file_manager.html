@@ -1,0 +1,1006 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block contents %}
+<div class="shell">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/></svg>
+    </div>
+    <span class="brand-name">Mailer<span>Pro</span></span>
+  </div>
+
+  <div class="topbar-center">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search files by name, type, folder…">
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <button class="tb-pill" onclick="openUploadModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+      Upload
+    </button>
+    <div class="tb-div"></div>
+    <button class="tb-icon" title="Notifications">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="tb-badge">2</span>
+    </button>
+    <img class="tb-avatar" src="https://ui-avatars.com/api/?name=MailerPro+User&background=1847ed&color=fff&bold=true&size=60" alt="Avatar">
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="body-area">
+
+<!-- SIDEBAR -->
+<aside class="sidebar-file">
+  <div class="sidebar-inner">
+    <div class="sb-label">Import from</div>
+    <button class="sb-item" onclick="openUploadModal('url')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      From URL
+    </button>
+    <button class="sb-item" onclick="openUploadModal('device')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+      My Device
+    </button>
+    <button class="sb-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.16 3.77 17 7H7L3.84 3.77A2 2 0 0 1 5.28 1h13.44a2 2 0 0 1 1.44 2.77Z"/><path d="M3.84 3.77 3 10v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9l-.84-6.23"/><path d="M8 21V10l4 3 4-3v11"/></svg>
+      Google Drive
+    </button>
+    <button class="sb-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      Unsplash
+    </button>
+
+    <div class="sb-sep"></div>
+    <div class="sb-label">Folders</div>
+
+    <button class="sb-item active" data-folder="all" onclick="filterFolder('all',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      All files
+      <span class="sb-item-count" id="count-all">0</span>
+    </button>
+
+    <div id="folderList"></div>
+
+    <button class="sb-item" style="color:var(--blue);font-weight:700" onclick="openFolderModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New folder
+    </button>
+
+    <div class="sb-sep"></div>
+    <div class="sb-label">Filter by type</div>
+
+    <button class="sb-item" data-type="image" onclick="filterType('image',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ft-image"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+      Images
+      <span class="sb-item-count" id="count-image">0</span>
+    </button>
+    <button class="sb-item" data-type="video" onclick="filterType('video',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ft-video"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+      Videos
+      <span class="sb-item-count" id="count-video">0</span>
+    </button>
+    <button class="sb-item" data-type="document" onclick="filterType('document',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ft-doc"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+      Documents
+      <span class="sb-item-count" id="count-document">0</span>
+    </button>
+    <button class="sb-item" data-type="pdf" onclick="filterType('pdf',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ft-pdf"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+      PDFs
+      <span class="sb-item-count" id="count-pdf">0</span>
+    </button>
+  </div>
+
+  <div class="sidebar-storage">
+    <div class="storage-label">Storage used <span>1.4 GB of 5 GB</span></div>
+    <div class="storage-bar"><div class="storage-fill"></div></div>
+    <div class="storage-sub">28% used · <a href="#" style="color:var(--blue);font-weight:600">Upgrade for more</a></div>
+  </div>
+</aside>
+
+<!-- MAIN AREA -->
+<div class="main" id="mainArea">
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="select-all-wrap">
+        <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)">
+        <span id="selLabel">Select all</span>
+      </div>
+      <div style="width:1px;height:20px;background:var(--border)"></div>
+      <div class="breadcrumb" id="breadcrumb">
+        <span class="breadcrumb-item active">All files</span>
+      </div>
+      <div class="filter-chips" id="filterChips">
+        <div class="chip active" data-filter="all" onclick="chipFilter('all',this)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          All
+        </div>
+        <div class="chip" data-filter="image" onclick="chipFilter('image',this)">🖼️ Images</div>
+        <div class="chip" data-filter="video" onclick="chipFilter('video',this)">🎬 Videos</div>
+        <div class="chip" data-filter="document" onclick="chipFilter('document',this)">📄 Docs</div>
+        <div class="chip" data-filter="pdf" onclick="chipFilter('pdf',this)">📋 PDFs</div>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <select class="sort-select" id="sortSelect" onchange="sortFiles(this.value)">
+        <option value="date-desc">Newest first</option>
+        <option value="date-asc">Oldest first</option>
+        <option value="name-asc">Name A–Z</option>
+        <option value="name-desc">Name Z–A</option>
+        <option value="size-desc">Largest first</option>
+        <option value="size-asc">Smallest first</option>
+      </select>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        </button>
+        <button class="view-btn" id="listBtn" onclick="setView('list')" title="List view">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+      <button class="tb-btn tb-btn--primary" onclick="openUploadModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+        Upload
+      </button>
+    </div>
+  </div>
+
+  <!-- BULK BAR -->
+  <div class="bulk-bar" id="bulkBar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1847ed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <span class="bulk-bar-info" id="bulkInfo">0 files selected</span>
+    <div class="bulk-bar-actions">
+      <button class="tb-btn tb-btn--ghost" onclick="bulkMove()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        Move to folder
+      </button>
+      <button class="tb-btn tb-btn--ghost" onclick="bulkDownload()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download
+      </button>
+      <button class="tb-btn tb-btn--danger" onclick="bulkDelete()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Delete
+      </button>
+      <button class="tb-btn tb-btn--ghost" onclick="clearSelection()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- FILES AREA -->
+  <div class="files-area" id="filesArea" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+    <div class="drop-overlay" id="dropOverlay">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1847ed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+      <div class="drop-overlay-text">Drop files to upload</div>
+    </div>
+
+    <!-- Grid -->
+    <div class="file-grid show" id="fileGrid"></div>
+
+    <!-- List header (hidden in grid mode) -->
+    <div class="list-header" id="listHeader" style="display:none">
+      <div style="width:15px"></div>
+      <div style="width:36px"></div>
+      <div style="flex:1">Name</div>
+      <div class="fl-col-w">Type</div>
+      <div class="fl-col-w2">Size</div>
+      <div class="fl-col-w3">Uploaded</div>
+      <div style="width:80px"></div>
+    </div>
+    <!-- List -->
+    <div class="file-list" id="fileList"></div>
+
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      </div>
+      <div class="empty-title" id="emptyTitle">No files yet</div>
+      <div class="empty-sub" id="emptySub">Upload images, videos, PDFs and documents to use in your email campaigns.</div>
+      <button class="tb-btn tb-btn--primary" style="margin-top:4px" onclick="openUploadModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Upload your first file
+      </button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-head">
+    <span class="detail-head-title">File details</span>
+    <button class="modal-close" onclick="closeDetail()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="detail-body">
+    <div class="detail-preview" id="detailPreview"></div>
+    <div class="detail-name" id="detailName"></div>
+    <div id="detailMeta"></div>
+  </div>
+  <div class="detail-actions">
+    <button class="detail-btn detail-btn--primary" onclick="copyFileUrl()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Copy URL
+    </button>
+    <button class="detail-btn detail-btn--ghost" onclick="downloadFile()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download
+    </button>
+    <button class="detail-btn detail-btn--ghost" onclick="renameFile()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      Rename
+    </button>
+    <button class="detail-btn detail-btn--danger" onclick="deleteFile()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      Delete
+    </button>
+  </div>
+</div>
+
+</div><!-- /body-area -->
+</div><!-- /shell -->
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head">
+      <span class="modal-title">Upload files</span>
+      <button class="modal-close" onclick="closeUploadModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="import-tabs">
+        <button class="import-tab active" data-itab="device" onclick="switchImportTab('device',this)">My Device</button>
+        <button class="import-tab" data-itab="url" onclick="switchImportTab('url',this)">From URL</button>
+        <button class="import-tab" data-itab="drive" onclick="switchImportTab('drive',this)">Google Drive</button>
+        <button class="import-tab" data-itab="unsplash" onclick="switchImportTab('unsplash',this)">Unsplash</button>
+      </div>
+
+      <div class="import-panel active" id="itab-device">
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="zoneDragOver(event)" ondragleave="zoneDragLeave(event)" ondrop="zoneDrop(event)">
+          <div class="upload-zone-icon">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+          </div>
+          <h3>Drag & drop files here</h3>
+          <p>or click to browse · Images, Videos, PDFs, Docs · Max 25 MB each</p>
+          <input type="file" id="fileInput" multiple hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.mp3,.ttf,.woff" onchange="handleFileSelect(this.files)">
+        </div>
+        <div class="upload-queue" id="uploadQueue"></div>
+      </div>
+
+      <div class="import-panel" id="itab-url">
+        <span class="modal-label">Paste image or file URL</span>
+        <div class="url-row">
+          <input class="modal-input" id="urlInput" type="url" placeholder="https://example.com/image.jpg">
+          <button class="tb-btn tb-btn--primary" onclick="importFromUrl()">Import</button>
+        </div>
+        <p class="modal-hint">Supported: JPG, PNG, GIF, WebP, SVG, PDF, MP4, MP3</p>
+      </div>
+
+      <div class="import-panel" id="itab-drive">
+        <div class="empty-state" style="padding:30px 0">
+          <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.16 3.77 17 7H7L3.84 3.77A2 2 0 0 1 5.28 1h13.44a2 2 0 0 1 1.44 2.77Z"/><path d="M3.84 3.77 3 10v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9l-.84-6.23"/><path d="M8 21V10l4 3 4-3v11"/></svg></div>
+          <div class="empty-title" style="font-size:.95rem">Connect Google Drive</div>
+          <div class="empty-sub">Import files directly from your Drive.</div>
+          <button class="tb-btn tb-btn--primary" style="margin-top:8px">Connect Google Drive</button>
+        </div>
+      </div>
+
+      <div class="import-panel" id="itab-unsplash">
+        <div class="search-wrap" style="margin-bottom:12px;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:0 14px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search free photos…" style="flex:1;border:none;background:transparent;outline:none;font-size:.87rem;padding:9px 0;font-family:var(--font)">
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/a/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/b/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/c/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/d/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/e/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+          <div style="aspect-ratio:1;border-radius:8px;background:var(--bg);overflow:hidden"><img src="https://picsum.photos/seed/f/200/200" style="width:100%;height:100%;object-fit:cover;cursor:pointer" onclick="importUnsplash(this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="tb-btn tb-btn--ghost" onclick="closeUploadModal()">Cancel</button>
+      <button class="tb-btn tb-btn--primary" onclick="startUpload()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+        Upload files
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW FOLDER MODAL -->
+<div class="modal-overlay" id="folderModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title">New folder</span>
+      <button class="modal-close" onclick="document.getElementById('folderModal').classList.remove('show')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-label">Folder name</label>
+      <input class="modal-input" id="folderNameInput" type="text" placeholder="e.g. Campaign Assets" onkeydown="if(event.key==='Enter')createFolder()">
+      <p class="modal-hint">Organise your files into folders for easy access.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="tb-btn tb-btn--ghost" onclick="document.getElementById('folderModal').classList.remove('show')">Cancel</button>
+      <button class="tb-btn tb-btn--primary" onclick="createFolder()">Create folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div class="modal-overlay" id="renameModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title">Rename file</span>
+      <button class="modal-close" onclick="document.getElementById('renameModal').classList.remove('show')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="modal-label">File name</label>
+      <input class="modal-input" id="renameInput" type="text" onkeydown="if(event.key==='Enter')confirmRename()">
+    </div>
+    <div class="modal-foot">
+      <button class="tb-btn tb-btn--ghost" onclick="document.getElementById('renameModal').classList.remove('show')">Cancel</button>
+      <button class="tb-btn tb-btn--primary" onclick="confirmRename()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title" style="color:var(--red)">Delete file</span>
+      <button class="modal-close" onclick="document.getElementById('deleteModal').classList.remove('show')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.88rem;color:var(--sub);line-height:1.6">Are you sure you want to delete <strong id="deleteFileName"></strong>? This action cannot be undone.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="tb-btn tb-btn--ghost" onclick="document.getElementById('deleteModal').classList.remove('show')">Cancel</button>
+      <button class="tb-btn tb-btn--danger" onclick="confirmDelete()">Delete file</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" onclick="ctxCopyUrl()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    Copy URL
+  </div>
+  <div class="ctx-item" onclick="ctxPreview()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    Preview
+  </div>
+  <div class="ctx-item" onclick="ctxRename()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    Rename
+  </div>
+  <div class="ctx-item" onclick="ctxDownload()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download
+  </div>
+  <div class="ctx-item" onclick="ctxMove()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+    Move to folder
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item ctx-item--danger" onclick="ctxDelete()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    Delete
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span id="toastMsg">Done!</span>
+</div>
+
+
+{% block scripts %}
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+var files = [];
+var folders = ['Campaign Assets','Email Headers','Product Images','Newsletters'];
+var currentFilter = 'all';
+var currentFolder = 'all';
+var currentView = 'grid';
+var currentSort = 'date-desc';
+var selectedIds = new Set();
+var pendingUploadFiles = [];
+var activeFileId = null;
+var ctxFileId = null;
+
+// seed demo files
+var demoFiles = [
+  {id:uid(),name:'summer-sale-banner.jpg',type:'image',size:284000,date:'2024-06-10',folder:'Email Headers',url:'https://picsum.photos/seed/sum/400/300',thumb:'https://picsum.photos/seed/sum/400/300'},
+  {id:uid(),name:'product-hero.png',type:'image',size:1200000,date:'2024-06-08',folder:'Product Images',url:'https://picsum.photos/seed/prod/400/300',thumb:'https://picsum.photos/seed/prod/400/300'},
+  {id:uid(),name:'newsletter-june.pdf',type:'pdf',size:3800000,date:'2024-06-05',folder:'Newsletters',url:'#',thumb:null},
+  {id:uid(),name:'campaign-report-q2.docx',type:'document',size:520000,date:'2024-06-01',folder:'Campaign Assets',url:'#',thumb:null},
+  {id:uid(),name:'promo-video.mp4',type:'video',size:18000000,date:'2024-05-29',folder:'Campaign Assets',url:'#',thumb:null},
+  {id:uid(),name:'brand-logo-2024.png',type:'image',size:95000,date:'2024-05-24',folder:'Campaign Assets',url:'https://picsum.photos/seed/logo/400/300',thumb:'https://picsum.photos/seed/logo/400/300'},
+  {id:uid(),name:'email-template-a.png',type:'image',size:430000,date:'2024-05-20',folder:'Email Headers',url:'https://picsum.photos/seed/tmpl/400/300',thumb:'https://picsum.photos/seed/tmpl/400/300'},
+  {id:uid(),name:'subscriber-list.xlsx',type:'document',size:88000,date:'2024-05-15',folder:'Campaign Assets',url:'#',thumb:null},
+  {id:uid(),name:'icon-pack.zip',type:'zip',size:2100000,date:'2024-05-10',folder:'',url:'#',thumb:null},
+  {id:uid(),name:'autumn-promo.jpg',type:'image',size:610000,date:'2024-05-07',folder:'Email Headers',url:'https://picsum.photos/seed/aut/400/300',thumb:'https://picsum.photos/seed/aut/400/300'},
+  {id:uid(),name:'welcome-email.pdf',type:'pdf',size:1700000,date:'2024-05-02',folder:'Newsletters',url:'#',thumb:null},
+  {id:uid(),name:'DM-Sans.ttf',type:'font',size:310000,date:'2024-04-28',folder:'',url:'#',thumb:null},
+];
+files = demoFiles.slice();
+
+function uid(){return 'f'+Math.random().toString(36).substr(2,9)}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function getFilteredFiles(){
+  var f=files.filter(function(file){
+    var typeOk=currentFilter==='all'||file.type===currentFilter;
+    var folderOk=currentFolder==='all'||file.folder===currentFolder;
+    var q=document.getElementById('searchInput').value.toLowerCase();
+    var searchOk=!q||file.name.toLowerCase().includes(q);
+    return typeOk&&folderOk&&searchOk;
+  });
+  f.sort(function(a,b){
+    switch(currentSort){
+      case 'date-desc':return new Date(b.date)-new Date(a.date);
+      case 'date-asc':return new Date(a.date)-new Date(b.date);
+      case 'name-asc':return a.name.localeCompare(b.name);
+      case 'name-desc':return b.name.localeCompare(a.name);
+      case 'size-desc':return b.size-a.size;
+      case 'size-asc':return a.size-b.size;
+    }
+    return 0;
+  });
+  return f;
+}
+
+function renderAll(){
+  updateCounts();
+  renderFolders();
+  var filtered=getFilteredFiles();
+  renderGrid(filtered);
+  renderList(filtered);
+  var empty=document.getElementById('emptyState');
+  if(filtered.length===0){
+    empty.style.display='flex';
+    document.getElementById('emptyTitle').textContent=currentFilter!=='all'?'No '+currentFilter+'s found':'No files here';
+    document.getElementById('emptySub').textContent='Try uploading a file or adjusting your filters.';
+  } else {
+    empty.style.display='none';
+  }
+}
+
+function typeIcon(type,size){
+  size=size||28;
+  var icons={
+    image:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+    video:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>',
+    document:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+    pdf:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 13v-1h6v1"/><path d="M12 12v6"/><path d="M11 18h2"/></svg>',
+    zip:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><path d="M17 15h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2v2"/><path d="M19 21v.01"/></svg>',
+    font:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  };
+  return icons[type]||icons['document'];
+}
+
+function typeColorClass(type){
+  var map={image:'ft-image',video:'ft-video',document:'ft-doc',pdf:'ft-pdf',zip:'ft-zip',font:'ft-font'};
+  return map[type]||'ft-doc';
+}
+function typeBgClass(type){
+  var map={image:'ft-image-bg',video:'ft-video-bg',document:'ft-doc-bg',pdf:'ft-pdf-bg',zip:'ft-zip-bg',font:'ft-font-bg'};
+  return map[type]||'ft-doc-bg';
+}
+
+function fmtSize(bytes){
+  if(bytes>=1e6)return (bytes/1e6).toFixed(1)+' MB';
+  if(bytes>=1e3)return (bytes/1e3).toFixed(0)+' KB';
+  return bytes+' B';
+}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+
+function renderGrid(filtered){
+  var grid=document.getElementById('fileGrid');
+  grid.innerHTML='';
+  filtered.forEach(function(f,i){
+    var sel=selectedIds.has(f.id);
+    var card=document.createElement('div');
+    card.className='file-card'+(sel?' selected':'');
+    card.dataset.id=f.id;
+    card.style.animationDelay=(i*0.04)+'s';
+    var thumbHtml='';
+    if(f.thumb){
+      thumbHtml='<div class="fc-thumb"><img src="'+f.thumb+'" alt="'+f.name+'" loading="lazy" onerror="this.parentElement.innerHTML=\'<div class=fc-thumb-icon><div class='+typeColorClass(f.type)+'>'+typeIcon(f.type,32)+'</div></div>\'"></div>';
+    } else {
+      thumbHtml='<div class="fc-thumb"><div class="fc-thumb-icon"><div class="'+typeColorClass(f.type)+'">'+typeIcon(f.type,32)+'</div></div></div>';
+    }
+    card.innerHTML=
+      '<div class="fc-checkbox'+(sel?' checked':'')+'" onclick="toggleSelect(event,\''+f.id+'\')">'+
+        (sel?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'')+
+      '</div>'+
+      '<button class="fc-menu-btn" onclick="showCtx(event,\''+f.id+'\')">'+
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>'+
+      '</button>'+
+      thumbHtml+
+      '<div class="fc-info">'+
+        '<div class="fc-name" title="'+f.name+'">'+f.name+'</div>'+
+        '<div class="fc-meta"><span class="fc-type-dot '+typeBgClass(f.type).replace('-bg','')+'" style="background:currentColor"></span>'+fmtSize(f.size)+'</div>'+
+      '</div>';
+    card.addEventListener('click',function(e){
+      if(e.target.closest('.fc-checkbox')||e.target.closest('.fc-menu-btn'))return;
+      openDetail(f.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderList(filtered){
+  var list=document.getElementById('fileList');
+  var header=document.getElementById('listHeader');
+  list.innerHTML='';
+  filtered.forEach(function(f,i){
+    var sel=selectedIds.has(f.id);
+    var row=document.createElement('div');
+    row.className='fl-row'+(sel?' selected':'');
+    row.dataset.id=f.id;
+    row.style.animationDelay=(i*0.03)+'s';
+    var thumb=f.thumb?'<img src="'+f.thumb+'" style="width:100%;height:100%;object-fit:cover;border-radius:6px">':'<div class="'+typeColorClass(f.type)+'">'+typeIcon(f.type,18)+'</div>';
+    row.innerHTML=
+      '<div class="fc-checkbox'+(sel?' checked':'')+'" onclick="toggleSelect(event,\''+f.id+'\')">'+
+        (sel?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'')+
+      '</div>'+
+      '<div class="fl-icon '+typeBgClass(f.type)+'">'+thumb+'</div>'+
+      '<div class="fl-name" title="'+f.name+'">'+f.name+'</div>'+
+      '<div class="fl-col fl-col-w '+typeColorClass(f.type)+'">'+f.type.toUpperCase()+'</div>'+
+      '<div class="fl-col fl-col-w2">'+fmtSize(f.size)+'</div>'+
+      '<div class="fl-col fl-col-w3">'+fmtDate(f.date)+'</div>'+
+      '<div class="fl-actions">'+
+        '<button class="fl-action-btn" onclick="copyUrl(\''+f.id+'\')" title="Copy URL"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>'+
+        '<button class="fl-action-btn" onclick="showCtx(event,\''+f.id+'\')" title="More"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>'+
+      '</div>';
+    row.addEventListener('click',function(e){
+      if(e.target.closest('.fc-checkbox')||e.target.closest('.fl-actions'))return;
+      openDetail(f.id);
+    });
+    list.appendChild(row);
+  });
+}
+
+function updateCounts(){
+  document.getElementById('count-all').textContent=files.length;
+  ['image','video','document','pdf'].forEach(function(t){
+    var el=document.getElementById('count-'+t);
+    if(el)el.textContent=files.filter(function(f){return f.type===t}).length;
+  });
+}
+
+function renderFolders(){
+  var fl=document.getElementById('folderList');
+  fl.innerHTML='';
+  folders.forEach(function(name){
+    var count=files.filter(function(f){return f.folder===name}).length;
+    var btn=document.createElement('button');
+    btn.className='sb-item'+(currentFolder===name?' active':'');
+    btn.dataset.folder=name;
+    btn.innerHTML=
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ft-folder"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'+
+      '<span style="flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span>'+
+      '<span class="sb-item-count">'+count+'</span>'+
+      '<div class="sb-folder-actions">'+
+        '<button onclick="editFolder(event,\''+name+'\')" title="Rename"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>'+
+        '<button onclick="deleteFolder(event,\''+name+'\')" title="Delete"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'+
+      '</div>';
+    btn.addEventListener('click',function(e){
+      if(e.target.closest('.sb-folder-actions'))return;
+      filterFolder(name,btn);
+    });
+    fl.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════════
+// SELECTION
+// ═══════════════════════════════════════════
+function toggleSelect(e,id){
+  e.stopPropagation();
+  if(selectedIds.has(id)){selectedIds.delete(id)}
+  else{selectedIds.add(id)}
+  updateBulkBar();
+  renderAll();
+}
+function toggleSelectAll(checked){
+  var filtered=getFilteredFiles();
+  if(checked){filtered.forEach(function(f){selectedIds.add(f.id)})}
+  else{selectedIds.clear()}
+  updateBulkBar();
+  renderAll();
+}
+function clearSelection(){
+  selectedIds.clear();
+  document.getElementById('selectAll').checked=false;
+  updateBulkBar();
+  renderAll();
+}
+function updateBulkBar(){
+  var bar=document.getElementById('bulkBar');
+  var n=selectedIds.size;
+  if(n>0){
+    bar.classList.add('show');
+    document.getElementById('bulkInfo').textContent=n+' file'+(n===1?'':'s')+' selected';
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+// ═══════════════════════════════════════════
+// FILTERING & SORTING
+// ═══════════════════════════════════════════
+function filterFolder(name,el){
+  currentFolder=name;
+  document.querySelectorAll('.sb-item').forEach(function(b){
+    b.classList.toggle('active',b.dataset.folder===name);
+  });
+  var bc=document.getElementById('breadcrumb');
+  if(name==='all'){bc.innerHTML='<span class="breadcrumb-item active">All files</span>'}
+  else{bc.innerHTML='<span class="breadcrumb-item" onclick="filterFolder(\'all\',null)">All files</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span class="breadcrumb-item active">'+name+'</span>'}
+  renderAll();
+}
+function filterType(type,el){
+  currentFilter=type;
+  currentFolder='all';
+  document.querySelectorAll('.sb-item[data-type]').forEach(function(b){b.classList.toggle('active',b.dataset.type===type)});
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.dataset.filter===type)});
+  document.querySelectorAll('.sb-item[data-folder]').forEach(function(b){b.classList.remove('active')});
+  renderAll();
+}
+function chipFilter(type,el){
+  currentFilter=type;
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('active',c.dataset.filter===type)});
+  document.querySelectorAll('.sb-item[data-type]').forEach(function(b){b.classList.toggle('active',b.dataset.type===type)});
+  if(type==='all'){
+    var allBtn=document.querySelector('.sb-item[data-folder="all"]');
+    if(allBtn)allBtn.classList.add('active');
+    document.querySelectorAll('.sb-item[data-type]').forEach(function(b){b.classList.remove('active')});
+  }
+  renderAll();
+}
+function sortFiles(val){currentSort=val;renderAll()}
+
+document.getElementById('searchInput').addEventListener('input',function(){renderAll()});
+
+// ═══════════════════════════════════════════
+// VIEW
+// ═══════════════════════════════════════════
+function setView(v){
+  currentView=v;
+  document.getElementById('fileGrid').className='file-grid'+(v==='grid'?' show':'');
+  document.getElementById('fileList').className='file-list'+(v==='list'?' show':'');
+  document.getElementById('listHeader').style.display=v==='list'?'flex':'none';
+  document.getElementById('gridBtn').classList.toggle('active',v==='grid');
+  document.getElementById('listBtn').classList.toggle('active',v==='list');
+}
+
+// ═══════════════════════════════════════════
+// DETAIL PANEL
+// ═══════════════════════════════════════════
+function openDetail(id){
+  activeFileId=id;
+  var f=files.find(function(x){return x.id===id});
+  if(!f)return;
+  var panel=document.getElementById('detailPanel');
+  panel.classList.add('show');
+  var prev=document.getElementById('detailPreview');
+  if(f.thumb){prev.innerHTML='<img src="'+f.thumb+'" alt="'+f.name+'">'}
+  else{prev.innerHTML='<div class="'+typeColorClass(f.type)+'" style="transform:scale(1.5)">'+typeIcon(f.type,40)+'</div>'}
+  document.getElementById('detailName').textContent=f.name;
+  document.getElementById('detailMeta').innerHTML=
+    '<div class="detail-row"><span class="detail-row-label">Type</span><span class="detail-row-val">'+f.type.toUpperCase()+'</span></div>'+
+    '<div class="detail-row"><span class="detail-row-label">Size</span><span class="detail-row-val">'+fmtSize(f.size)+'</span></div>'+
+    '<div class="detail-row"><span class="detail-row-label">Uploaded</span><span class="detail-row-val">'+fmtDate(f.date)+'</span></div>'+
+    '<div class="detail-row"><span class="detail-row-label">Folder</span><span class="detail-row-val">'+(f.folder||'Uncategorised')+'</span></div>'+
+    '<div class="detail-row"><span class="detail-row-label">URL</span><span class="detail-row-val" style="color:var(--blue);cursor:pointer" onclick="copyFileUrl()">Copy link</span></div>';
+}
+function closeDetail(){document.getElementById('detailPanel').classList.remove('show');activeFileId=null}
+function copyFileUrl(){
+  var f=files.find(function(x){return x.id===activeFileId});
+  if(!f)return;
+  navigator.clipboard&&navigator.clipboard.writeText(f.url||'https://cdn.mailerpro.io/'+f.name).catch(function(){});
+  showToast('URL copied to clipboard');
+}
+function downloadFile(){showToast('Downloading '+getActiveFile().name)}
+function renameFile(){
+  var f=getActiveFile();if(!f)return;
+  document.getElementById('renameInput').value=f.name;
+  document.getElementById('renameModal').classList.add('show');
+  setTimeout(function(){document.getElementById('renameInput').select()},100);
+}
+function deleteFile(){
+  var f=getActiveFile();if(!f)return;
+  document.getElementById('deleteFileName').textContent=f.name;
+  document.getElementById('deleteModal').classList.add('show');
+}
+function getActiveFile(){return files.find(function(x){return x.id===activeFileId})}
+
+// ═══════════════════════════════════════════
+// CONTEXT MENU
+// ═══════════════════════════════════════════
+function showCtx(e,id){
+  e.stopPropagation();e.preventDefault();
+  ctxFileId=id;
+  var m=document.getElementById('ctxMenu');
+  m.classList.add('show');
+  var x=e.clientX,y=e.clientY;
+  if(x+180>window.innerWidth)x=window.innerWidth-190;
+  if(y+220>window.innerHeight)y=window.innerHeight-230;
+  m.style.left=x+'px';m.style.top=y+'px';
+}
+function hideCtx(){document.getElementById('ctxMenu').classList.remove('show')}
+function ctxCopyUrl(){var f=files.find(function(x){return x.id===ctxFileId});if(f){navigator.clipboard&&navigator.clipboard.writeText(f.url||'https://cdn.mailerpro.io/'+f.name).catch(function(){});showToast('URL copied')}hideCtx()}
+function ctxPreview(){activeFileId=ctxFileId;openDetail(ctxFileId);hideCtx()}
+function ctxRename(){activeFileId=ctxFileId;renameFile();hideCtx()}
+function ctxDownload(){var f=files.find(function(x){return x.id===ctxFileId});if(f)showToast('Downloading '+f.name);hideCtx()}
+function ctxMove(){showToast('Move to folder — coming soon');hideCtx()}
+function ctxDelete(){activeFileId=ctxFileId;deleteFile();hideCtx()}
+function copyUrl(id){var f=files.find(function(x){return x.id===id});if(f){navigator.clipboard&&navigator.clipboard.writeText(f.url||'https://cdn.mailerpro.io/'+f.name).catch(function(){});showToast('URL copied')}}
+
+document.addEventListener('click',function(){hideCtx()});
+document.addEventListener('contextmenu',function(e){
+  if(e.target.closest('.file-card')||e.target.closest('.fl-row')){
+    var card=e.target.closest('[data-id]');
+    if(card)showCtx(e,card.dataset.id);
+  } else {hideCtx()}
+});
+
+// ═══════════════════════════════════════════
+// RENAME / DELETE
+// ═══════════════════════════════════════════
+function confirmRename(){
+  var f=files.find(function(x){return x.id===activeFileId});
+  if(!f)return;
+  var newName=document.getElementById('renameInput').value.trim();
+  if(!newName)return;
+  f.name=newName;
+  document.getElementById('renameModal').classList.remove('show');
+  showToast('File renamed');
+  openDetail(activeFileId);
+  renderAll();
+}
+function confirmDelete(){
+  files=files.filter(function(x){return x.id!==activeFileId});
+  selectedIds.delete(activeFileId);
+  document.getElementById('deleteModal').classList.remove('show');
+  closeDetail();
+  showToast('File deleted');
+  updateBulkBar();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════
+// BULK ACTIONS
+// ═══════════════════════════════════════════
+function bulkDelete(){
+  selectedIds.forEach(function(id){files=files.filter(function(x){return x.id!==id})});
+  var n=selectedIds.size;selectedIds.clear();
+  updateBulkBar();renderAll();showToast(n+' file'+(n===1?'':'s')+' deleted');
+}
+function bulkDownload(){showToast(selectedIds.size+' files downloaded')}
+function bulkMove(){showToast('Move to folder — select a destination')}
+
+// ═══════════════════════════════════════════
+// FOLDERS
+// ═══════════════════════════════════════════
+function openFolderModal(){
+  document.getElementById('folderNameInput').value='';
+  document.getElementById('folderModal').classList.add('show');
+  setTimeout(function(){document.getElementById('folderNameInput').focus()},100);
+}
+function createFolder(){
+  var name=document.getElementById('folderNameInput').value.trim();
+  if(!name)return;
+  if(!folders.includes(name)){folders.push(name);showToast('Folder "'+name+'" created')}
+  document.getElementById('folderModal').classList.remove('show');
+  renderFolders();
+}
+function editFolder(e,name){
+  e.stopPropagation();
+  var newName=prompt('Rename folder:',name);
+  if(newName&&newName!==name){
+    folders[folders.indexOf(name)]=newName;
+    files.forEach(function(f){if(f.folder===name)f.folder=newName});
+    showToast('Folder renamed');renderAll();
+  }
+}
+function deleteFolder(e,name){
+  e.stopPropagation();
+  if(!confirm('Delete folder "'+name+'"? Files inside will become uncategorised.'))return;
+  folders=folders.filter(function(f){return f!==name});
+  files.forEach(function(f){if(f.folder===name)f.folder=''});
+  if(currentFolder===name)currentFolder='all';
+  showToast('Folder deleted');renderAll();
+}
+
+// ═══════════════════════════════════════════
+// UPLOAD
+// ═══════════════════════════════════════════
+function openUploadModal(tab){
+  document.getElementById('uploadModal').classList.add('show');
+  document.getElementById('uploadQueue').innerHTML='';
+  pendingUploadFiles=[];
+  if(tab)switchImportTab(tab,document.querySelector('[data-itab="'+tab+'"]'));
+}
+function closeUploadModal(){
+  document.getElementById('uploadModal').classList.remove('show');
+  document.getElementById('uploadQueue').innerHTML='';
+  pendingUploadFiles=[];
+}
+function switchImportTab(name,el){
+  document.querySelectorAll('.import-tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.import-panel').forEach(function(p){p.classList.remove('active')});
+  if(el)el.classList.add('active');
+  var panel=document.getElementById('itab-'+name);
+  if(panel)panel.classList.add('active');
+}
+function handleFileSelect(fileList){
+  Array.from(fileList).forEach(function(file){addToUploadQueue(file)});
+}
+function addToUploadQueue(file){
+  var id=uid();
+  pendingUploadFiles.push({id:id,file:file});
+  var type=guessType(file.name);
+  var queue=document.getElementById('uploadQueue');
+  var item=document.createElement('div');
+  item.className='upload-item';item.id='uitem-'+id;
+  item.innerHTML=
+    '<div class="upload-item-icon '+typeBgClass(type)+' '+typeColorClass(type)+'">'+typeIcon(type,16)+'</div>'+
+    '<div class="upload-item-info">'+
+      '<div class="upload-item-name">'+file.name+'</div>'+
+      '<div class="upload-item-size">'+fmtSize(file.size)+'</div>'+
+      '<div class="upload-progress"><div class="upload-progress-fill" id="prog-'+id+'" style="width:0%"></div></div>'+
+    '</div>'+
+    '<button class="upload-remove" onclick="removeFromQueue(\''+id+'\')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>';
+  queue.appendChild(item);
+}
+function removeFromQueue(id){
+  pendingUploadFiles=pendingUploadFiles.filter(function(f){return f.id!==id});
+  var el=document.getElementById('uitem-'+id);if(el)el.remove();
+}
+function startUpload(){
+  if(pendingUploadFiles.length===0){closeUploadModal();return}
+  var promises=pendingUploadFiles.map(function(p){return simulateUpload(p)});
+  Promise.all(promises).then(function(){
+    closeUploadModal();
+    showToast(promises.length+' file'+(promises.length===1?'':'s')+' uploaded');
+    renderAll();
+  });
+}
+function simulateUpload(p){
+  return new Promise(function(resolve){
+    var bar=document.getElementById('prog-'+p.id);
+    var file=p.file;
+    var type=guessType(file.name);
+    var w=0;
+    var iv=setInterval(function(){
+      w+=Math.random()*15+5;if(w>100)w=100;
+      if(bar)bar.style.width=w+'%';
+      if(w>=100){
+        clearInterval(iv);
+        var fid=uid();
+        var reader=new FileReader();
+        if(type==='image'){
+          reader.onload=function(e){
+            files.unshift({id:fid,name:file.name,type:type,size:file.size,date:new Date().toISOString().slice(0,10),folder:'',url:e.target.result,thumb:e.target.result});
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          files.unshift({id:fid,name:file.name,type:type,size:file.size,date:new Date().toISOString().slice(0,10),folder:'',url:'#',thumb:null});
+          resolve();
+        }
+      }
+    },80);
+  });
+}
+function guessType(name){
+  var ext=name.split('.').pop().toLowerCase();
+  if(['jpg','jpeg','png','gif','webp','svg','bmp','avif'].includes(ext))return 'image';
+  if(['mp4','mov','avi','webm','mkv'].includes(ext))return 'video';
+  if(ext==='pdf')return 'pdf';
+  if(['zip','rar','tar','gz','7z'].includes(ext))return 'zip';
+  if(['ttf','woff','woff2','otf'].includes(ext))return 'font';
+  return 'document';
+}
+
+function importFromUrl(){
+  var url=document.getElementById('urlInput').value.trim();
+  if(!url){showToast('Please enter a URL');return}
+  var name=url.split('/').pop().split('?')[0]||'imported-file';
+  var type=guessType(name);
+  files.unshift({id:uid(),name:name,type:type,size:Math.floor(Math.random()*2000000+50000),date:new Date().toISOString().slice(0,10),folder:'',url:url,thumb:type==='image'?url:null});
+  closeUploadModal();
+  showToast('File imported from URL');
+  renderAll();
+}
+function importUnsplash(img){
+  var src=img.src;
+  var name='unsplash-'+Date.now()+'.jpg';
+  files.unshift({id:uid(),name:name,type:'image',size:Math.floor(Math.random()*500000+100000),date:new Date().toISOString().slice(0,10),folder:'',url:src,thumb:src});
+  closeUploadModal();
+  showToast('Photo imported from Unsplash');
+  renderAll();
+}
+
+// drag & drop on main area
+function handleDragOver(e){e.preventDefault();document.getElementById('dropOverlay').classList.add('show')}
+function handleDragLeave(e){if(!e.relatedTarget||!e.currentTarget.contains(e.relatedTarget))document.getElementById('dropOverlay').classList.remove('show')}
+function handleDrop(e){
+  e.preventDefault();document.getElementById('dropOverlay').classList.remove('show');
+  var dt=e.dataTransfer;
+  if(dt&&dt.files.length){openUploadModal();setTimeout(function(){Array.from(dt.files).forEach(function(f){addToUploadQueue(f)})},200)}
+}
+function zoneDragOver(e){e.preventDefault();e.stopPropagation();document.getElementById('uploadZone').classList.add('dragging')}
+function zoneDragLeave(e){document.getElementById('uploadZone').classList.remove('dragging')}
+function zoneDrop(e){
+  e.preventDefault();e.stopPropagation();
+  document.getElementById('uploadZone').classList.remove('dragging');
+  Array.from(e.dataTransfer.files).forEach(function(f){addToUploadQueue(f)});
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+var toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  var t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  toastTimer=setTimeout(function(){t.classList.remove('show')},3000);
+}
+
+// ═══════════════════════════════════════════
+// KEYBOARD
+// ═══════════════════════════════════════════
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    hideCtx();closeDetail();
+    document.querySelectorAll('.modal-overlay').forEach(function(m){m.classList.remove('show')});
+  }
+  if(e.key==='Delete'&&selectedIds.size>0&&!document.querySelector('.modal-overlay.show')){
+    if(confirm('Delete '+selectedIds.size+' selected file(s)?'))bulkDelete();
+  }
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderAll();
+setView('grid');
+</script>
+{% endblock %}
+{% endblock contents %}

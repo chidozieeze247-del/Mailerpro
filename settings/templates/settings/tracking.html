@@ -1,0 +1,20 @@
+{% extends "settings/account_base.html" %}
+
+
+{% block account_content %}
+
+ <!-- Tracking tab -->
+      <div class="stg-panel" id="tab-tracking">
+        <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+          {% csrf_token %}<input type="hidden" name="section" value="tracking">
+          <div class="stg-card">
+            <div class="stg-card-head"><h2>Link tracking</h2><p>Configure how MailerPro tracks clicked links.</p></div>
+            <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="link_tracking" checked><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Enable link tracking</div><div class="stg-toggle-desc">Wrap all links to track click-through rates</div></div></div>
+            <div class="stg-fields"><div class="stg-row"><div class="stg-field"><label>Custom tracking domain</label><input type="text" name="tracking_domain" placeholder="click.yourdomain.com"><span class="stg-hint">Use your own domain for tracked links</span></div></div></div>
+          </div>
+          <div class="stg-save-row"><button type="submit" class="btn-primary">Save changes</button></div>
+        </form>
+      </div>
+    </div><!-- /sec-account -->
+
+{% endblock account_content %}

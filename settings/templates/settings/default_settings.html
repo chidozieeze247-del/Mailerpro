@@ -1,0 +1,28 @@
+{% extends "settings/account_base.html" %}
+
+
+{% block account_content %}
+
+<!-- Defaults -->
+      <div class="stg-panel" id="tab-defaults">
+        <form class="stg-form" method="POST" action="{% url 'settings:save_account' %}">
+          {% csrf_token %}<input type="hidden" name="section" value="defaults">
+          <div class="stg-card">
+            <div class="stg-card-head"><h2>Email defaults</h2><p>These values will be pre-filled when you create a new campaign.</p></div>
+            <div class="stg-fields">
+              <div class="stg-row"><div class="stg-field"><label>Default sender name</label><input type="text" name="default_sender_name" value="{{ settings.default_sender_name|default:'' }}" placeholder="John from MailerPro"></div></div>
+              <div class="stg-row"><div class="stg-field"><label>Default sender email</label><input type="email" name="default_sender_email" value="{{ settings.default_sender_email|default:request.user.email }}" placeholder="hello@yourdomain.com"><span class="stg-hint">Must be a verified email address</span></div></div>
+              <div class="stg-row"><div class="stg-field"><label>Default reply-to email</label><input type="email" name="default_reply_to" value="{{ settings.default_reply_to|default:'' }}" placeholder="replies@yourdomain.com"></div></div>
+            </div>
+          </div>
+          <div class="stg-card">
+            <div class="stg-card-head"><h2>Tracking defaults</h2><p>Applied to every new campaign automatically.</p></div>
+            <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="track_opens" {% if settings.track_opens %}checked{% endif %}><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Track email opens</div><div class="stg-toggle-desc">Know when subscribers open your emails</div></div></div>
+            <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="track_clicks" {% if settings.track_clicks %}checked{% endif %}><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Track link clicks</div><div class="stg-toggle-desc">See which links subscribers click</div></div></div>
+            <div class="stg-toggle-wrap"><label class="stg-toggle"><input type="checkbox" name="utm_tags" {% if settings.utm_tags %}checked{% endif %}><span class="stg-toggle-track"></span></label><div><div class="stg-toggle-label">Auto-add UTM tags</div><div class="stg-toggle-desc">Automatically append UTM parameters to all links</div></div></div>
+          </div>
+          <div class="stg-save-row"><button type="submit" class="btn-primary">Save changes</button></div>
+        </form>
+      </div>
+
+{% endblock account_content %}

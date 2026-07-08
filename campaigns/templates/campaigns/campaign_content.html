@@ -1,0 +1,176 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+<div class="main-content">
+
+<div class="campaign-steps">
+
+  <!-- STEP 1 -->
+  <div class="step-item
+      {% if current_step == 1 %}active{% elif current_step > 1 %}done{% endif %}">
+      
+      <span class="step-num">
+        {% if current_step > 1 %}
+          <i class="fas fa-check"></i>
+        {% else %}
+          1
+        {% endif %}
+      </span>
+
+      <span class="step-label">Details</span>
+  </div>
+
+  <div class="step-connector"></div>
+
+  <!-- STEP 2 -->
+  <div class="step-item
+      {% if current_step == 2 %}active{% elif current_step > 2 %}done{% endif %}">
+
+      <span class="step-num">
+        {% if current_step > 2 %}
+          <i class="fas fa-check"></i>
+        {% else %}
+          2
+        {% endif %}
+      </span>
+
+      <span class="step-label">Content</span>
+  </div>
+
+  <div class="step-connector"></div>
+
+  <!-- STEP 3 -->
+  <div class="step-item {% if current_step == 3 %}active{% endif %}">
+      <span class="step-num">3</span>
+      <span class="step-label">Review & Schedule</span>
+  </div>
+
+</div>
+<div class="step-line"></div>
+
+
+    <div class="tabs-camp">
+        <a href="{% url 'campaigns:campaign_content' campaign_id=campaign.id %}"
+        class="tab {% if active_tab == 'scratch' %}active{% endif %}">
+        Start from Scratch
+        </a>
+
+        <a href="{% url 'campaigns:campaign_templates' campaign_id=campaign.id %}"
+        class="tab {% if active_tab == 'templates' %}active{% endif %}">
+        Templates
+        </a>
+    </div>
+
+<div class="content-wrapper">
+
+  <div class="cards">
+
+    <!-- CARD 1 -->
+    <a href="{% url 'campaigns:drag_drop_editor' campaign_id=campaign.id %}" class="card" data-image="{% static 'images/draganddrop.jpg' %}">
+
+      <div class="card-icon-wrap-up">
+        <i class="fas fa-mouse-pointer"></i>
+      </div>
+
+      <h3>Drag & Drop Editor</h3>
+
+      <p>
+        Design beautiful emails with an intuitive drag and drop interface.
+        No coding required.
+      </p>
+
+      <div class="arrow-btn">
+        Choose <i class="fas fa-arrow-right"></i>
+      </div>
+
+    </a>
+
+    <!-- CARD 2 -->
+    <a href="{% url 'campaigns:rich_text_editor' campaign_id=campaign.id %}" class="card" data-image="{% static 'images/richtexteditor.jpg' %}">
+
+      <div class="card-icon-wrap-up">
+        <i class="fas fa-pen-nib"></i>
+      </div>
+
+      <h3>Rich Text Editor</h3>
+
+      <p>
+        Quickly craft text-based campaigns with rich formatting options.
+      </p>
+
+      <div class="arrow-btn">
+        Choose <i class="fas fa-arrow-right"></i>
+      </div>
+
+    </a>
+
+<!-- CARD 3 -->
+    <a href="{% url 'campaigns:html_editor' campaign_id=campaign.id %}" class="card" data-image="{% static 'images/htmlcodeeditor.jpg' %}">
+
+        <div class="card-icon-wrap-up">
+            <i class="fas fa-code"></i>
+        </div>
+
+        <h3>Custom HTML Code Editor</h3>
+
+        <p>
+            Have your own design? Paste or edit your HTML code instantly.
+        </p>
+
+        <div class="arrow-btn">
+            Choose <i class="fas fa-arrow-right"></i>
+        </div>
+
+    </a>
+
+  </div>
+
+<div class="preview">
+    <div class="preview-header">Email intel</div>
+    <img  id="previewImage" src="{% static 'images/draganddrop.jpg' %}"  alt="Email Preview" >
+</div>
+
+</div>
+
+    <div class="bottom-controls">
+        <a type="button" class="btn-outline" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+      <button class="btn-primary">Continue</button>
+    </div>
+  </div>
+</div>
+{% endblock contents %}
+
+{% block scripts %}
+
+<script>
+
+const previewImage = document.getElementById('previewImage');
+
+const cards = document.querySelectorAll('.card');
+
+cards.forEach(card => {
+
+  card.addEventListener('mouseenter', () => {
+
+    const image = card.dataset.image;
+
+    previewImage.style.opacity = 0;
+
+    setTimeout(() => {
+
+      previewImage.src = image;
+
+      previewImage.style.opacity = 1;
+
+    }, 150);
+
+  });
+
+});
+
+</script>
+
+{% endblock scripts %}

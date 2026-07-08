@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Email Editor</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{% static "css/drag_drop_editor.css" %}"/>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="tb-back" onclick="history.back()"><i class="fas fa-arrow-left"></i> Go back</button>
+    <div class="tb-sep"></div>
+    <span class="tb-title">{{ campaign.name|default:"Email Campaign" }}</span>
+    <span class="tb-badge">Drag & Drop</span>
+  </div>
+  <div class="topbar-right">
+    <button class="tb-btn" onclick="undoLast()" title="Ctrl+Z"><i class="fas fa-undo"></i></button>
+    <button class="tb-btn" onclick="showHistory()"><i class="fas fa-history"></i></button>
+    <button class="tb-btn" onclick="previewEmail()"><i class="fas fa-eye"></i> Preview and test</button>
+    <button class="tb-btn tb-btn-green" onclick="saveDesign()"><i class="fas fa-check"></i> Done editing</button>
+  </div>
+</div>
+
+<!-- EDITOR BODY -->
+<div class="editor-body">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="lp-search">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="block-search" placeholder="Search blocks…" oninput="filterBlocks(this.value)">
+    </div>
+
+    <!-- Navigation -->
+    <div class="lp-cat open" data-cat="navigation">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Navigation <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip full-width" draggable="true" data-type="nav" data-label="Navigation">
+            <i class="fas fa-bars"></i><span>Navigation Bar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="lp-cat open" data-cat="hero">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Hero <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip full-width" draggable="true" data-type="hero" data-label="Hero Banner">
+            <i class="fas fa-image"></i><span>Hero Banner</span>
+          </div>
+          <div class="block-chip full-width" draggable="true" data-type="header" data-label="Header">
+            <i class="fas fa-heading"></i><span>Header</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <div class="lp-cat open" data-cat="sections">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Sections <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip" draggable="true" data-type="image-text" data-label="Image + Text">
+            <i class="fas fa-th-large"></i><span>Image + Text</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="columns" data-label="2 Columns">
+            <i class="fas fa-columns"></i><span>2 Columns</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="three-col" data-label="3 Columns">
+            <i class="fas fa-table-columns"></i><span>3 Columns</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="stats" data-label="Stats">
+            <i class="fas fa-chart-bar"></i><span>Stats</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Elements -->
+    <div class="lp-cat open" data-cat="elements">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Elements <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip" draggable="true" data-type="text" data-label="Text">
+            <i class="fas fa-align-left"></i><span>Text</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="button" data-label="Button">
+            <i class="fas fa-hand-pointer"></i><span>Button</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="image" data-label="Image">
+            <i class="fas fa-photo-video"></i><span>Image</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="divider" data-label="Divider">
+            <i class="fas fa-grip-lines"></i><span>Divider</span>
+          </div>
+          <div class="block-chip" draggable="true" data-type="spacer" data-label="Spacer">
+            <i class="fas fa-arrows-alt-v"></i><span>Spacer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social & Sharing -->
+    <div class="lp-cat" data-cat="social">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Social and sharing <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip full-width" draggable="true" data-type="social" data-label="Social Links">
+            <i class="fas fa-share-alt"></i><span>Social Icons</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="lp-cat" data-cat="footer">
+      <div class="lp-cat-header" onclick="toggleCat(this)">
+        Footer <i class="fas fa-chevron-right arrow"></i>
+      </div>
+      <div class="lp-cat-body">
+        <div class="block-row">
+          <div class="block-chip full-width" draggable="true" data-type="footer" data-label="Footer">
+            <i class="fas fa-shoe-prints"></i><span>Full Footer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-area" id="canvas-area">
+    <span class="view-in-browser" onclick="previewEmail()">View in browser</span>
+    <div class="canvas-email" id="canvas-email">
+      <div class="canvas-empty" id="canvas-empty">
+        <i class="fas fa-layer-group"></i>
+        <p>Drag blocks from the left panel to start building your email</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="rp-tabs">
+      <div class="rp-tab active" onclick="switchRpTab('template',this)">Template</div>
+      <div class="rp-tab" onclick="switchRpTab('style',this)">Style</div>
+    </div>
+    <div class="rp-body" id="rp-body">
+      <!-- Template tab default -->
+<div id="rp-template-tab">
+  <div class="no-sel-msg" id="no-sel-msg">
+
+    <!-- Layout -->
+    <div style="text-align:left;width:100%">
+      <div class="rp-section-title" style="margin-bottom:10px">Layout</div>
+      <div class="layout-options">
+        <div class="layout-opt active">
+          <div class="layout-preview centered"></div>
+        </div>
+        <div class="layout-opt">
+          <div class="layout-preview full"></div>
+        </div>
+        <div class="layout-opt">
+          <div class="layout-preview minimal"></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:10px 0 18px;line-height:1.5">
+        Set up default settings that will be applied to your whole newsletter.
+      </p>
+
+      <!-- Font -->
+      <div class="prop-group">
+        <label class="prop-label" style="font-size:13px;font-weight:600;color:var(--dark)">
+          Font <i class="fas fa-info-circle" style="font-size:11px;color:var(--muted)"></i>
+        </label>
+        <select class="prop-input prop-select" id="global-font" onchange="applyGlobalFont(this.value)">
+          <option value="Inter">Inter</option>
+          <option value="Georgia">Georgia</option>
+          <option value="'Times New Roman'">Times New Roman</option>
+          <option value="Arial">Arial</option>
+          <option value="'DM Sans'">DM Sans</option>
+          <option value="'Playfair Display'">Playfair Display</option>
+        </select>
+      </div>
+
+      <!-- Background -->
+      <div class="prop-group">
+        <label class="prop-label" style="font-size:13px;font-weight:600;color:var(--dark);margin-bottom:10px">Background</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <input type="color" class="prop-color-inp" id="body-bg" value="#e8e8e8"
+              oninput="document.querySelector('.canvas-area').style.background=this.value">
+            <div class="prop-label" style="margin-top:5px">Body</div>
+          </div>
+          <div>
+            <input type="color" class="prop-color-inp" id="content-bg" value="#ffffff"
+              oninput="document.getElementById('canvas-email').style.background=this.value">
+            <div class="prop-label" style="margin-top:5px">Content</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content style -->
+      <div class="prop-group">
+        <label class="prop-label" style="font-size:13px;font-weight:600;color:var(--dark);margin-bottom:10px">Content style</label>
+        <div class="content-style-grid">
+          <div class="cs-item"><span style="font-size:22px;font-weight:800;color:#111">Aa</span><div class="cs-label">Heading 1</div></div>
+          <div class="cs-item"><span style="font-size:17px;font-weight:700;color:#111">Aa</span><div class="cs-label">Heading 2</div></div>
+          <div class="cs-item"><span style="font-size:14px;font-weight:600;color:#111">Aa</span><div class="cs-label">Heading 3</div></div>
+          <div class="cs-item"><span style="font-size:13px;font-weight:500;color:#555">Aa</span><div class="cs-label">Subtitle</div></div>
+          <div class="cs-item"><span style="font-size:13px;color:#888">Aa</span><div class="cs-label">Text</div></div>
+          <div class="cs-item"><span style="font-size:13px;color:var(--green);text-decoration:underline">Aa</span><div class="cs-label">Link</div></div>
+          <div class="cs-item" style="grid-column:span 2">
+            <hr style="border:none;border-top:1px solid #e5e7eb;margin-bottom:4px">
+            <div class="cs-label">Divider</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Button style -->
+      <div class="prop-group">
+        <label class="prop-label" style="font-size:13px;font-weight:600;color:var(--dark);margin-bottom:10px">Button style</label>
+        <div class="btn-style-grid">
+          <div class="btn-style-opt active">
+            <div class="bs-preview bs-primary">Aa</div>
+            <div class="cs-label">Primary</div>
+          </div>
+          <div class="btn-style-opt">
+            <div class="bs-preview bs-secondary">Aa</div>
+            <div class="cs-label">Secondary</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div id="rp-props" style="display:none"></div>
+</div>
+
+      <!-- Style tab -->
+      <div id="rp-style-tab" style="display:none">
+  <div class="rp-section">
+    <div class="rp-section-header" onclick="toggleSection(this)">
+      Brand settings <i class="fas fa-chevron-up"></i>
+    </div>
+    <div class="rp-section-body">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5">
+        Apply global settings according to your brand. Brand settings can also be edited in your Account settings.
+      </p>
+      <div class="brand-grid">
+        <div class="brand-color-group">
+          <label class="prop-label">Primary color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#18b876" id="brand-primary" oninput="applyBrandColor(this.value)">
+            <span class="hex-val" id="brand-primary-hex">#18b876</span>
+          </div>
+        </div>
+        <div class="brand-color-group">
+          <label class="prop-label">Secondary color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#000000" id="brand-secondary">
+            <span class="hex-val">#000000</span>
+          </div>
+        </div>
+        <div class="brand-color-group">
+          <label class="prop-label">Heading color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#000000" id="brand-heading">
+            <span class="hex-val">#000000</span>
+          </div>
+        </div>
+        <div class="brand-color-group">
+          <label class="prop-label">Text color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#515856" id="brand-text">
+            <span class="hex-val">#515856</span>
+          </div>
+        </div>
+        <div class="brand-color-group">
+          <label class="prop-label">Border color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#EAECED" id="brand-border">
+            <span class="hex-val">#EAECED</span>
+          </div>
+        </div>
+        <div class="brand-color-group">
+          <label class="prop-label">Background color</label>
+          <div class="color-inp-row">
+            <input type="color" value="#FFFFFF" id="brand-bg">
+            <span class="hex-val">#FFFFFF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INLINE TEXT TOOLBAR -->
+<div id="text-toolbar">
+  <button class="tt-btn" title="Bold" onclick="fmt('bold')"><i class="fas fa-bold"></i></button>
+  <button class="tt-btn" title="Italic" onclick="fmt('italic')"><i class="fas fa-italic"></i></button>
+  <button class="tt-btn" title="Underline" onclick="fmt('underline')"><i class="fas fa-underline"></i></button>
+  <div class="tt-sep"></div>
+  <button class="tt-btn" title="Align Left" onclick="fmt('justifyLeft')"><i class="fas fa-align-left"></i></button>
+  <button class="tt-btn" title="Center" onclick="fmt('justifyCenter')"><i class="fas fa-align-center"></i></button>
+  <button class="tt-btn" title="Align Right" onclick="fmt('justifyRight')"><i class="fas fa-align-right"></i></button>
+  <div class="tt-sep"></div>
+  <button class="tt-btn" title="Link" onclick="insertLink()"><i class="fas fa-link"></i></button>
+  <div class="tt-sep"></div>
+  <div class="tt-color" title="Text color" onclick="pickTextColor()" style="position:relative">
+    <input type="color" id="text-color-inp" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;" oninput="fmt('foreColor',this.value)">
+  </div>
+  <button class="tt-btn" title="Remove formatting" onclick="fmt('removeFormat')"><i class="fas fa-remove-format"></i></button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i class="fas fa-check-circle" style="color:var(--green)"></i> <span id="toast-msg">Saved</span></div>
+
+<!-- SAVE FORM -->
+<form id="save-form" method="POST" action="{% url 'campaigns:save_email_content' campaign_id=campaign.id %}" style="display:none">
+  {% csrf_token %}
+  <input type="hidden" name="email_html" id="save-html">
+  <input type="hidden" name="email_subject" id="save-subject">
+</form>
+
+
+{% load static %}
+<script src="{% static 'js/drag_drop_editor.js' %}"></script>
+</body>
+</html>

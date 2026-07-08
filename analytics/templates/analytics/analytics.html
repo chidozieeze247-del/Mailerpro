@@ -1,0 +1,688 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+  <!-- ══════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════ -->
+  <div class="an-header">
+    <div class="an-header-left">
+      <h1 class="an-title">Analytics</h1>
+      <p class="an-subtitle">Track every activity across your MailerPro account</p>
+    </div>
+    <div class="an-header-right">
+      <div class="date-range-picker">
+        <button class="drp-btn active" data-range="7">7D</button>
+        <button class="drp-btn" data-range="30">30D</button>
+        <button class="drp-btn" data-range="90">90D</button>
+        <button class="drp-btn" data-range="365">1Y</button>
+      </div>
+      <button class="export-btn">
+        <i class="fas fa-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       KPI CARDS
+  ══════════════════════════════════ -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card kpi-card--blue">
+      <div class="kpi-icon"><i class="fas fa-paper-plane"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Emails Sent</div>
+        <div class="kpi-value" data-target="{{ total_sent|default:0 }}">0</div>
+        <div class="kpi-change kpi-change--up">
+          <i class="fas fa-arrow-up"></i> 12.4% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-sent"></div>
+    </div>
+
+    <div class="kpi-card kpi-card--green">
+      <div class="kpi-icon"><i class="fas fa-envelope-open"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Open Rate</div>
+        <div class="kpi-value" data-target="{{ open_rate|default:0 }}" data-suffix="%">0%</div>
+        <div class="kpi-change kpi-change--up">
+          <i class="fas fa-arrow-up"></i> 3.1% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-open"></div>
+    </div>
+
+    <div class="kpi-card kpi-card--purple">
+      <div class="kpi-icon"><i class="fas fa-mouse-pointer"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Click Rate</div>
+        <div class="kpi-value" data-target="{{ click_rate|default:0 }}" data-suffix="%">0%</div>
+        <div class="kpi-change kpi-change--down">
+          <i class="fas fa-arrow-down"></i> 0.8% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-click"></div>
+    </div>
+
+    <div class="kpi-card kpi-card--amber">
+      <div class="kpi-icon"><i class="fas fa-users"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Subscribers</div>
+        <div class="kpi-value" data-target="{{ total_subscribers|default:0 }}">0</div>
+        <div class="kpi-change kpi-change--up">
+          <i class="fas fa-arrow-up"></i> 8.7% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-subs"></div>
+    </div>
+
+    <div class="kpi-card kpi-card--red">
+      <div class="kpi-icon"><i class="fas fa-ban"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Unsubscribes</div>
+        <div class="kpi-value" data-target="{{ total_unsubscribed|default:0 }}">0</div>
+        <div class="kpi-change kpi-change--down">
+          <i class="fas fa-arrow-up"></i> 1.2% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-unsub"></div>
+    </div>
+
+    <div class="kpi-card kpi-card--cyan">
+      <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">Revenue Attributed</div>
+        <div class="kpi-value" data-target="{{ revenue|default:0 }}" data-prefix="$">$0</div>
+        <div class="kpi-change kpi-change--up">
+          <i class="fas fa-arrow-up"></i> 22.5% vs last period
+        </div>
+      </div>
+      <div class="kpi-spark" id="spark-rev"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       MAIN CHARTS ROW
+  ══════════════════════════════════ -->
+  <div class="charts-row">
+
+    <!-- Email Performance Over Time -->
+    <div class="chart-card chart-card--large">
+      <div class="chart-card-header">
+        <div>
+          <h3>Email Performance Over Time</h3>
+          <p>Sent, opened and clicked over the selected period</p>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-dot" style="background:#005bff"></span> Sent
+          <span class="legend-dot" style="background:#10b981"></span> Opened
+          <span class="legend-dot" style="background:#8b5cf6"></span> Clicked
+        </div>
+      </div>
+      <canvas id="performanceChart" height="280"></canvas>
+    </div>
+
+    <!-- Delivery Breakdown -->
+    <div class="chart-card chart-card--small">
+      <div class="chart-card-header">
+        <div>
+          <h3>Delivery Breakdown</h3>
+          <p>Overall email health</p>
+        </div>
+      </div>
+      <div class="donut-wrap">
+        <canvas id="deliveryChart" height="200"></canvas>
+        <div class="donut-center">
+          <div class="donut-pct">95%</div>
+          <div class="donut-lbl">Delivered</div>
+        </div>
+      </div>
+      <div class="donut-legend">
+        <div class="dl-item"><span style="background:#10b981"></span> Delivered</div>
+        <div class="dl-item"><span style="background:#f59e0b"></span> Bounced</div>
+        <div class="dl-item"><span style="background:#ef4444"></span> Spam</div>
+        <div class="dl-item"><span style="background:#e2e8f0"></span> Unsubscribed</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       SECOND CHARTS ROW
+  ══════════════════════════════════ -->
+  <div class="charts-row">
+
+    <!-- Subscriber Growth -->
+    <div class="chart-card chart-card--medium">
+      <div class="chart-card-header">
+        <div>
+          <h3>Subscriber Growth</h3>
+          <p>New subscribers over time</p>
+        </div>
+      </div>
+      <canvas id="growthChart" height="220"></canvas>
+    </div>
+
+    <!-- Best Send Times -->
+    <div class="chart-card chart-card--medium">
+      <div class="chart-card-header">
+        <div>
+          <h3>Best Send Times</h3>
+          <p>Open rate by hour of day</p>
+        </div>
+      </div>
+      <canvas id="sendTimeChart" height="220"></canvas>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       THIRD ROW — TABLES + DEVICE
+  ══════════════════════════════════ -->
+  <div class="charts-row">
+
+    <!-- Top Campaigns -->
+    <div class="chart-card chart-card--large">
+      <div class="chart-card-header">
+        <div>
+          <h3>Top Performing Campaigns</h3>
+          <p>Ranked by open rate</p>
+        </div>
+        <a href="{% url 'analytics:detailed_analytics' %}" class="view-all-link">View All →</a>
+      </div>
+
+      <div class="perf-table-wrap">
+        <table class="perf-table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Sent</th>
+              <th>Open Rate</th>
+              <th>Click Rate</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for campaign in top_campaigns %}
+            <tr>
+              <td>
+                <div class="camp-name">{{ campaign.campaign_name }}</div>
+                <div class="camp-date">{{ campaign.sent_at|date:"M d, Y"|default:"—" }}</div>
+              </td>
+              <td class="num">{{ campaign.sent_count|default:0 }}</td>
+              <td>
+                <div class="rate-bar-wrap">
+                  <div class="rate-bar">
+                    <div class="rate-fill rate-fill--green" style="width:{{ campaign.open_rate|default:0 }}%"></div>
+                  </div>
+                  <span class="rate-num">{{ campaign.open_rate|default:0 }}%</span>
+                </div>
+              </td>
+              <td>
+                <div class="rate-bar-wrap">
+                  <div class="rate-bar">
+                    <div class="rate-fill rate-fill--blue" style="width:{{ campaign.click_rate|default:0 }}%"></div>
+                  </div>
+                  <span class="rate-num">{{ campaign.click_rate|default:0 }}%</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-pill status-pill--{{ campaign.status }}">
+                  {{ campaign.get_status_display }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <!-- Demo rows when no real data yet -->
+            <tr>
+              <td><div class="camp-name">Summer Sale 2025</div><div class="camp-date">May 15, 2025</div></td>
+              <td class="num">3,241</td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--green" style="width:64%"></div></div><span class="rate-num">64%</span></div></td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--blue" style="width:18%"></div></div><span class="rate-num">18%</span></div></td>
+              <td><span class="status-pill status-pill--sent">Sent</span></td>
+            </tr>
+            <tr>
+              <td><div class="camp-name">Welcome Series</div><div class="camp-date">May 10, 2025</div></td>
+              <td class="num">1,820</td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--green" style="width:82%"></div></div><span class="rate-num">82%</span></div></td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--blue" style="width:31%"></div></div><span class="rate-num">31%</span></div></td>
+              <td><span class="status-pill status-pill--sent">Sent</span></td>
+            </tr>
+            <tr>
+              <td><div class="camp-name">Black Friday Blast</div><div class="camp-date">May 5, 2025</div></td>
+              <td class="num">8,450</td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--green" style="width:51%"></div></div><span class="rate-num">51%</span></div></td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--blue" style="width:22%"></div></div><span class="rate-num">22%</span></div></td>
+              <td><span class="status-pill status-pill--sent">Sent</span></td>
+            </tr>
+            <tr>
+              <td><div class="camp-name">Product Launch</div><div class="camp-date">Apr 28, 2025</div></td>
+              <td class="num">2,100</td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--green" style="width:73%"></div></div><span class="rate-num">73%</span></div></td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--blue" style="width:28%"></div></div><span class="rate-num">28%</span></div></td>
+              <td><span class="status-pill status-pill--sent">Sent</span></td>
+            </tr>
+            <tr>
+              <td><div class="camp-name">Newsletter May</div><div class="camp-date">May 20, 2025</div></td>
+              <td class="num">5,670</td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--green" style="width:44%"></div></div><span class="rate-num">44%</span></div></td>
+              <td><div class="rate-bar-wrap"><div class="rate-bar"><div class="rate-fill rate-fill--blue" style="width:12%"></div></div><span class="rate-num">12%</span></div></td>
+              <td><span class="status-pill status-pill--scheduled">Scheduled</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Device & Client Breakdown -->
+    <div class="chart-card chart-card--small">
+      <div class="chart-card-header">
+        <div>
+          <h3>Devices</h3>
+          <p>How subscribers read emails</p>
+        </div>
+      </div>
+      <canvas id="deviceChart" height="200"></canvas>
+
+      <div class="device-list">
+        <div class="device-item">
+          <i class="fas fa-mobile-alt" style="color:#005bff"></i>
+          <span class="device-label">Mobile</span>
+          <div class="device-bar"><div class="device-fill" style="width:62%;background:#005bff"></div></div>
+          <span class="device-pct">62%</span>
+        </div>
+        <div class="device-item">
+          <i class="fas fa-desktop" style="color:#10b981"></i>
+          <span class="device-label">Desktop</span>
+          <div class="device-bar"><div class="device-fill" style="width:31%;background:#10b981"></div></div>
+          <span class="device-pct">31%</span>
+        </div>
+        <div class="device-item">
+          <i class="fas fa-tablet-alt" style="color:#f59e0b"></i>
+          <span class="device-label">Tablet</span>
+          <div class="device-bar"><div class="device-fill" style="width:7%;background:#f59e0b"></div></div>
+          <span class="device-pct">7%</span>
+        </div>
+      </div>
+
+      <div class="chart-card-header" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+        <div>
+          <h3>Email Clients</h3>
+          <p>Most used clients</p>
+        </div>
+      </div>
+      <div class="client-list">
+        <div class="client-item">
+          <span class="client-name">Gmail</span>
+          <div class="device-bar"><div class="device-fill" style="width:48%;background:#ea4335"></div></div>
+          <span class="device-pct">48%</span>
+        </div>
+        <div class="client-item">
+          <span class="client-name">Apple Mail</span>
+          <div class="device-bar"><div class="device-fill" style="width:28%;background:#0f172a"></div></div>
+          <span class="device-pct">28%</span>
+        </div>
+        <div class="client-item">
+          <span class="client-name">Outlook</span>
+          <div class="device-bar"><div class="device-fill" style="width:16%;background:#0078d4"></div></div>
+          <span class="device-pct">16%</span>
+        </div>
+        <div class="client-item">
+          <span class="client-name">Others</span>
+          <div class="device-bar"><div class="device-fill" style="width:8%;background:#94a3b8"></div></div>
+          <span class="device-pct">8%</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       GEOGRAPHY + ACTIVITY FEED
+  ══════════════════════════════════ -->
+  <div class="charts-row">
+
+    <!-- Top Locations -->
+    <div class="chart-card chart-card--medium">
+      <div class="chart-card-header">
+        <div>
+          <h3>Top Locations</h3>
+          <p>Where your subscribers are</p>
+        </div>
+      </div>
+      <div class="location-list">
+        {% for loc in top_locations %}
+        <div class="loc-item">
+          <span class="loc-flag">{{ loc.flag }}</span>
+          <span class="loc-name">{{ loc.country }}</span>
+          <div class="device-bar"><div class="device-fill" style="width:{{ loc.pct }}%;background:var(--primary)"></div></div>
+          <span class="device-pct">{{ loc.pct }}%</span>
+        </div>
+        {% empty %}
+        <div class="loc-item"><span class="loc-flag">🇺🇸</span><span class="loc-name">United States</span><div class="device-bar"><div class="device-fill" style="width:38%;background:var(--primary)"></div></div><span class="device-pct">38%</span></div>
+        <div class="loc-item"><span class="loc-flag">🇬🇧</span><span class="loc-name">United Kingdom</span><div class="device-bar"><div class="device-fill" style="width:22%;background:var(--primary)"></div></div><span class="device-pct">22%</span></div>
+        <div class="loc-item"><span class="loc-flag">🇳🇬</span><span class="loc-name">Nigeria</span><div class="device-bar"><div class="device-fill" style="width:18%;background:var(--primary)"></div></div><span class="device-pct">18%</span></div>
+        <div class="loc-item"><span class="loc-flag">🇨🇦</span><span class="loc-name">Canada</span><div class="device-bar"><div class="device-fill" style="width:12%;background:var(--primary)"></div></div><span class="device-pct">12%</span></div>
+        <div class="loc-item"><span class="loc-flag">🇦🇺</span><span class="loc-name">Australia</span><div class="device-bar"><div class="device-fill" style="width:10%;background:var(--primary)"></div></div><span class="device-pct">10%</span></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent Activity Feed -->
+    <div class="chart-card chart-card--medium">
+      <div class="chart-card-header">
+        <div>
+          <h3>Recent Activity</h3>
+          <p>Live feed of account events</p>
+        </div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="activity-feed">
+        {% for activity in recent_activities %}
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--{{ activity.type }}">
+            <i class="fas fa-{{ activity.icon }}"></i>
+          </div>
+          <div class="activity-body">
+            <div class="activity-text">{{ activity.text }}</div>
+            <div class="activity-time">{{ activity.time }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--sent"><i class="fas fa-paper-plane"></i></div>
+          <div class="activity-body"><div class="activity-text">Campaign <strong>Summer Sale</strong> sent to 3,241 subscribers</div><div class="activity-time">2 hours ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--subscriber"><i class="fas fa-user-plus"></i></div>
+          <div class="activity-body"><div class="activity-text"><strong>john@example.com</strong> subscribed to your list</div><div class="activity-time">4 hours ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--open"><i class="fas fa-envelope-open"></i></div>
+          <div class="activity-body"><div class="activity-text">Welcome Series reached <strong>82% open rate</strong></div><div class="activity-time">6 hours ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--click"><i class="fas fa-mouse-pointer"></i></div>
+          <div class="activity-body"><div class="activity-text"><strong>42 subscribers</strong> clicked your latest CTA</div><div class="activity-time">8 hours ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--unsubscribe"><i class="fas fa-user-minus"></i></div>
+          <div class="activity-body"><div class="activity-text"><strong>2 subscribers</strong> unsubscribed from Newsletter</div><div class="activity-time">12 hours ago</div></div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon activity-icon--campaign"><i class="fas fa-bullhorn"></i></div>
+          <div class="activity-body"><div class="activity-text">Campaign <strong>Product Launch</strong> scheduled for May 28</div><div class="activity-time">1 day ago</div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+
+
+
+
+<!-- ══════════════════════════════════
+     SCRIPTS — Chart.js
+══════════════════════════════════ -->
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // ── KPI COUNTER ANIMATION ──
+  document.querySelectorAll('.kpi-value').forEach(function(el) {
+    const target = parseFloat(el.dataset.target) || 0;
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const duration = 1200;
+    const step = target / (duration / 16);
+    let current = 0;
+
+    const timer = setInterval(function() {
+      current = Math.min(current + step, target);
+      const display = Number.isInteger(target)
+        ? Math.floor(current).toLocaleString()
+        : current.toFixed(1);
+      el.textContent = prefix + display + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 16);
+  });
+
+  // ── DATE RANGE BUTTONS ──
+  document.querySelectorAll('.drp-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.drp-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      // TODO: refetch data for selected range
+    });
+  });
+
+  const chartDefaults = {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 }, color: '#94a3b8' }
+      },
+      y: {
+        grid: { color: '#f1f5f9', drawBorder: false },
+        ticks: { font: { size: 11 }, color: '#94a3b8' }
+      }
+    }
+  };
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const days   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  // ── PERFORMANCE CHART ──
+  new Chart(document.getElementById('performanceChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Sent',
+          data: [1200, 1900, 1500, 2800, 2200, 3100, 2800, 3600, 3200, 4100, 3800, 5200],
+          borderColor: '#005bff',
+          backgroundColor: 'rgba(0,91,255,0.06)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#005bff',
+          pointRadius: 3,
+          pointHoverRadius: 6,
+        },
+        {
+          label: 'Opened',
+          data: [780, 1240, 975, 1820, 1430, 2015, 1820, 2340, 2080, 2665, 2470, 3380],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16,185,129,0.06)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#10b981',
+          pointRadius: 3,
+          pointHoverRadius: 6,
+        },
+        {
+          label: 'Clicked',
+          data: [240, 380, 290, 560, 440, 620, 560, 720, 640, 820, 760, 1040],
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139,92,246,0.06)',
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#8b5cf6',
+          pointRadius: 3,
+          pointHoverRadius: 6,
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: '#0f172a',
+          titleColor: '#fff',
+          bodyColor: 'rgba(255,255,255,0.75)',
+          padding: 12,
+          cornerRadius: 10,
+        }
+      },
+      interaction: { mode: 'index', intersect: false }
+    }
+  });
+
+  // ── DELIVERY DONUT ──
+  new Chart(document.getElementById('deliveryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Delivered', 'Bounced', 'Spam', 'Unsubscribed'],
+      datasets: [{
+        data: [95, 2.5, 1, 1.5],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#e2e8f0'],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleColor: '#fff',
+          bodyColor: 'rgba(255,255,255,0.75)',
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+          }
+        }
+      }
+    }
+  });
+
+  // ── SUBSCRIBER GROWTH ──
+  new Chart(document.getElementById('growthChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'New Subscribers',
+        data: [120, 190, 150, 280, 220, 310, 280, 360, 320, 410, 380, 520],
+        backgroundColor: 'rgba(0,91,255,0.8)',
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleColor: '#fff',
+          bodyColor: 'rgba(255,255,255,0.75)',
+          padding: 10,
+          cornerRadius: 8,
+        }
+      }
+    }
+  });
+
+  // ── BEST SEND TIMES ──
+  const hours = ['6am','7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm'];
+  new Chart(document.getElementById('sendTimeChart'), {
+    type: 'bar',
+    data: {
+      labels: hours,
+      datasets: [{
+        label: 'Open Rate %',
+        data: [12,18,28,42,58,52,44,38,32,28,35,48,42,38,24],
+        backgroundColor: hours.map(function(_, i) {
+          // Highlight peak hours
+          return (i >= 3 && i <= 5) ? '#005bff' : 'rgba(0,91,255,0.2)';
+        }),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleColor: '#fff',
+          bodyColor: 'rgba(255,255,255,0.75)',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: ctx => ` Open rate: ${ctx.parsed.y}%`
+          }
+        }
+      }
+    }
+  });
+
+  // ── DEVICE CHART ──
+  new Chart(document.getElementById('deviceChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Mobile', 'Desktop', 'Tablet'],
+      datasets: [{
+        data: [62, 31, 7],
+        backgroundColor: ['#005bff', '#10b981', '#f59e0b'],
+        borderWidth: 0,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleColor: '#fff',
+          bodyColor: 'rgba(255,255,255,0.75)',
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+          }
+        }
+      }
+    }
+  });
+
+  // ── EXPORT BUTTON ──
+  document.querySelector('.export-btn').addEventListener('click', function() {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Emails Sent', '{{ total_sent|default:0 }}'],
+      ['Open Rate', '{{ open_rate|default:0 }}%'],
+      ['Click Rate', '{{ click_rate|default:0 }}%'],
+      ['Subscribers', '{{ total_subscribers|default:0 }}'],
+    ];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'mailerpro-analytics.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+});
+</script>
+
+{% endblock %}
+{% endblock contents %}

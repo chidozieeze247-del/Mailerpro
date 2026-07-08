@@ -1,0 +1,29 @@
+{% extends "settings/base_settings.html" %}
+
+{% block contents %}
+    <!-- USERS -->
+    <div class="stg-section" id="sec-users">
+      <h1 class="stg-section-title">Users</h1>
+      <p class="stg-section-sub">Manage who has access to your MailerPro account.</p>
+      <div class="stg-card">
+        <div class="stg-card-head stg-card-head--row">
+          <div><h2>Team members</h2><p>Invite teammates to collaborate on campaigns.</p></div>
+          <button type="button" class="btn-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            Invite user
+          </button>
+        </div>
+        <div class="user-list">
+          <div class="user-item">
+            <img class="user-avatar" src="https://ui-avatars.com/api/?name={{ request.user.get_full_name|default:request.user.username }}&background=2563eb&color=fff&bold=true&size=80" alt="">
+            <div class="user-info">
+              <div class="user-name">{{ request.user.get_full_name|default:request.user.username }} <span class="you-tag">You</span></div>
+              <div class="user-email">{{ request.user.email }}</div>
+            </div>
+            <span class="role-tag role-tag--owner">Owner</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+{% endblock contents %}

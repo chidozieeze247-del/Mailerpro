@@ -1,0 +1,1250 @@
+{% extends "layout.html" %}
+{% load static %}
+
+
+{% block contents %}
+
+  
+<!-- ===== SEGMENT MODAL ===== -->
+<div class="sp-overlay" id="spSegmentOverlay"></div>
+
+<div class="sp-modal" id="spSegmentModal">
+    <div class="sp-header">
+        <h3>Create Segment</h3>
+          <i class="fas fa-times sp-close" id="spCloseSegment"></i>
+    </div>
+
+    <form method="POST" action="{% url 'subscribers:create_segment' %}" class="sp-form">
+        {% csrf_token %}
+
+        <div class="sp-group">
+            <label>Segment Name</label>
+            <input type="text" name="name" placeholder="Newsletter VIPs" required>
+        </div>
+
+        <div class="sp-group">
+            <label>Select List</label>
+          <select name="list">
+              <option value="">Select a list</option>
+                  {% for lst in lists %}
+                  <option value="{{ lst.id }}">
+                      {{ lst.name }} ({{ lst.subscriber_count }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="sp-actions">
+            <button type="button" class="sp-btn-outline" id="spCancelSegment">Cancel</button>
+            <button type="submit" class="sp-btn-primary">Create</button>
+        </div>
+    </form>
+</div>
+
+
+<!-- ===== LIST MODAL ===== -->
+<div class="sp-overlay" id="spListOverlay"></div>
+
+<div class="sp-modal" id="spListModal">
+    <div class="sp-header">
+        <h3>Create List</h3>
+        <i class="fas fa-times sp-close" id="spCloseList"></i>
+    </div>
+
+    <form method="POST" action="{% url 'subscribers:create_list' %}" class="sp-form">
+        {% csrf_token %}
+
+        <div class="sp-group">
+            <label>List Name</label>
+            <input type="text" name="name" placeholder="Newsletter" required>
+        </div>
+
+        <div class="sp-actions">
+            <button type="button" class="sp-btn-outline" id="spCancelList">Cancel</button>
+            <button type="submit" class="sp-btn-primary">Create</button>
+        </div>
+    </form>
+</div>
+
+
+
+  <!-- Top Actions -->
+  <div class="contact-top-actions">
+    <button class="btn-primary equal-btn" id="openCreateSubscriber">
+      <i class="fas fa-user-plus"></i> Create Subscriber
+    </button>
+
+    <button class="btn-secondary equal-btn" id="openImportSubscribers">
+  <i class="fas fa-file-import"></i> Import Subscribers
+  </button>
+
+  </div>
+
+ 
+
+ {% if messages %}
+  <div id="flash-messages">
+    {% for message in messages %}
+      <div class="flash-message">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- ===== ACTION BUTTONS ===== -->
+<div class="contact-secondary-actions">
+    <button type="button" class="sp-btn-outline" id="spOpenSegment">
+      <i class="fas fa-layer-group"></i> Create Segment
+    </button>
+
+    <button type="button" class="sp-btn-outline" id="spOpenList">
+      <i class="fas fa-list"></i> Create List
+    </button>
+</div>
+
+
+
+  <!-- Table Controls -->
+  <div class="table-controls">
+    <div class="table-info">
+        <strong>Total Subscribers:</strong>
+        <span class="count">{{ subscribers.paginator.count }}</span>
+    </div>
+
+    <a href="#" class="btn-column icon-btn" id="openColumnModal">
+        <i class="fas fa-columns"></i>
+        Customize Columns
+    </a>
+
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search by email or name">
+      </div>
+  </div>
+
+  <!-- Subscribers Table -->
+
+  <form method="POST" action="{% url 'subscribers:bulk_action' %}">
+      {% csrf_token %}
+
+    <input
+    type="hidden"
+    name="select_all"
+    id="selectAllSubscribers"
+    value="false">
+
+    <input type="hidden"
+       name="select_all"
+       id="selectAllSubscribers"
+       value="false">
+
+    <input type="hidden"
+       id="totalSubscribers"
+       value="{{ subscriber_count }}">
+
+    <div class="bulk-actions-bar" id="bulkBar">
+
+        <span id="selectedCount">0 selected</span>
+
+        <select name="action" class="bulk-select">
+            <option value="">Actions</option>
+            <option value="delete">Delete Subscribers</option>
+        </select>
+
+        <button type="submit" class="bulk-btn">
+            Apply
+        </button>
+
+    </div>
+<div id="subscriber-section">
+<div class="table-wrapper">
+
+    <div class="table-scroll-inner">
+        <table class="subscriber-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="subSelectAll">Subscriber</th>
+                    <th>Blocklist</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Approval</th>
+
+                    {% for col in columns %}
+                        <th>{{ col.name }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+           <tbody id="subTableBody">
+
+              {% for sub in subscribers %}
+              <tr>
+                  <td>
+                      <input type="checkbox"
+                            class="sub-check"
+                            name="subscriber_ids"
+                            value="{{ sub.id }}">
+
+                      {{ sub.first_name }} {{ sub.last_name }}
+                  </td>
+
+                  <td><span class="status blocked">No</span></td>
+
+                  <td>{{ sub.email }}</td>
+
+                  <!-- Custom columns -->
+                  {% for col in columns %}
+                  <td>
+
+                      {% with sub.customcolumnvalue_set.all as values %}
+
+                          {% for v in values %}
+
+                              {% if v.column.id == col.id %}
+                                  {{ v.value }}
+                              {% endif %}
+
+                          {% endfor %}
+
+                      {% endwith %}
+
+                  </td>
+                  {% endfor %}
+
+                  <td>{{ sub.created_at|date:"Y-m-d" }}</td>
+
+                  <td><span class="status approved">Approved</span></td>
+              </tr>
+              {% endfor %}
+
+        </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+{% if subscribers.paginator.num_pages > 1 %}
+<div class="pagination">
+
+    {% if subscribers.has_previous %}
+    <a href="?page={{ subscribers.previous_page_number }}#subscriber-section">
+        ←
+    </a>
+    {% endif %}
+
+    {% for num in subscribers.paginator.page_range %}
+
+        {% if num == subscribers.number %}
+
+            <span class="active-page">
+                {{ num }}
+            </span>
+
+        {% elif num >= subscribers.number|add:"-2" and num <= subscribers.number|add:"2" %}
+
+            <a href="?page={{ num }}#subscriber-section">
+                {{ num }}
+            </a>
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% if subscribers.has_next %}
+    <a href="?page={{ subscribers.next_page_number }}#subscriber-section">
+        →
+    </a>
+    {% endif %}
+
+</div>
+{% endif %}
+</div>
+</form>
+
+
+
+
+{% comment %} Custom Column {% endcomment %}
+
+<!-- Overlay -->
+<div class="cc-overlay" id="columnOverlay"></div>
+
+<!-- Modal -->
+<div class="cc-modal" id="columnModal">
+
+    <div class="cc-top">
+        <h3>Create Custom Column</h3>
+        <i class="fas fa-times cc-close" id="closeColumnModal"></i>
+    </div>
+
+    <form method="POST" action="" class="cc-form">
+        {% csrf_token %}
+
+        <div class="cc-field">
+          <div class="col-name">
+            <label>Column Name</label>
+            <input type="text" name="name" placeholder="Birthday, Company, Country..." required>
+          </div>
+
+
+        <div class="f-type">
+          <label class="column-type-label">Field Type</label>
+
+          <select name="field_type" class="column-type-select">
+              <option value="text">Text</option>
+              <option value="number">Number</option>
+              <option value="date">Date</option>
+              <option value="email">Email</option>
+          </select>
+          </div>
+      </div>
+
+
+
+        <div class="cc-buttons">
+
+            <button
+                type="button"
+                class="cc-cancel"
+                id="cancelColumnModal"
+            >
+                Cancel
+            </button>
+
+            <button
+                type="submit"
+                class="cc-create"
+            >
+                Create Column
+            </button>
+
+        </div>
+    </form>
+
+</div>
+
+
+<!-- Create Subscriber Drawer -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<aside class="drawer" id="createSubscriberDrawer">
+  <div class="drawer-header">
+    <h2>Create Subscriber</h2>
+    <i class="fas fa-times close-drawer" id="closeDrawer"></i>
+  </div>
+
+  <form class="drawer-form" method="POST" action="{% url 'subscribers:create_subscriber' %}">
+      {% csrf_token %}
+     <div class="form-group">
+      <label>Subscriber Type</label>
+      <select name="subscriber_type" required>
+        <option value="">Select type</option>
+        <option value="contact">Contact</option>
+        <option value="company">Company</option>
+        <option value="deal">Deal</option>
+        <option value="note">Note</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" name="first_name" placeholder="Emmanuel" required>
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" name="last_name" placeholder="Chiedozie" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" placeholder="chidoziee247@gmail.com" required>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>SMS</label>
+        <input type="tel" name="sms" placeholder="+243 708-524-5846">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp</label>
+        <input type="tel" name="whatsapp" placeholder="+243 708-524-5846">
+      </div>
+    </div>
+ <div class="form-group">
+    <label>Contact Timezone</label>
+    <select name="timezone" required>
+        <option value="">Select timezone</option>
+
+        <!-- UTC / GMT -->
+        <option value="UTC">UTC</option>
+        <option value="GMT">GMT</option>
+
+        <!-- Africa -->
+        <option value="Africa/Lagos">Africa/Lagos</option>
+        <option value="Africa/Abidjan">Africa/Abidjan</option>
+        <option value="Africa/Cairo">Africa/Cairo</option>
+        <option value="Africa/Johannesburg">Africa/Johannesburg</option>
+        <option value="Africa/Nairobi">Africa/Nairobi</option>
+        <option value="Africa/Accra">Africa/Accra</option>
+        <option value="Africa/Addis_Ababa">Africa/Addis_Ababa</option>
+        <option value="Africa/Kampala">Africa/Kampala</option>
+
+        <!-- Europe -->
+        <option value="Europe/London">Europe/London</option>
+        <option value="Europe/Paris">Europe/Paris</option>
+        <option value="Europe/Berlin">Europe/Berlin</option>
+        <option value="Europe/Rome">Europe/Rome</option>
+        <option value="Europe/Madrid">Europe/Madrid</option>
+        <option value="Europe/Amsterdam">Europe/Amsterdam</option>
+        <option value="Europe/Stockholm">Europe/Stockholm</option>
+        <option value="Europe/Athens">Europe/Athens</option>
+        <option value="Europe/Istanbul">Europe/Istanbul</option>
+
+        <!-- America (North) -->
+        <option value="America/New_York">America/New York (EST)</option>
+        <option value="America/Chicago">America/Chicago (CST)</option>
+        <option value="America/Denver">America/Denver (MST)</option>
+        <option value="America/Los_Angeles">America/Los Angeles (PST)</option>
+        <option value="America/Toronto">America/Toronto</option>
+        <option value="America/Vancouver">America/Vancouver</option>
+        <option value="America/Mexico_City">America/Mexico City</option>
+
+        <!-- America (South) -->
+        <option value="America/Bogota">America/Bogota</option>
+        <option value="America/Lima">America/Lima</option>
+        <option value="America/Santiago">America/Santiago</option>
+        <option value="America/Sao_Paulo">America/Sao Paulo</option>
+        <option value="America/Argentina/Buenos_Aires">Argentina/Buenos Aires</option>
+
+        <!-- Asia -->
+        <option value="Asia/Dubai">Asia/Dubai</option>
+        <option value="Asia/Riyadh">Asia/Riyadh</option>
+        <option value="Asia/Tehran">Asia/Tehran</option>
+        <option value="Asia/Karachi">Asia/Karachi</option>
+        <option value="Asia/Kolkata">Asia/Kolkata (India)</option>
+        <option value="Asia/Dhaka">Asia/Dhaka</option>
+        <option value="Asia/Bangkok">Asia/Bangkok</option>
+        <option value="Asia/Singapore">Asia/Singapore</option>
+        <option value="Asia/Manila">Asia/Manila</option>
+        <option value="Asia/Shanghai">Asia/Shanghai</option>
+        <option value="Asia/Hong_Kong">Asia/Hong Kong</option>
+        <option value="Asia/Tokyo">Asia/Tokyo</option>
+        <option value="Asia/Seoul">Asia/Seoul</option>
+
+        <!-- Australia / Pacific -->
+        <option value="Australia/Perth">Australia/Perth</option>
+        <option value="Australia/Adelaide">Australia/Adelaide</option>
+        <option value="Australia/Sydney">Australia/Sydney</option>
+        <option value="Australia/Melbourne">Australia/Melbourne</option>
+        <option value="Pacific/Auckland">Pacific/Auckland (NZ)</option>
+        <option value="Pacific/Fiji">Pacific/Fiji</option>
+
+    </select>
+</div>
+
+    <div class="form-group">
+      <label>Add to List</label>
+    <select name="list_name" required>
+        <option value="">Select a list</option>
+        {% for lst in lists %}
+            <option value="{{ lst.id }}">
+                {{ lst.name }} ({{ lst.subscriber_count }})
+      </option>
+        {% endfor %}
+    </select>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn-outline"  id="cancelDrawerBtn">Cancel</button>
+      <button type="submit" class="btn-primary btn-create-sub">Create</button>
+    </div>
+  </form>
+</aside>
+
+
+
+
+
+<!-- Import Subscribers Overlay -->
+<div class="modal-overlay" id="importOverlay"></div>
+
+<!-- Import Subscribers Modal -->
+<div class="import-modal" id="importModal">
+  <div class="import-header">
+    <h2>Import Subscribers</h2>
+    <i class="fas fa-times" id="closeImportModal"></i>
+  </div>
+
+  <div class="import-body">
+
+    <div id="importStep1">
+
+    <div id="nextContainer" class="next-container">
+        <button id="nextBtn">Next</button>
+    </div>
+    <div class="import-cards">
+
+
+      <!-- Contacts -->
+      <div class="import-card" data-type="contact">
+        <div class="card-top">
+          <i class="fas fa-user-friends"></i>
+          <input type="checkbox">
+        </div>
+        <h3>Contacts</h3>
+        <p>Create and update contacts such as leads, prospects, and customers across your audience.</p>
+      </div>
+
+      <!-- Company -->
+      <div class="import-card" data-type="company">
+        <div class="card-top">
+          <i class="fas fa-building"></i>
+          <input type="checkbox">
+        </div>
+        <h3>Company</h3>
+        <p>Import company records to organize businesses, domains, and related customer data.</p>
+      </div>
+
+      <!-- Deals -->
+      <div class="import-card" data-type="deal">
+        <div class="card-top">
+          <i class="fas fa-handshake"></i>
+          <input type="checkbox">
+        </div>
+        <h3>Deals</h3>
+        <p>Track revenue opportunities by importing deals and linking them to contacts and companies.</p>
+      </div>
+
+      <!-- Notes -->
+       <div class="import-card" data-type="note">
+        <div class="card-top">
+          <i class="fas fa-note-sticky"></i>
+          <input type="checkbox">
+        </div>
+        <h3>Notes</h3>
+        <p>Attach internal notes and context to contacts, companies, or deals for better collaboration.</p>
+      </div>
+
+  </div>
+</div>
+
+
+
+
+
+
+<!-- Header -->
+
+<form id="importForm" method="POST" enctype="multipart/form-data" action="{% url 'subscribers:import_subscribers' %}">
+
+  {% csrf_token %}
+
+  <!-- Hidden field to receive selected type from Step 1 -->
+  <input type="hidden" name="import_type" id="importTypeInput">
+
+  <div class="importStep2" id="importStep2" style="display:none;">
+
+    <div class="import-step-header">
+      <h2 id="importTitle">Import Subscribers from file</h2>
+      <p>
+        Upload a file containing all your contacts and their information. This is particularly useful when you have a large number of contacts.
+      </p>
+
+      <div class="import-links">
+        <a href="#">Learn more on how to import subscribers here</a>
+        <a href="#">Compliance with rules and regulations</a>
+      </div>
+
+      <hr>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="step-box-2 active">
+      <span class="step-number">1</span>
+      <div>
+        <h3>Upload File</h3>
+        <div class="ups-file">
+          <p>Select a file containing your contacts.</p>
+          <a href="#"><i class="fas fa-download"></i> Download example file (.csv)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Area (NOW FUNCTIONAL) -->
+    <div class="upload-surface" onclick="document.getElementById('csvFile').click()">
+      <input type="file" name="csv_file" id="csvFile" accept=".csv" hidden>
+
+      <i class="fas fa-cloud-upload-alt"></i>
+      <h4>Drag & drop your file here</h4>
+      <span>or click to upload</span>
+    </div>
+
+    <div id="uploadedFilePreview" style="display:none; margin-top:15px;">
+      <strong>Uploaded File:</strong>
+      <span id="fileNameDisplay"></span>
+    </div>
+
+    <!-- Privacy -->
+    <div class="privacy-line">
+      <i class="fas fa-lock"></i>
+      <p>
+        We don’t sell, rent, or use your database for any commercial purpose.
+        <a href="#">Read our privacy policy</a>
+      </p>
+    </div>
+
+ <!-- Next Steps -->
+    <div class="next-steps">
+    <div class="mapping-step">
+
+        <div class="map-head">
+            <span class="step-number num-2">2</span>
+            <strong>Mapping Data</strong>
+        </div>
+
+    <a href="#" class="step-box step-2">
+        Mapping
+    </a>
+
+    </div>
+
+        <div class="step-divider"></div>
+
+    <div class="import-list-section">
+
+    <label class="import-list-label">
+        Add to List
+    </label>
+
+    <select class="import-list-select" name="list_name" required>
+        <option value="">Select a list</option>
+
+        {% for lst in lists %}
+        <option value="{{ lst.id }}">
+            {{ lst.name }} ({{ lst.subscriber_count }})
+        </option>
+        {% endfor %}
+
+    </select>
+
+  </div>
+    </div>
+
+  </div>
+
+</form>
+</div>
+
+
+
+{% comment %}      CSV FIELD MAPPING MODAL {% endcomment %}
+
+
+<!-- Overlay -->
+<div class="mp-map-overlay" id="mpMapOverlay"></div>
+
+<!-- Modal -->
+
+<div class="mpmap-overlay" id="mpmapOverlay"></div>
+
+<div class="mpmap-modal" id="mpmapModal">
+
+  <!-- ── HEADER ── -->
+  <div class="mpmap-header">
+    <div class="mpmap-header-left">
+      <div class="mpmap-header-icon">
+        <i class="fas fa-random"></i>
+      </div>
+      <div>
+        <h2>Map Your CSV Columns</h2>
+        <p id="mpmapSubtitle">Match each column to a MailerPro field</p>
+      </div>
+    </div>
+    <button class="mpmap-close-btn" id="mpmapClose" type="button">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- ── PROGRESS BAR ── -->
+  <div class="mpmap-progress-track">
+    <div class="mpmap-progress-bar" id="mpmapProgressBar"></div>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div class="mpmap-body">
+
+    <!-- Banner -->
+    <div class="mpmap-banner" id="mpmapBanner">
+      <i class="fas fa-info-circle"></i>
+      <span id="mpmapBannerText">
+        For each column in your CSV, choose which MailerPro field it should map to.
+        You can skip columns you don't need.
+      </span>
+    </div>
+
+    <!-- Column cards grid -->
+    <div class="mpmap-columns-grid" id="mpmapGrid">
+      <!-- injected by JS -->
+    </div>
+
+    <!-- Summary strip -->
+    <div class="mpmap-summary-strip">
+      <div class="mpmap-sum-item">
+        <span class="mpmap-sum-num" id="mpmapSumMapped">0</span>
+        <span class="mpmap-sum-lbl">Mapped</span>
+      </div>
+      <div class="mpmap-sum-divider"></div>
+      <div class="mpmap-sum-item">
+        <span class="mpmap-sum-num mpmap-sum-num--muted" id="mpmapSumSkipped">0</span>
+        <span class="mpmap-sum-lbl">Skipped</span>
+      </div>
+      <div class="mpmap-sum-divider"></div>
+      <div class="mpmap-sum-item">
+        <span class="mpmap-sum-num mpmap-sum-num--total" id="mpmapSumTotal">0</span>
+        <span class="mpmap-sum-lbl">Total Columns</span>
+      </div>
+      <div class="mpmap-sum-divider"></div>
+      <div class="mpmap-sum-item">
+        <span class="mpmap-sum-num" id="mpmapSumRequired"
+              style="color:#ef4444">1 missing</span>
+        <span class="mpmap-sum-lbl">Email Field</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="mpmap-footer">
+    <button class="mpmap-btn-back" type="button" id="mpmapBack">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+    <div class="mpmap-footer-right">
+      <button class="mpmap-btn-reset" type="button" id="mpmapReset">
+        <i class="fas fa-undo"></i> Reset All
+      </button>
+      <button class="mpmap-btn-skip-all" type="button" id="mpmapSkipAll">
+        Skip Unmapped
+      </button>
+      <button class="mpmap-btn-confirm" type="button"
+              id="mpmapConfirm" disabled>
+        Confirm &amp; Import <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+
+
+
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  let selectedType = null;
+
+  const cards = document.querySelectorAll(".import-card");
+  const nextBtn = document.getElementById("nextBtn");
+  const nextContainer = document.getElementById("nextContainer");
+
+  const step1 = document.getElementById("importStep1");
+  const step2 = document.getElementById("importStep2");
+
+  cards.forEach(card => {
+    card.addEventListener("click", function (e) {
+
+      if (e.target.tagName === "INPUT") return;
+
+      cards.forEach(c => {
+        c.classList.remove("selected");
+        c.querySelector("input").checked = false;
+      });
+
+      card.classList.add("selected");
+      card.querySelector("input").checked = true;
+
+      selectedType = card.dataset.type;
+
+      document.getElementById("importTypeInput").value = selectedType;
+
+      nextContainer.style.display = "flex";
+      nextBtn.classList.add("enabled");
+    });
+  });
+
+  nextBtn.addEventListener("click", function () {
+    if (!selectedType) return;
+
+    step1.style.display = "none";
+    step2.style.display = "block";
+  });
+
+  {% if uploaded_file %}
+    document.getElementById("importModal").classList.add("show");
+    document.getElementById("importOverlay").classList.add("show");
+
+    step1.style.display = "none";
+    step2.style.display = "block";
+
+    document.getElementById("uploadedFilePreview").style.display = "block";
+    document.getElementById("fileNameDisplay").innerText = "{{ uploaded_file }}";
+  {% endif %}
+
+});
+
+
+
+
+
+setTimeout(() => {
+  const flashMessages = document.getElementById("flash-messages");
+
+  if (flashMessages) {
+    flashMessages.remove();
+  }
+}, 4500);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} Mapping Js {% endcomment %}
+(function(){
+
+  /* ── ALL MAILERP RO FIELDS ── */
+  const MP_FIELDS = [
+    // group, value, label
+    ['',            '',                'Skip this column'],
+    ['Required',    'email',           'Email Address *'],
+    ['Personal',    'first_name',      'First Name'],
+    ['Personal',    'last_name',       'Last Name'],
+    ['Personal',    'phone',           'Phone Number'],
+    ['Personal',    'sms',             'SMS Number'],
+    ['Personal',    'whatsapp',        'WhatsApp Number'],
+    ['Personal',    'birthday',        'Birthday'],
+    ['Personal',    'gender',          'Gender'],
+    ['Company',     'company',         'Company Name'],
+    ['Company',     'job_title',       'Job Title'],
+    ['Company',     'website',         'Website URL'],
+    ['Location',    'address',         'Street Address'],
+    ['Location',    'city',            'City'],
+    ['Location',    'state',           'State / Province'],
+    ['Location',    'country',         'Country'],
+    ['Location',    'zip',             'ZIP / Postal Code'],
+    ['Preferences', 'timezone',        'Timezone'],
+    ['Preferences', 'language',        'Language'],
+    ['System',      'tags',            'Tags'],
+    ['System',      'source',          'Signup Source'],
+    ['System',      'notes',           'Notes / Comments'],
+    ['Custom',      'custom_1',        'Custom Field 1'],
+    ['Custom',      'custom_2',        'Custom Field 2'],
+    ['Custom',      'custom_3',        'Custom Field 3'],
+  ];
+
+  /* Auto-detect common CSV header names */
+  const AUTO = {
+    'email':'email','email address':'email','e-mail':'email','mail':'email',
+    'first name':'first_name','firstname':'first_name','first':'first_name','fname':'first_name','given name':'first_name',
+    'last name':'last_name','lastname':'last_name','last':'last_name','lname':'last_name','surname':'last_name','family name':'last_name',
+    'phone':'phone','phone number':'phone','mobile':'phone','cell':'phone','telephone':'phone','tel':'phone',
+    'company':'company','company name':'company','organisation':'company','organization':'company','employer':'company',
+    'job title':'job_title','title':'job_title','position':'job_title','role':'job_title','designation':'job_title',
+    'city':'city','town':'city','municipality':'city',
+    'state':'state','province':'state','region':'state',
+    'country':'country','nation':'country',
+    'zip':'zip','postcode':'zip','postal code':'zip','postal':'zip',
+    'website':'website','url':'website','web':'website',
+    'birthday':'birthday','dob':'birthday','date of birth':'birthday','birth date':'birthday',
+    'tags':'tags','tag':'tags','categories':'tags','category':'tags',
+    'notes':'notes','note':'notes','comments':'comments','comment':'notes','description':'notes',
+    'timezone':'timezone','time zone':'timezone','tz':'timezone',
+    'language':'language','lang':'language',
+    'gender':'gender','sex':'gender',
+    'address':'address','street':'address','street address':'address',
+    'source':'source','lead source':'source','signup source':'source',
+    'whatsapp':'whatsapp','whatsapp number':'whatsapp',
+    'sms':'sms','sms number':'sms',
+  };
+
+  /* Elements */
+  const overlay    = document.getElementById('mpmapOverlay');
+  const modal      = document.getElementById('mpmapModal');
+  const grid       = document.getElementById('mpmapGrid');
+  const banner     = document.getElementById('mpmapBanner');
+  const bannerTxt  = document.getElementById('mpmapBannerText');
+  const progressBar = document.getElementById('mpmapProgressBar');
+  const subtitle   = document.getElementById('mpmapSubtitle');
+  const sumMapped  = document.getElementById('mpmapSumMapped');
+  const sumSkipped = document.getElementById('mpmapSumSkipped');
+  const sumTotal   = document.getElementById('mpmapSumTotal');
+  const sumReq     = document.getElementById('mpmapSumRequired');
+  const confirmBtn = document.getElementById('mpmapConfirm');
+  const resetBtn   = document.getElementById('mpmapReset');
+  const skipAllBtn = document.getElementById('mpmapSkipAll');
+  const backBtn    = document.getElementById('mpmapBack');
+  const closeBtn   = document.getElementById('mpmapClose');
+
+  let headers  = [];
+  let preview  = {};
+  let mappings = {}; // { colName: mpFieldValue }
+
+  /* ── BUILD SELECT HTML ── */
+  function buildSelect(colName, autoVal){
+    const groups = {};
+    MP_FIELDS.forEach(function(f){
+      const g = f[0] || '__skip__';
+      if(!groups[g]) groups[g] = [];
+      groups[g].push(f);
+    });
+
+    let html = '';
+
+    // Skip option first
+    html += '<option value="">— Skip this column —</option>';
+
+    Object.keys(groups).forEach(function(g){
+      if(g === '__skip__') return; // already added
+      html += '<optgroup label="' + g + '">';
+      groups[g].forEach(function(f){
+        const sel = f[1] === autoVal ? ' selected' : '';
+        const req = f[1] === 'email' ? ' *' : '';
+        html += '<option value="' + f[1] + '"' + sel + '>' + f[2] + req + '</option>';
+      });
+      html += '</optgroup>';
+    });
+
+    return html;
+  }
+
+  /* ── BUILD ONE CARD ── */
+  function buildCard(col){
+    const key     = col.toLowerCase().trim();
+    const autoVal = AUTO[key] || '';
+    mappings[col] = autoVal;
+
+    const samples  = (preview[col] || []).filter(Boolean).slice(0,3);
+    const isReq    = autoVal === 'email';
+    const isMapped = !!autoVal;
+
+    const card = document.createElement('div');
+    card.className  = 'mpmap-col-card' +
+      (isReq ? ' is-required' : isMapped ? ' is-mapped' : '');
+    card.dataset.col = col;
+
+    let samplesHtml = '';
+    if(samples.length){
+      samplesHtml = samples.map(function(s){
+        return '<span class="mpmap-sample">' + escHtml(s) + '</span>';
+      }).join('');
+    } else {
+      samplesHtml = '<span class="mpmap-no-sample">no preview data</span>';
+    }
+
+    card.innerHTML = `
+      <div class="mpmap-card-top">
+        <div class="mpmap-csv-pill">
+          <i class="fas fa-file-csv"></i>
+          ${escHtml(col)}
+        </div>
+        <label class="mpmap-skip-label">
+          <input type="checkbox" class="mpmap-skip-chk"
+                 data-col="${escHtml(col)}"
+                 ${!autoVal ? 'checked' : ''}>
+          Skip
+        </label>
+      </div>
+
+      <div class="mpmap-samples">${samplesHtml}</div>
+
+      <div class="mpmap-map-row">
+        <i class="fas fa-arrow-right mpmap-arrow"></i>
+        <select class="mpmap-field-select" data-col="${escHtml(col)}">
+          ${buildSelect(col, autoVal)}
+        </select>
+      </div>
+
+      <div class="mpmap-mapped-badge">
+        <i class="fas fa-check-circle"></i>
+        Mapped
+      </div>
+    `;
+
+    // Skip checkbox
+    card.querySelector('.mpmap-skip-chk').addEventListener('change', function(){
+      const sel = card.querySelector('.mpmap-field-select');
+      if(this.checked){
+        sel.value     = '';
+        mappings[col] = '';
+        card.className = 'mpmap-col-card is-skipped';
+      } else {
+        card.className = 'mpmap-col-card';
+      }
+      updateState();
+    });
+
+    // Field select
+    card.querySelector('.mpmap-field-select').addEventListener('change', function(){
+      const val     = this.value;
+      mappings[col] = val;
+      const skipChk = card.querySelector('.mpmap-skip-chk');
+
+      if(val){
+        skipChk.checked = false;
+        card.className  = val === 'email'
+          ? 'mpmap-col-card is-required is-mapped'
+          : 'mpmap-col-card is-mapped';
+      } else {
+        card.className  = 'mpmap-col-card';
+        skipChk.checked = true;
+      }
+      updateState();
+    });
+
+    return card;
+  }
+
+  /* ── BUILD ALL CARDS ── */
+  function buildGrid(cols, prev){
+    headers  = cols;
+    preview  = prev || {};
+    mappings = {};
+    grid.innerHTML = '';
+    cols.forEach(function(col){
+      grid.appendChild(buildCard(col));
+    });
+    sumTotal.textContent = cols.length;
+    updateState();
+  }
+
+  /* ── UPDATE STATE ── */
+  function updateState(){
+    const total    = headers.length;
+    const mapped   = Object.values(mappings).filter(Boolean).length;
+    const skipped  = total - mapped;
+    const hasEmail = Object.values(mappings).includes('email');
+    const pct      = total > 0 ? Math.round((mapped/total)*100) : 0;
+
+    progressBar.style.width = pct + '%';
+    sumMapped.textContent   = mapped;
+    sumSkipped.textContent  = skipped;
+    subtitle.textContent    = mapped + ' of ' + total + ' columns mapped';
+
+    if(hasEmail){
+      sumReq.textContent = '✓ Mapped';
+      sumReq.style.color = '#10b981';
+    } else {
+      sumReq.textContent = '1 missing';
+      sumReq.style.color = '#ef4444';
+    }
+
+    confirmBtn.disabled = !hasEmail;
+
+    // Banner
+    if(!hasEmail){
+      banner.className  = 'mpmap-banner warn';
+      bannerTxt.textContent =
+        'You must map the Email column before you can import. Find your email column and select "Email Address *".';
+    } else if(mapped < 3){
+      banner.className  = 'mpmap-banner';
+      bannerTxt.textContent =
+        'Email is mapped ✓  Map more fields below to get richer subscriber profiles.';
+    } else {
+      banner.className  = 'mpmap-banner success';
+      bannerTxt.textContent =
+        mapped + ' columns mapped — looking great! Click Confirm & Import when ready.';
+    }
+  }
+
+  /* ── OPEN ── */
+  function openModal(cols, prev){
+    buildGrid(
+      cols && cols.length ? cols : getDemoCols(),
+      prev  || getDemoPreview()
+    );
+    overlay.classList.add('open');
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /* ── CLOSE ── */
+  function closeModal(){
+    overlay.classList.remove('open');
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* ── RESET ── */
+  resetBtn.addEventListener('click', function(){
+    buildGrid(headers, preview);
+  });
+
+  /* ── SKIP ALL UNMAPPED ── */
+  skipAllBtn.addEventListener('click', function(){
+    grid.querySelectorAll('.mpmap-col-card').forEach(function(card){
+      const col = card.dataset.col;
+      if(!mappings[col]){
+        card.className = 'mpmap-col-card is-skipped';
+        card.querySelector('.mpmap-skip-chk').checked = true;
+      }
+    });
+    updateState();
+  });
+
+  /* ── CONFIRM ── */
+  confirmBtn.addEventListener('click', function(){
+    const form = document.getElementById('importForm');
+    if(!form) return;
+
+    // Remove old mapping inputs
+    form.querySelectorAll('[name^="map_"]').forEach(function(el){ el.remove(); });
+
+    // Inject mapping hidden inputs
+    Object.keys(mappings).forEach(function(col){
+      const val = mappings[col];
+      if(!val) return;
+      const inp  = document.createElement('input');
+      inp.type   = 'hidden';
+      inp.name   = 'map_' + val;
+      inp.value  = col;
+      form.appendChild(inp);
+    });
+
+    // Loading state
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importing...';
+    confirmBtn.disabled  = true;
+    banner.className     = 'mpmap-banner success';
+    bannerTxt.textContent = '✅ Submitting your import...';
+
+    setTimeout(function(){
+      closeModal();
+      form.submit();
+    }, 700);
+  });
+
+  /* ── CLOSE TRIGGERS ── */
+  closeBtn.addEventListener('click', closeModal);
+  backBtn.addEventListener('click',  closeModal);
+  overlay.addEventListener('click',  closeModal);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeModal();
+  });
+
+  /* ── WIRE MAPPING LINK ── */
+  document.addEventListener('click', function(e){
+    const link = e.target.closest('.step-box.step-2');
+    if(!link) return;
+    e.preventDefault();
+    openModal(window.mpCsvHeaders, window.mpCsvPreview);
+  });
+
+  /* ── READ CSV ON FILE SELECT ── */
+  const csvInput = document.getElementById('csvFile');
+  if(csvInput){
+    csvInput.addEventListener('change', function(){
+      const file = this.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const lines = ev.target.result.split('\n').filter(Boolean);
+        if(!lines.length) return;
+        const cols  = parseCSV(lines[0]);
+        const prev  = {};
+        cols.forEach(function(c){ prev[c] = []; });
+        for(let i = 1; i < Math.min(4, lines.length); i++){
+          parseCSV(lines[i]).forEach(function(val, idx){
+            if(cols[idx] && val.trim()) prev[cols[idx]].push(val.trim());
+          });
+        }
+        window.mpCsvHeaders = cols;
+        window.mpCsvPreview = prev;
+
+        // Update file display
+        const nd = document.getElementById('fileNameDisplay');
+        const fp = document.getElementById('uploadedFilePreview');
+        if(nd) nd.textContent = file.name + ' · ' + cols.length + ' columns · ' + (lines.length-1) + ' rows';
+        if(fp) fp.style.display = 'block';
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  /* ── HELPERS ── */
+  function parseCSV(row){
+    const res = []; let cur = ''; let inQ = false;
+    for(let i = 0; i < row.length; i++){
+      if(row[i]==='"'){ inQ=!inQ; continue; }
+      if(row[i]===','&&!inQ){ res.push(cur.trim()); cur=''; continue; }
+      cur += row[i];
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  function escHtml(s){
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function getDemoCols(){
+    return [
+      'email','first_name','last_name','phone',
+      'company','job_title','city','country',
+      'tags','notes','website','birthday'
+    ];
+  }
+
+  function getDemoPreview(){
+    return {
+      'email':      ['john@acme.com','jane@corp.io','bob@mail.ng'],
+      'first_name': ['John','Jane','Bob'],
+      'last_name':  ['Doe','Smith','Johnson'],
+      'phone':      ['+1 555 0100','+44 7700 9001','+234 801 234 5678'],
+      'company':    ['Acme Corp','Techify Ltd','StartupXYZ'],
+      'job_title':  ['CEO','Developer','Designer'],
+      'city':       ['New York','London','Lagos'],
+      'country':    ['USA','United Kingdom','Nigeria'],
+      'tags':       ['vip,newsletter','newsletter','trial'],
+      'notes':      ['Referred by Mike','Met at conference',''],
+      'website':    ['acme.com','techify.io',''],
+      'birthday':   ['1990-05-12','1988-03-24',''],
+    };
+  }
+
+  window.openMappingModal = openModal;
+
+})();
+
+
+
+
+
+
+</script>
+{% endblock %}
+
+
+
+{% load static %}
+<script src="{% static 'js/seglist.js' %}"></script>
+<script src="{% static 'js/subscriber.js' %}"></script>
+{% endblock contents %}
+
+
+
+
+
+
+

@@ -1,0 +1,453 @@
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailPro - Select Campaign Type</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --primary: #005bff;
+  --primary-dark: #0040cc;
+  --bg: #f8fafc;
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+
+body {
+  display: flex;
+  height: 100vh;
+  background: linear-gradient(120deg,#f5f9ff,#eef2ff,#ffffff);
+}
+
+
+.sidebar {
+  width: 250px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid rgba(255,255,255,0.2);
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.sidebar .logo { 
+    font-weight:700; 
+    font-size:1.5rem; 
+    color: var(--text); 
+    margin-bottom:2rem; 
+    display:flex; 
+    align-items:center; 
+    gap:6px; 
+}
+.sidebar .logo span { 
+    color: var(--primary); 
+}
+.nav-item { 
+    display:flex; 
+    align-items:center; 
+    gap:12px; 
+    font-weight:600; 
+    color: var(--text); 
+    padding:0.75rem 1rem; 
+    border-radius:8px; 
+    cursor:pointer; 
+    transition: background 0.2s; 
+}
+.nav-item:hover { 
+    background: rgba(0,91,255,0.1); 
+}
+.nav-item i { 
+    font-size:1.2rem; 
+    color: var(--primary); 
+}
+
+
+.main-area { 
+    flex:1; 
+    display:flex; 
+    flex-direction:column; 
+    height:100vh; 
+}
+.topnav {
+  display:flex; 
+  justify-content:space-between; 
+  align-items:center; 
+  padding:1rem 2rem;
+  border-bottom:1px solid var(--border);
+  background: rgba(255,255,255,0.8); 
+  backdrop-filter: blur(12px);
+  position: sticky; 
+  top:0; 
+  z-index:10;
+}
+.search-bar { 
+    display:flex; 
+    align-items:center; 
+    background:#fff; 
+    border-radius:8px; 
+    padding:0.4rem 0.8rem; 
+    border:1px solid var(--border); 
+    gap:6px; 
+}
+.search-bar input { 
+    border:none; 
+    outline:none; 
+    font-size:0.95rem; 
+}
+.topnav-right { 
+    display:flex; 
+    align-items:center; 
+    gap:1rem; 
+}
+.icon-btn { 
+    font-size:1.2rem; 
+    cursor:pointer; 
+}
+.profile { 
+    display:flex; 
+    align-items:center; 
+    gap:0.5rem; 
+    cursor:pointer; 
+    position:relative; 
+    min-width:auto; 
+}
+.profile img { 
+    width:36px; 
+    height:36px; 
+    border-radius:50%; 
+}
+.profile .dropdown { 
+    display:none; 
+    position:absolute; 
+    top:48px; right:0; 
+    background:#fff; 
+    border:1px solid var(--border); 
+    border-radius:8px; 
+    box-shadow:0 4px 16px rgba(0,0,0,0.1); 
+    overflow:hidden; 
+    min-width:160px; 
+}
+.profile .dropdown a { 
+    display:block; 
+    padding:0.75rem 1rem; 
+    font-size:0.9rem; 
+    color: var(--text); 
+    text-decoration:none; 
+    transition:background 0.2s; 
+}
+.profile .dropdown a:hover { 
+    background: rgba(0,91,255,0.05); 
+}
+
+
+.main-content { 
+    flex:1; 
+    padding:2rem; 
+    overflow-y:auto; 
+    display:flex; 
+    flex-direction:column; 
+}
+
+.page-title { 
+    font-size:1.6rem; 
+    font-weight:700; 
+    margin-bottom:0.5rem; }
+.page-desc { 
+    font-size:0.95rem; 
+    color: var(--muted); 
+    margin-bottom:2rem; 
+}
+
+
+.campaign-cards { 
+    display:flex; 
+    gap:1.5rem; 
+    flex-wrap:wrap; 
+}
+.campaign-card {
+  flex:1;
+  min-width:200px;
+  background:#fff;
+  border-radius:12px;
+  padding:1.5rem;
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition: transform 0.2s, 
+  box-shadow 0.2s;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.campaign-card:hover {
+  transform: translateY(-5px);
+  box-shadow:0 12px 24px rgba(0,0,0,0.1);
+}
+.campaign-card i {
+  font-size:2.5rem;
+  color: var(--primary);
+  margin-bottom:1rem;
+}
+.campaign-card h3 { 
+    font-size:1.1rem; 
+    font-weight:600; 
+    margin-bottom:0.5rem; }
+.campaign-card p { 
+    font-size:0.9rem; 
+    color: var(--muted); 
+    margin-bottom:1rem; 
+}
+.campaign-card i.arrow { 
+    font-size:1.5rem; 
+    color: var(--primary); 
+    transition: transform 0.2s; 
+}
+.campaign-card:hover i.arrow { 
+    transform: translateX(5px); 
+}
+
+
+.create-campaign-btn {
+  background: var(--primary);
+  color:#fff;
+  padding:0.7rem 1.2rem;
+  font-weight:600;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  align-self:flex-end;
+  display:flex;
+  align-items:center;
+  gap:0.5rem;
+  margin-bottom:1.5rem;
+  transition: background 0.2s, 
+  transform 0.15s;
+}
+.create-campaign-btn:hover { 
+    background: var(--primary-dark); 
+    transform: translateY(-2px); }
+
+@media(max-width:980px){
+  body{
+    flex-direction:column;
+}
+  .sidebar{
+    width:100%; 
+    flex-direction:row; 
+    overflow-x:auto; 
+    padding:1rem; 
+    gap:0.5rem;
+}
+  .sidebar .nav-item{
+    flex-direction:column; 
+    font-size:0.8rem; 
+    padding:0.5rem;
+}
+  .topnav{
+    flex-direction:column; 
+    gap:0.5rem;
+}
+  .campaign-cards{
+    flex-direction:column;
+}
+}
+
+
+/* Import Contact Styles */
+
+/* Import Page Header */
+
+.import-header {
+  margin-bottom: 2.5rem;
+}
+
+.import-header h2 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.import-header p {
+  color: var(--muted);
+  max-width: 650px;
+  font-size: 0.95rem;
+}
+
+/* Import Cards Grid */
+
+.import-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 900px;
+}
+
+.import-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.import-card i {
+  font-size: 2.4rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.import-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.import-card p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.import-card:hover {
+  background: #f3f7ff;
+  box-shadow: 0 10px 24px rgba(0, 91, 255, 0.12);
+  transform: translateY(-4px);
+}
+
+/* Footer links */
+
+.import-footer-links {
+  margin-top: 28px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.import-footer-links a {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.import-footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .import-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+<script>
+function toggleProfileDropdown() {
+  const dropdown = document.querySelector('.profile .dropdown');
+  dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.profile')) {
+    document.querySelector('.profile .dropdown').style.display = 'none';
+  }
+});
+function selectCampaign(type){
+  alert('You selected ' + type + ' campaign! Proceed to next step.');
+}
+</script>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">Mail<span>Pro</span></div>
+  <div class="nav-item"><i class="fas fa-home"></i> Dashboard</div>
+  <div class="nav-item"><i class="fas fa-users"></i> Subscribers</div>
+  <div class="nav-item"><i class="fas fa-chart-line"></i> Analytics</div>
+  <div class="nav-item"><i class="fas fa-robot"></i> Automation</div>
+  <div class="nav-item"><i class="fas fa-file-alt"></i> Form</div>
+  <div class="nav-item"><i class="fas fa-store"></i> Product/Site</div>
+  <div class="nav-item"><i class="fas fa-cog"></i> Settings</div>
+  <div class="nav-item"><i class="fas fa-file-code"></i> Templates</div>
+  <div class="nav-item"><i class="fas fa-plug"></i> Integrations</div>
+  <div class="nav-item"><i class="fas fa-folder"></i> File Manager</div>
+</aside>
+
+<div class="main-area">
+  <div class="topnav">
+    <div class="search-bar"><i class="fas fa-search"></i> <input type="text" placeholder="Search..."></div>
+    <div class="topnav-right">
+      <i class="fas fa-envelope icon-btn"></i>
+      <i class="fas fa-bell icon-btn"></i>
+      <i class="fas fa-question-circle icon-btn"></i>
+      <div class="profile" onclick="toggleProfileDropdown()">
+        <img src="https://i.pravatar.cc/36" alt="User">
+        <div>
+          <div>John Doe</div>
+          <div style="font-size:0.8rem;color:var(--muted)">john@example.com</div>
+        </div>
+        <div class="dropdown">
+          <a href="#">My Profile</a>
+          <a href="#">Settings</a>
+          <a href="#">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <main class="content-area">
+
+  <!-- Page Header -->
+  <div class="import-header">
+    <h2>Import contacts for bulk creation or updating</h2>
+    <p>
+      Create, update, or blocklist contacts in MailerPro and manage unlimited subscribers in one place.
+    </p>
+  </div>
+
+  <!-- Import Options -->
+  <div class="import-cards">
+
+    <!-- Import from File -->
+    <div class="import-card">
+      <i class="fas fa-file-import"></i>
+      <h3>Import from file</h3>
+      <p>Upload contacts from CSV, XLSX, or TXT files quickly and securely.</p>
+    </div>
+
+    <!-- Copy & Paste -->
+    <div class="import-card">
+      <i class="fas fa-copy"></i>
+      <h3>Copy & Paste Contacts</h3>
+      <p>Paste subscriber data directly from spreadsheets or similar lists.</p>
+    </div>
+
+    <!-- Import from Tool -->
+    <div class="import-card">
+      <i class="fas fa-cloud-download-alt"></i>
+      <h3>Import from another tool</h3>
+      <p>Bring subscribers from autoresponders or marketing tools you used before.</p>
+    </div>
+
+  </div>
+
+  <!-- Footer links -->
+  <div class="import-footer-links">
+    <a href="#">Learn how to import subscribers here</a>
+    <a href="#">Compliance with rules and regulations</a>
+  </div>
+
+</main>
+
+
+</body>
+</html>
+ {% endcomment %}
