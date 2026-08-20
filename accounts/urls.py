@@ -1,8 +1,9 @@
-from django.urls import path, include
-from .views import signup_view, login_view, logout_view
+from django.urls import path
+from .views import (signup_view, login_view, logout_view,check_username,)
 
 urlpatterns = [
-    path('signup/', signup_view, name='signup'),
-    path('login/', login_view, name='login'),
-    path('logout/', logout_view, name='logout'),
+    path("signup/", signup_view, name="signup"),
+    path("login/", login_view, name="login"),
+    path("logout/", logout_view, name="logout"),
+    path("check-username/", check_username, name="check_username"),
 ]

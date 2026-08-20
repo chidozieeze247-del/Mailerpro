@@ -7,7 +7,7 @@
 </a>
 
 <a href="{% url 'campaigns:campaigns' %}" class="nav-item {% if active_page == 'campaigns' %}active{% endif %}">
-<i class="fas fa-bullhorn"></i> Campaign
+<i class="fas fa-bullhorn"></i> Campaigns
 </a>
 
 <a href="{% url 'subscribers:subscribers' %}" class="nav-item {% if active_page == 'subscribers' %}active{% endif %}">
@@ -47,3 +47,68 @@
 </a>
 
 </aside>
+
+
+
+<nav class="mobile-nav">
+
+    <a href="{% url 'dashboard:dashboard' %}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{% url 'campaigns:campaigns' %}" class="nav-item {% if active_page == 'campaigns' %}active{% endif %}">
+        <i class="fas fa-bullhorn"></i>
+        <span>Campaigns</span>
+    </a>
+
+    <a href="{% url 'subscribers:subscribers' %}" class="nav-item {% if active_page == 'subscribers' %}active{% endif %}">
+        <i class="fas fa-users"></i>
+        <span>Subscribers</span>
+    </a>
+
+    <a href="{% url 'analytics:analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+        <i class="fas fa-chart-line"></i>
+        <span>Analytics</span>
+    </a>
+
+    <button id="moreBtn">
+        <i class="fas fa-ellipsis-h"></i>
+        <span>More</span>
+    </button>
+
+</nav>
+
+
+
+<div class="mobile-more" id="mobileMore">
+
+    <a href="{% url 'automation:automation' %}" class="nav-item {% if active_page == 'automation' %}active{% endif %}">
+        <i class="fas fa-robot"></i> Automation
+    </a>
+
+    <a href="{% url 'forms:forms' %}" class="nav-item {% if active_page == 'forms' %}active{% endif %}">
+        <i class="fas fa-file-alt"></i> Forms
+    </a>
+
+    <a href="{% url 'dashboard:products' %}" class="nav-item {% if active_page == 'products' %}active{% endif %}">
+        <i class="fas fa-store"></i> Products
+    </a>
+
+    <a href="{% url 'settings:settings' %}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+        <i class="fas fa-cog"></i> Settings
+    </a>
+
+    <a href="{% url 'dashboard:templates' %}" class="nav-item {% if active_page == 'templates' %}active{% endif %}">
+        <i class="fas fa-file-code"></i> Templates
+    </a>
+
+    <a href="{% url 'dashboard:integrations' %}" class="nav-item {% if active_page == 'integrations' %}active{% endif %}">
+        <i class="fas fa-plug"></i> Integrations
+    </a>
+
+    <a href="{% url 'filemanager:file_manager' %}" class="nav-item {% if active_page == 'file_manager' %}active{% endif %}">
+        <i class="fas fa-folder"></i> File Manager
+    </a>
+
+</div>

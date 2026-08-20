@@ -7,7 +7,7 @@
   <title>MailerPro Landing</title>
   <link rel="stylesheet" href="{% static 'css/landing.css' %}">
   <link rel="stylesheet" href="{% static 'css/check.css' %}">
-
+  <link rel="icon" type="image/x-icon" href="">
 
   <link
     rel="stylesheet"
@@ -386,6 +386,8 @@
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
+        <!-- ✦ THE UPGRADE: High-performance interactive background canvas -->
+      <canvas id="hero-canvas"></canvas>
       <div class="shape-1 float-shape" aria-hidden="true"></div>
       <div class="shape-2 float-shape" aria-hidden="true"></div>
 
@@ -426,13 +428,14 @@
 
 
 
-<!-- ============================================================
-  BELOW IS JUST MOCKUP CONTENT TO FLESH OUT THE DESIGN.
-     ============================================================ -->
 
 <!-- ─── SOCIAL PROOF STRIP ─── -->
 <section id="logos">
-  <div class="logos-label"><strong>Trusted by 12,000+ marketers worldwide</strong></div>
+  <div class="logos-label">
+  <!-- ✦ THE UPGRADE: Added a scroll-triggered rolling odometer tracker -->
+  <strong>Trusted by <span class="odometer-count" data-target="12000">0</span>+ marketers worldwide</strong>
+  </div>
+
 
   <div class="marquee-wrapper">
     <div class="marquee-track">
@@ -561,23 +564,40 @@
 
 
 
-
-
 <!-- ─── FEATURES ─── -->
 <section id="features">
   <div class="container">
     <div class="features-header">
-      <div class="section-label">✦ Everything You Need</div>
-      <h2 class="section-title">Built for serious email <span>marketers</span></h2>
-      <p class="section-sub">From AI-crafted copy to real-time analytics, every tool you need to turn subscribers into customers.</p>
+      <!-- ✦ Line 1: Slide up + subtle track letter spacing -->
+      <div class="header-reveal-wrap">
+        <div class="section-label reveal-item">✦ Everything You Need</div>
+      </div>
+      
+      <!-- ✦ Line 2: The Main Title split into mask lines -->
+      <h2 class="section-title">
+        <div class="header-reveal-wrap">
+          <span class="reveal-item">Built for serious email</span>
+        </div>
+        <div class="header-reveal-wrap">
+          <!-- Premium interactive keyword anchor -->
+          <span class="reveal-item premium-keyword"><span>marketers</span></span>
+        </div>
+      </h2>
+      
+      <!-- ✦ Line 3: The sub-description with a soft fade lift -->
+      <div class="header-reveal-wrap">
+        <p class="section-sub reveal-item">From AI-crafted copy to real-time analytics, every tool you need to turn subscribers into customers.</p>
+      </div>
     </div>
 
-    <div class="features-grid">
+
+    <!-- Added perspective wrapper style inline to safely enable 3D space -->
+    <div class="features-grid" style="perspective: 1200px;">
 
       <!-- AI Email Writer -->
-      <div class="feat-card feat-featured">
+      <div class="feat-card feat-featured entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="rgba(255,255,255,0.15)"/>
             <path d="M9 9h1.5l1.5 4 1.5-4H15M9 15h6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="18" cy="6" r="3" fill="white" opacity="0.9"/>
@@ -589,15 +609,13 @@
       </div>
 
       <!-- Smart Segmentation -->
-      <div class="feat-card">
+      <div class="feat-card entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
             <circle cx="9" cy="7" r="3" stroke="#005bff" stroke-width="1.5"/>
             <circle cx="17" cy="7" r="3" stroke="#005bff" stroke-width="1.5"/>
             <path d="M3 19c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M16 14c1.5 0 5 .8 5 5" stroke="#005bff" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/>
             <rect x="14" y="14" width="8" height="5" rx="2" stroke="#005bff" stroke-width="1.2" fill="#e8f0ff" opacity="0.6"/>
-            <path d="M16 16.5h4M16 18h2.5" stroke="#005bff" stroke-width="1" stroke-linecap="round"/>
           </svg>
         </div>
         <h3>Smart Segmentation</h3>
@@ -605,17 +623,13 @@
       </div>
 
       <!-- Automation Flows -->
-      <div class="feat-card">
+      <div class="feat-card entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
             <rect x="2" y="3" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
             <rect x="9" y="10" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
             <rect x="16" y="17" width="6" height="4" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
             <path d="M5 7v3.5c0 .828.672 1.5 1.5 1.5H9" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M12 14v3.5c0 .828.672 1.5 1.5 1.5H16" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-            <circle cx="5" cy="5" r="1" fill="#005bff"/>
-            <circle cx="12" cy="12" r="1" fill="#005bff"/>
-            <circle cx="19" cy="19" r="1" fill="#005bff"/>
           </svg>
         </div>
         <h3>Automation Flows</h3>
@@ -623,17 +637,11 @@
       </div>
 
       <!-- A/B Testing -->
-      <div class="feat-card">
+      <div class="feat-card entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
             <rect x="2" y="14" width="8" height="7" rx="1.5" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
             <rect x="14" y="10" width="8" height="11" rx="1.5" fill="#005bff" stroke="#005bff" stroke-width="1.5"/>
-            <path d="M4 14V8l2-5 2 5v6" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M4 11h4" stroke="#005bff" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M16 10V6l2-3 2 3v4" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M16 8h4" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M11 5v14" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"/>
-            <circle cx="11" cy="5" r="1.5" fill="#005bff"/>
           </svg>
         </div>
         <h3>A/B Testing</h3>
@@ -641,15 +649,10 @@
       </div>
 
       <!-- Real-time Analytics -->
-      <div class="feat-card">
+      <div class="feat-card entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
             <path d="M3 17l4-5 4 3 4-7 4 4" stroke="#005bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="19" cy="12" r="2.5" fill="#005bff" opacity="0.2" stroke="#005bff" stroke-width="1.2"/>
-            <circle cx="19" cy="12" r="1" fill="#005bff"/>
-            <rect x="2" y="19" width="20" height="1.5" rx="0.75" fill="#e8f0ff"/>
-            <rect x="2" y="19" width="14" height="1.5" rx="0.75" fill="#005bff"/>
-            <rect x="3" y="4" width="1.5" height="13" rx="0.75" fill="#e8f0ff"/>
           </svg>
         </div>
         <h3>Real-time Analytics</h3>
@@ -657,12 +660,10 @@
       </div>
 
       <!-- Deliverability First -->
-      <div class="feat-card">
+      <div class="feat-card entrance-card">
         <div class="feat-icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M9 12l2 2 4-4" stroke="#005bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="2" fill="#005bff" opacity="0.1"/>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
+            <path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
           </svg>
         </div>
         <h3>Deliverability First</h3>
@@ -673,15 +674,18 @@
   </div>
 </section>
 
+
 <!-- ─── HOW IT WORKS ─── -->
 <section id="how">
   <div class="container">
     <div class="how-inner">
 
-      <div class="how-visual">
-        <div class="float-badge float-tl">
+      <!-- Added id="howDashboard" to target container -->
+      <div class="how-visual" id="howDashboard">
+        <!-- Step 1 Elements: Contact Badge -->
+        <div class="float-badge float-tl active-element" data-step="1">
           <div class="badge-dot" style="background:#10b981;"></div>
-          <span>Campaign live · 3,241 sent</span>
+          <span>Campaign live · <span id="liveCounter">3,241</span> sent</span>
         </div>
 
         <div class="how-dashboard">
@@ -691,74 +695,73 @@
             <div class="dash-dot" style="background:#10b981;"></div>
           </div>
 
-          <div class="dash-row">
+          <!-- Step 2 Element: Welcome Series Row -->
+          <div class="dash-row active-element" data-step="2">
             <div class="dash-avatar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <rect x="2" y="5" width="20" height="14" rx="3" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
                   <path d="M2 9l10 6 10-6" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-                  <path d="M18 3c1 .5 2 1.5 2 3" stroke="#005bff" stroke-width="1.2" stroke-linecap="round"/>
-                  <path d="M20 3c1 1 1.5 2.5 1.5 4" stroke="#005bff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
               </svg>
             </div>
             <div class="dash-bar-wrap">
               <div class="dash-label">Welcome Series — Day 1</div>
-              <div class="dash-bar"><div class="dash-fill" style="width:92%;"></div></div>
+              <!-- Added unique classes for progress bar manipulation -->
+              <div class="dash-bar"><div class="dash-fill fill-bar" data-width="92%"></div></div>
             </div>
-            <div class="dash-pct">92%</div>
+            <div class="dash-pct pct-text" data-pct="92%">0%</div>
           </div>
 
-          <div class="dash-row">
+          <!-- Step 3 Element: Abandoned Cart Row -->
+          <div class="dash-row active-element" data-step="3">
             <div class="dash-avatar" style="background:#ecfdf5;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                   <circle cx="9" cy="20" r="1.5" fill="#10b981"/>
                   <circle cx="18" cy="20" r="1.5" fill="#10b981"/>
-                  <path d="M16 7v3M16 12v.5" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </div>
             <div class="dash-bar-wrap">
               <div class="dash-label">Abandoned Cart Recovery</div>
-              <div class="dash-bar"><div class="dash-fill" style="width:78%;background:#10b981;"></div></div>
+              <div class="dash-bar"><div class="dash-fill fill-bar" style="background:#10b981;" data-width="78%"></div></div>
             </div>
-            <div class="dash-pct" style="color:#10b981;">78%</div>
+            <div class="dash-pct pct-text" style="color:#10b981;" data-pct="78%">0%</div>
           </div>
 
-          <div class="dash-row">
-          <div class="dash-avatar" style="background:#fffbeb;">
+          <!-- Step 3 Element: Black Friday Row -->
+          <div class="dash-row active-element" data-step="3">
+            <div class="dash-avatar" style="background:#fffbeb;">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                   <path d="M9 3L5 13h6l-2 8 10-12h-6l2-6H9z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-          </div>
+            </div>
             <div class="dash-bar-wrap">
               <div class="dash-label">Black Friday Blast</div>
-              <div class="dash-bar"><div class="dash-fill" style="width:65%;background:#f59e0b;"></div></div>
+              <div class="dash-bar"><div class="dash-fill fill-bar" style="background:#f59e0b;" data-width="65%"></div></div>
             </div>
-            <div class="dash-pct" style="color:#f59e0b;">65%</div>
+            <div class="dash-pct pct-text" style="color:#f59e0b;" data-pct="65%">0%</div>
           </div>
 
-          <div class="dash-row">
+          <!-- Step 2 Element: AI Product Row -->
+          <div class="dash-row active-element" data-step="2">
             <div class="dash-avatar">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <rect x="5" y="7" width="14" height="10" rx="3" fill="#e8f0ff" stroke="#005bff" stroke-width="1.5"/>
                 <circle cx="9" cy="12" r="1.5" fill="#005bff"/>
                 <circle cx="15" cy="12" r="1.5" fill="#005bff"/>
-                <path d="M9 6V4M15 6V4" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-                <path d="M12 4h0" stroke="#005bff" stroke-width="2" stroke-linecap="round"/>
-                <path d="M5 12H3M21 12h-2" stroke="#005bff" stroke-width="1.5" stroke-linecap="round"/>
-                <path d="M20 5l-1.5 1.5M20 5v2M20 5h-2" stroke="#f59e0b" stroke-width="1.2" stroke-linecap="round"/>
               </svg>
             </div>
             <div class="dash-bar-wrap">
               <div class="dash-label">AI Product Reco Digest</div>
-              <div class="dash-bar"><div class="dash-fill" style="width:88%;"></div></div>
+              <div class="dash-bar"><div class="dash-fill fill-bar" data-width="88%"></div></div>
             </div>
-            <div class="dash-pct">88%</div>
+            <div class="dash-pct pct-text" data-pct="88%">0%</div>
           </div>
         </div>
 
-        <div class="float-badge float-br">
+        <!-- Step 4 Element: Revenue Badge -->
+        <div class="float-badge float-br active-element" data-step="4">
           <div class="badge-dot" style="background:#005bff;"></div>
-          <span>+$14,280 revenue attributed 🚀</span>
+          <span>+$<span id="revCounter">14,280</span> revenue attributed 🚀</span>
         </div>
       </div>
 
@@ -767,8 +770,9 @@
         <h2 class="section-title">Launch in <span>minutes,</span><br>not months</h2>
         <p class="section-sub">No developer required. No complex setup. Just sign in and start sending campaigns that actually convert.</p>
 
+        <!-- Added data-step-index attributes to step elements -->
         <div class="steps">
-          <div class="step">
+          <div class="step" data-step-index="1">
             <div class="step-left">
               <div class="step-num">1</div>
               <div class="step-line"></div>
@@ -779,7 +783,7 @@
             </div>
           </div>
 
-          <div class="step">
+          <div class="step" data-step-index="2">
             <div class="step-left">
               <div class="step-num">2</div>
               <div class="step-line"></div>
@@ -790,7 +794,7 @@
             </div>
           </div>
 
-          <div class="step">
+          <div class="step" data-step-index="3">
             <div class="step-left">
               <div class="step-num">3</div>
               <div class="step-line"></div>
@@ -801,7 +805,7 @@
             </div>
           </div>
 
-          <div class="step">
+          <div class="step" data-step-index="4">
             <div class="step-left">
               <div class="step-num">4</div>
             </div>
@@ -816,6 +820,7 @@
     </div>
   </div>
 </section>
+
 
 
 
@@ -836,7 +841,8 @@
     <div class="rec-grid">
 
       <!-- Card 1: SMS -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--sms">
           <div class="sms-mock">
             <div class="sms-date"><strong>Tue, Aug 4, 2025</strong></div>
@@ -856,7 +862,8 @@
       </div>
 
       <!-- Card 2: Drive Sales -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--sales">
           <div class="sales-mock">
             <div class="sales-subject"><strong>Subject: Packing pro tips</strong></div>
@@ -887,7 +894,8 @@
     
     
       <!-- Card 3: Content Creation -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--content">
           <div class="content-mock">
             <div class="content-subject"><strong>Subject: You forgot this</strong></div>
@@ -911,7 +919,8 @@
     
     
       <!-- Card 4: Automation -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--automation">
           <div class="auto-mock">
             <div class="auto-step">
@@ -938,7 +947,8 @@
 
     
       <!-- Card 5: Integrations -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--integrations">
           <div class="int-bubble-grid">
             <div class="int-bubble"><img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier"></div>
@@ -965,7 +975,8 @@
       </div>
 
       <!-- Card 6: Support -->
-      <div class="rec-card">
+      <!-- Example of how each card opening tag should look -->
+      <div class="rec-card rec-stagger-card">
         <div class="rec-visual rec-visual--support">
           <div class="support-mock">
             <div class="support-chat">
@@ -1000,25 +1011,25 @@
 
 
 
-
 <!-- ─── STATS / METRICS ─── -->
 <section id="metrics">
   <div class="container">
     <div class="metrics-grid">
       <div class="metric-item">
-        <div class="metric-num">2M+</div>
+        <!-- Changed 2 to 2.0 to force smooth decimal rolling -->
+        <div class="metric-num"><span class="count" data-target="2.0">0</span>M+</div>
         <div class="metric-label">Emails sent monthly</div>
       </div>
       <div class="metric-item">
-        <div class="metric-num">95%</div>
+        <div class="metric-num"><span class="count" data-target="95">0</span>%</div>
         <div class="metric-label">Average inbox delivery rate</div>
       </div>
       <div class="metric-item">
-        <div class="metric-num">12K+</div>
+        <div class="metric-num"><span class="count" data-target="12">0</span>K+</div>
         <div class="metric-label">Active businesses</div>
       </div>
       <div class="metric-item">
-        <div class="metric-num">3.8x</div>
+        <div class="metric-num"><span class="count" data-target="3.8">0</span>x</div>
         <div class="metric-label">Average ROI with AI copy</div>
       </div>
     </div>
@@ -1027,14 +1038,33 @@
 
 
 
+
 <!-- ─── TESTIMONIALS ─── -->
 <section id="testimonials">
   <div class="container">
-    <div class="testimonials-header">
-      <div class="section-label">✦ Customer Stories</div>
-      <h2 class="section-title">Real results, real <span>businesses</span></h2>
-      <p class="section-sub">Don't take our word for it — here's what our customers say about growing with MailPro.</p>
+   <div class="testimonials-header">
+  <!-- ✦ Line 1: Quick slide up -->
+    <div class="t-reveal-wrap">
+      <div class="section-label t-reveal-item">✦ Customer Stories</div>
     </div>
+    
+    <!-- ✦ Line 2: Title with split blur-in spans -->
+    <h2 class="section-title">
+      <div class="t-reveal-wrap">
+        <span class="t-reveal-item">Real results, real</span>
+      </div>
+      <div class="t-reveal-wrap">
+        <!-- High-tier neon keyword element -->
+        <span class="t-reveal-item premium-neon-keyword"><span>businesses</span></span>
+      </div>
+    </h2>
+    
+    <!-- ✦ Line 3: Subtext fading up gently -->
+    <div class="t-reveal-wrap">
+      <p class="section-sub t-reveal-item">Don't take our word for it — here's what our customers say about growing with MailPro.</p>
+    </div>
+  </div>
+
 
     <div class="testi-grid">
 
@@ -1113,93 +1143,119 @@
     </div>
   </div>
 </section>
-
 <!-- ─── INTEGRATIONS ─── -->
 <section id="integrations">
   <div class="container">
     <div class="integrations-inner">
 
-    <div class="int-grid">
-      <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify">
-            </div>
-            <div class="int-name">Shopify</div>
+      <!-- Left Side: Interactive Brand Grid -->
+      <div class="int-grid" id="intGridContainer">
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(150, 191, 72, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/shopify/96BF48" alt="Shopify">
+          </div>
+          <div class="int-name">Shopify</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(150, 88, 138, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce">
+          </div>
+          <div class="int-name">WooCommerce</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(255, 74, 0, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier">
+          </div>
+          <div class="int-name">Zapier</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(255, 122, 89, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot">
+          </div>
+          <div class="int-name">HubSpot</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(99, 91, 255, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe">
+          </div>
+          <div class="int-name">Stripe</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(227, 116, 0, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
+          </div>
+          <div class="int-name">Google Analytics</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(224, 30, 90, 0.15);">
+          <div class="int-icon">
+            <!-- Fixed the missing SVG namespace for strict HTML validation -->
+            <svg width="36" height="36" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#E01E5A"/>
+            </svg>
+          </div>
+          <div class="int-name">Slack</div>
+        </div>
+
+        <div class="int-card int-stagger-card" style="--brand-color: rgba(107, 165, 57, 0.15);">
+          <div class="int-icon">
+            <img src="https://cdn.simpleicons.org/openapiinitiative/6BA539" alt="REST API">
+          </div>
+          <div class="int-name">REST API</div>
+        </div>
       </div>
 
-
-      <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/woocommerce/96588A" alt="WooCommerce">
-            </div>
-            <div class="int-name">WooCommerce</div>
-      </div>
-
-      <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/zapier/FF4A00" alt="Zapier">
-            </div>
-            <div class="int-name">Zapier</div>
-       </div>
-
-        <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/hubspot/FF7A59" alt="HubSpot">
-            </div>
-            <div class="int-name">HubSpot</div>
+      <!-- Right Side: Cinematic Content Column -->
+      <div class="int-copy" id="intCopyContainer">
+        <div class="int-reveal-mask">
+          <div class="section-label int-reveal-node">✦ Integrations</div>
+        </div>
+        
+        <h2 class="section-title int-reveal-mask">
+          <span class="int-reveal-node">Plugs into your <span class="int-shimmer-word">entire stack</span></span>
+        </h2>
+        
+        <div class="int-reveal-mask">
+          <p class="section-sub int-reveal-node">Connect MailPro to 50+ apps in one click. Or use our REST API to build anything custom.</p>
         </div>
 
-        <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/stripe/635BFF" alt="Stripe">
-            </div>
-            <div class="int-name">Stripe</div>
-        </div>
-
-        <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/googleanalytics/E37400" alt="Google Analytics">
-            </div>
-            <div class="int-name">Google Analytics</div>
-        </div>
-
-       <div class="int-card">
-  <div class="int-icon">
-    <svg width="36" height="36" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zm10.122 2.521a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.268 0a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zm-2.523 10.122a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.268a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="#E01E5A"/>
-    </svg>
-  </div>
-  <div class="int-name">Slack</div>
-</div>
-
-        <div class="int-card">
-            <div class="int-icon">
-              <img src="https://cdn.simpleicons.org/openapiinitiative/6BA539" alt="REST API">
-            </div>
-            <div class="int-name">REST API</div>
-        </div>
-    </div>
-
-      <div class="int-copy">
-        <div class="section-label">✦ Integrations</div>
-        <h2 class="section-title">Plugs into your <span>entire stack</span></h2>
-        <p class="section-sub">Connect MailPro to 50+ apps in one click. Or use our REST API to build anything custom.</p>
         <ul class="int-features">
-          <li>
-            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
-            <div><strong>One-click CRM sync</strong> — contacts auto-sync from HubSpot, Salesforce, and Pipedrive in real time.</div>
+          <li class="int-stagger-li">
+            <div class="int-check">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="int-li-content"><strong>One-click CRM sync</strong> — contacts auto-sync from HubSpot, Salesforce, and Pipedrive in real time.</div>
           </li>
-          <li>
-            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
-            <div><strong>E-commerce triggers</strong> — fire automations on purchase events, cart abandonment, and browsing behavior.</div>
+          <li class="int-stagger-li">
+            <div class="int-check">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="int-li-content"><strong>E-commerce triggers</strong> — fire automations on purchase events, cart abandonment, and browsing behavior.</div>
           </li>
-          <li>
-            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
-            <div><strong>REST API + webhooks</strong> — connect any system. Full API docs, SDKs in Python, Node, and PHP.</div>
+          <li class="int-stagger-li">
+            <div class="int-check">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="int-li-content"><strong>REST API + webhooks</strong> — connect any system. Full API docs, SDKs in Python, Node, and PHP.</div>
           </li>
-          <li>
-            <div class="int-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5"stroke-linecap="round"stroke-linejoin="round"/></svg></div>
-            <div><strong>Zapier & Make flows</strong> — automate across 5,000+ apps without writing a single line of code.</div>
+          <li class="int-stagger-li">
+            <div class="int-check">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="int-li-content"><strong>Zapier & Make flows</strong> — automate across 5,000+ apps without writing a single line of code.</div>
           </li>
         </ul>
       </div>
@@ -1208,13 +1264,14 @@
   </div>
 </section>
 
+
 <!-- ─── CTA BANNER ─── -->
 <section id="cta-banner">
   <div class="container">
     <div class="cta-inner">
       <div class="section-label cta-label">✦ Start Today</div>
       <h2 class="section-title cta-title">Ready to send smarter emails?</h2>
-      <p class="section-sub cta-sub">Join 12,000+ businesses using MailPro to grow their revenue with AI-powered email marketing. No credit card needed.</p>
+      <p class="section-sub cta-sub">Join 12,000+ businesses using MailerPro to grow their revenue with AI-powered email marketing. No credit card needed.</p>
       <div class="cta-btns">
         <a href="{% url 'signup' %}" class="btn-white">Get started — it's free</a>
         <a href="{% url 'signup' %}" class="btn-outline-white">Book a 15-min demo</a>

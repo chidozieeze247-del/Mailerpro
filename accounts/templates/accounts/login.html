@@ -113,35 +113,49 @@ if(password.type === "password"){
 
 {% comment %} Button Loading {% endcomment %}
 
-
 const loginForm = document.getElementById("loginForm");
 const loginBtn = document.getElementById("loginBtn");
 
-loginForm.addEventListener("submit", function(e){
-
-    e.preventDefault();
+loginForm.addEventListener("submit", () => {
 
     loginBtn.disabled = true;
 
+    loginBtn.classList.add("loading");
+
     loginBtn.innerHTML = `
-        <i class="fa-solid fa-spinner fa-spin"></i>
-        Signing you in...
+        <span class="spinner"></span>
+        <span id="loginText">
+            Authenticating...
+        </span>
     `;
 
-    // Keep spinner visible for 1.8 seconds
     setTimeout(() => {
 
-        loginBtn.innerHTML = `
-            <i class="fa-solid fa-check"></i>
-            Success
-        `;
+        const text =
+            document.getElementById("loginText");
 
-        // Redirect immediately after success appears
-        setTimeout(() => {
-            loginForm.submit();
-        }, 20);
+        if(text){
 
-    }, 2500);
+            text.textContent =
+            "Checking account...";
+
+        }
+
+    },600);
+
+    setTimeout(() => {
+
+        const text =
+            document.getElementById("loginText");
+
+        if(text){
+
+            text.textContent =
+            "Verifying password...";
+
+        }
+
+    },1300);
 
 });
 </script>

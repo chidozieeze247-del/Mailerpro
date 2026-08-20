@@ -124,7 +124,7 @@ nav {
   display:inline-flex;
   align-items:center;
   gap:8px;
-  color:#0f172a;
+  color: var(--muted);
   text-decoration:none;
   font-weight:600;
   padding:8px 10px;
@@ -132,7 +132,8 @@ nav {
   transition: all 0.22s cubic-bezier(.2,.9,.2,1);
   cursor:pointer;
   user-select:none;
-  font-size:clamp(.88rem,1vw,.97rem);
+  font-size: 1.08rem;
+/*   font-size:clamp(.88rem,1vw,.97rem); */
   white-space:nowrap;
 }
 .nav-link:hover{ transform:translateY(-3px); color:var(--primary) }
@@ -236,30 +237,63 @@ nav {
   transform:translateY(-3px); 
   background:rgba(59,130,246,0.06) }
 
-.lang-btn{
-    display:flex;
-    align-items:center;
-    gap:10px;
-
-    padding:10px 16px;
-
-    border:1px solid rgba(59,130,246,.12);
-
-    border-radius:14px;
-
-    cursor:pointer;
-
-    font-weight:600;
-    font-size:.95rem;
-
-    transition:.25s ease;
-
-    box-shadow:
-        0 8px 20px rgba(15,23,42,.05);
-
+/* ✦ REFINED: Clean, Borderless Language Button */
+.lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    
+    /* 1. Completely strip background and borders to blend with navbar background */
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    
+    /* 2. Inherit matching text properties from nav links */
+    color: #475569;
+    font-weight: 600;
+    font-size: clamp(.88rem, 1vw, .97rem);
+    cursor: pointer;
+    border-radius: 8px;
+    position: relative; /* Preps the anchor for the underline line */
+    transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s ease;
 }
 
-.lang-btn:hover{
+/* 3. Add the exact same Left-to-Right Underline Track as other links */
+.lang-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background-color: var(--primary);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 4. Hover States matching nav middle links */
+.lang-btn:hover {
+    color: var(--primary);
+    transform: none; /* Removes the vertical jump so it stays grounded */
+}
+
+.lang-btn:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* 5. Rotate the dropdown arrow smoothly on active click loops */
+.lang-btn.active .lang-arrow {
+    transform: rotate(180deg);
+}
+
+.lang-arrow {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* .lang-btn:hover{
     border-color:rgba(59,130,246,.35);
 
     transform:translateY(-2px);
@@ -270,7 +304,36 @@ nav {
 
 .lang-btn.active::after{
     transform:rotate(180deg);
+} */
+
+
+/* ✦ REFINED: Micro-Icon Scaling for Language Selector */
+.lang-btn svg, 
+.lang-btn .lang-icon, 
+.lang-btn .lang-arrow {
+    /* Scale down to standard 16px to perfectly match your font height */
+    width: 16px !important;
+    height: 16px !important;
+    
+    /* Give it a slightly softer color than the text so it sits subtly in the background */
+    color: #64748b; 
+    transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Light up the icons when the parent button is hovered */
+.lang-btn:hover svg,
+.lang-btn:hover .lang-icon,
+.lang-btn:hover .lang-arrow {
+    color: var(--primary);
+}
+
+/* Adjust the vertical alignment of the icon container slightly if needed */
+.lang-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 
 .lang-flag{ 
   font-size:18px 
@@ -820,6 +883,30 @@ padding:18px;
 }
 
 }
+
+
+/* ─── PREMIUM CANVAS BACKGROUND LAYOUT ─── */
+#hero-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Allows natural clicks to pass straight through to buttons */
+  z-index: 1;
+}
+
+/* Ensure your text card floats safely above the background particles */
+.hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* Push background abstract shapes slightly back so particles float over them smoothly */
+.float-shape {
+  z-index: 1;
+}
+
 
 
 

@@ -160,6 +160,7 @@ input:focus {
     cursor:not-allowed;
     pointer-events:none;
     opacity:.9;
+    transform:scale(.985);
 }
 
 .btn-primary.loading i{
@@ -402,4 +403,56 @@ footer {
 
 .google-btn:hover{
     background:#fafafa;
+}
+
+
+
+.spinner{
+
+width:18px;
+
+height:18px;
+
+border:2px solid rgba(255,255,255,.3);
+
+border-top-color:#fff;
+
+border-radius:50%;
+
+animation:spin .8s linear infinite;
+
+display:inline-block;
+
+}
+
+@keyframes spin{
+
+to{
+
+transform:rotate(360deg);
+
+}
+
+}
+
+.btn-primary.loading{
+
+pointer-events:none;
+
+cursor:wait;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+gap:12px;
+
+background:linear-gradient(
+90deg,
+#005bff,
+#006cff
+);
+
 }

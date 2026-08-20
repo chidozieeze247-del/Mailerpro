@@ -116,3 +116,31 @@ window.addEventListener('click', function(e){
 
 });
 
+
+
+/* Mobile Menu */
+
+const moreBtn = document.getElementById("moreBtn");
+const menu = document.getElementById("mobileMore");
+
+moreBtn.addEventListener("click", function(e){
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    console.log("MORE CLICKED");
+
+    menu.classList.toggle("show");
+
+});
+
+document.addEventListener("click", function(e){
+
+    if(
+        !menu.contains(e.target) &&
+        !moreBtn.contains(e.target)
+    ){
+        menu.classList.remove("show");
+    }
+
+});

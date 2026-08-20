@@ -2,7 +2,7 @@
   --primary: #005bff;
   --primary-dark: #0041c4;
   --text: #11181c;
-  --muted: #475569;
+  --muted: #292d32;
   --border: #e2e8f0;
   --warning:  #f59e0b; 
 }
@@ -150,6 +150,7 @@ section{
   flex-shrink: 0;
 }
 
+
 /* ─── FEATURES ─── */
 #features {
   background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
@@ -161,6 +162,86 @@ section{
 }
 
 .features-header .section-sub { margin: 0 auto; }
+
+
+/* ─── PREMIUM HEADER MASK ANIMATION ─── */
+.features-header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+
+/* Mask wrapper preventing elements from showing outside bounds */
+.header-reveal-wrap {
+  overflow: hidden;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.features-header h2 .header-reveal-wrap {
+  display: block;
+}
+
+/* Base starting hidden state */
+.features-header .reveal-item {
+  opacity: 0;
+  transform: translateY(110%) skewY(4deg);
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left top;
+  display: inline-block;
+}
+
+/* Triggered State when scrolled into view */
+.features-header.animate-header .reveal-item {
+  opacity: 1;
+  transform: translateY(0) skewY(0deg);
+}
+
+/* ✦ HIGHLIGHTED KEYWORD EFFECTS */
+.premium-keyword span {
+  position: relative;
+  background: linear-gradient(120deg, #005bff, #00c6ff, #005bff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shineGradient 4s linear infinite;
+  display: inline-block;
+}
+
+/* Pulsing background glow element behind the word "marketers" */
+.premium-keyword::after {
+  content: '';
+  position: absolute;
+  inset: -4px -12px;
+  background: rgba(0, 91, 255, 0.06);
+  border-radius: 8px;
+  transform: scale(0.9);
+  opacity: 0;
+  filter: blur(4px);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+  z-index: -1;
+}
+
+.features-header.animate-header .premium-keyword::after {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Smooth background shimmer loop configuration */
+@keyframes shineGradient {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Keep structural max-width clean on description texts */
+.features-header .section-sub {
+  max-width: 600px;
+  margin: 12px auto 0 auto;
+}
+
+
+
+
 
 .features-grid {
   display: grid;
@@ -177,7 +258,48 @@ section{
   padding: 36px 32px;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  
+  /* Initial hidden state for the entrance scroll reveal */
+  opacity: 0;
+  transform: translateY(40px) scale(0.96);
+  
+  /* 3D Property setup and smooth transitions */
+  transform-style: preserve-3d;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+
+/* Active entrance state triggered via Scroll Observer */
+.feat-card.reveal-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Tracking Spotlight Overlay */
+.feat-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(0, 91, 255, 0.05),
+    transparent 85%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Isolating text lines above tracking filters */
+.feat-card > * {
+  position: relative;
+  z-index: 2;
+  /* Push inner elements slightly forward in 3D layer space */
+  transform: translateZ(20px); 
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .feat-card::before {
@@ -188,14 +310,17 @@ section{
   background: var(--primary);
   opacity: 0;
   transition: opacity 0.25s;
+  z-index: 3;
 }
 
-.feat-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 48px rgba(0,91,255,0.08);
-  border-color: rgba(0,91,255,0.2);
+/* Active Hover Transitions combining 3D Tilt variables */
+.feat-card.reveal-active:hover {
+  transform: rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateZ(10px);
+  box-shadow: 0 30px 60px rgba(0, 91, 255, 0.12);
+  border-color: rgba(0, 91, 255, 0.3);
 }
 
+.feat-card:hover::after { opacity: 1; }
 .feat-card:hover::before { opacity: 1; }
 
 .feat-icon {
@@ -208,6 +333,12 @@ section{
   justify-content: center;
   font-size: 24px;
   margin-bottom: 22px;
+  transform: translateZ(40px); /* Extrude icon higher off the card layer */
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.feat-card:hover .feat-icon {
+  transform: translateZ(55px) scale(1.1) rotate(4deg);
 }
 
 .feat-card h3 {
@@ -217,23 +348,25 @@ section{
   color: var(--text);
 }
 
-.feat-card p {
-  font-size: 0.93rem;
-  color: var(--muted);
-  line-height: 1.65;
-}
-
-/* Blue featured card */
+/* Blue Featured Card Overrides */
 .feat-featured {
   background: var(--primary);
   border-color: var(--primary);
+}
+
+.feat-featured::after {
+  background: radial-gradient(
+    280px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    rgba(255, 255, 255, 0.18),
+    transparent 85%
+  ) !important;
 }
 
 .feat-featured .feat-icon { background: rgba(255,255,255,0.18); }
 .feat-featured h3         { color: #fff; }
 .feat-featured p          { color: rgba(255,255,255,0.78); }
 .feat-featured::before    { background: rgba(255,255,255,0.35); opacity: 1; }
-.feat-featured:hover      { border-color: var(--primary-dark); }
+
 
 /* ─── HOW IT WORKS ─── */
 #how { background: #fff; }
@@ -345,6 +478,47 @@ section{
   border-radius: 50%;
   flex-shrink: 0;
 }
+
+
+/* --- High Premium Interactive States --- */
+.step {
+  transition: all 0.4s ease-in-out;
+  opacity: 0.35; /* Unfocused steps are clean and subtle */
+  transform: translateX(0);
+}
+
+.step.active-step {
+  opacity: 1; /* Active step gets full visual weight */
+  transform: translateX(10px); /* Elegant slide-forward look */
+}
+
+.step.active-step .step-num {
+  background: #005bff;
+  color: white;
+  box-shadow: 0 0 15px rgba(0, 91, 255, 0.4);
+}
+
+/* Dashboard Element States */
+.active-element {
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0.15;
+  transform: scale(0.96);
+}
+
+.active-element.show-visual-item {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dash-fill {
+  width: 0% !important; /* Forces reset so it animates inward */
+  transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.active-element.show-visual-item .dash-fill {
+  width: var(--target-width) !important;
+}
+
 
 /* Steps */
 .how-copy .section-sub { margin-bottom: 48px; }
@@ -472,6 +646,45 @@ section { padding: 100px 0; }
   margin-bottom: 28px;
 }
 
+
+/* ─── TRUST LABEL INTERACTIVE MECHANICS ─── */
+.logos-label {
+  text-align: center;
+  font-size: 1.75rem;
+  color: var(--muted); /* Clean slate gray */
+  letter-spacing: 0.02em;
+  margin-bottom: 24px;
+}
+
+.logos-label strong {
+  font-weight: 700;
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(12px);
+  will-change: transform, opacity, letter-spacing;
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+              letter-spacing 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Fired via JS Scroll engine when the text breaches the viewport view */
+.logos-label.label-animate strong {
+  opacity: 1;
+  transform: translateY(0);
+  letter-spacing: 0.05em; /* Sleek tracking breathing effect */
+}
+
+/* Make the scrolling number stand out crisp and clean */
+.odometer-count {
+  background: linear-gradient(135deg, var(--primary, #3b82f6), #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums; /* Prevents text layout shifting while spinning numbers */
+  font-weight: 800;
+  display: inline-block;
+}
+
+
 .logo-track {
   display: flex;
   justify-content: center;
@@ -576,7 +789,7 @@ section { padding: 100px 0; }
 }
 
 .feat-card h3 {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 10px;
   color: var(--text);
@@ -596,8 +809,13 @@ section { padding: 100px 0; }
 }
 
 .feat-featured .feat-icon { background: rgba(255,255,255,0.18); }
-.feat-featured h3         { color: #fff; }
-.feat-featured p          { color: rgba(255,255,255,0.78); }
+.feat-featured h3{ 
+  color: #fff; 
+  font-size: 1.25rem;
+}
+.feat-featured p{ 
+  color: white; 
+}
 .feat-featured::before    { background: rgba(255,255,255,0.35); opacity: 1; }
 .feat-featured:hover      { border-color: var(--primary-dark); }
 
@@ -1013,6 +1231,84 @@ section { padding: 100px 0; }
 
 .testimonials-header .section-sub { margin: 0 auto; }
 
+
+/* ─── PREMIUM TESTIMONIALS REVEAL ─── */
+
+.t-reveal-wrap {
+  overflow: hidden;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.testimonials-header h2 .t-reveal-wrap {
+  display: block;
+}
+
+/* Base hidden cinematic state */
+.testimonials-header .t-reveal-item {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(20px) scale(0.95);
+  transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-block;
+}
+
+/* Triggered State via Scroll Engine */
+.testimonials-header.animate-t-header .t-reveal-item {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0) scale(1);
+}
+
+/* ✦ NEON SHIFTING KEYWORD STYLES */
+.premium-neon-keyword span {
+  position: relative;
+  background: linear-gradient(135deg, #005bff, #a855f7, #005bff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: neonShimmer 5s linear infinite;
+  display: inline-block;
+}
+
+/* Luxury ambient backdrop aura specifically for testimonials */
+.premium-neon-keyword::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 5%;
+  width: 90%;
+  height: 6px;
+  background: linear-gradient(90deg, rgba(0, 91, 255, 0.4), rgba(168, 85, 247, 0.4));
+  border-radius: 99px;
+  filter: blur(2px);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s, opacity 1s ease 0.6s;
+}
+
+.testimonials-header.animate-t-header .premium-neon-keyword::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+@keyframes neonShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.testimonials-header .section-sub {
+  max-width: 600px;
+  margin: 12px auto 0 auto;
+}
+
+
+
+
+
 .testi-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1077,8 +1373,12 @@ section { padding: 100px 0; }
   color: var(--muted);
 }
 
+
 /* ─── INTEGRATIONS ─── */
-#integrations { background: #f8fafc; }
+#integrations { 
+  background: #f8fafc; 
+  overflow: hidden;
+}
 
 .integrations-inner {
   display: grid;
@@ -1093,20 +1393,38 @@ section { padding: 100px 0; }
   gap: 16px;
 }
 
+/* ✦ UPGRADED: Added a clean layout card with zero-weight parameters */
 .int-card {
   background: #fff;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border, #e2e8f0);
   border-radius: 16px;
   padding: 20px 14px;
   text-align: center;
-  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   cursor: pointer;
+  
+  /* Hidden starting state for grid entrance reveal */
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  
+  /* Hardware accelerated interactions layout properties */
+  will-change: transform, opacity, box-shadow;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
 }
 
+/* Trigger class fired by JS scroll engine */
+.int-grid.reveal-grid-active .int-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Hover Effect: Soft colored brand glow shadows */
 .int-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(0,91,255,0.25);
-  box-shadow: 0 8px 24px rgba(0,91,255,0.08);
+  transform: translateY(-6px) scale(1.03);
+  border-color: rgba(0, 91, 255, 0.15);
+  box-shadow: 0 16px 32px var(--brand-color, rgba(0, 91, 255, 0.05));
 }
 
 .int-icon { 
@@ -1117,35 +1435,106 @@ section { padding: 100px 0; }
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
 }
-.int-icon img{
-  width: 36px;
-  height: 36px;
+
+.int-icon img, .int-icon svg {
+  width: 34px;
+  height: 34px;
   object-fit: contain;
-  transition: transform 0.2s ease;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-int-card:hover .int-icon img { 
-  transform: scale(1.1); 
+
+.int-card:hover .int-icon img,
+.int-card:hover .int-icon svg { 
+  transform: scale(1.12) rotate(3deg); /* Micro-spring bounce action */
 }
-.int-name { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 
-.int-copy .section-sub { margin-bottom: 32px; }
+.int-name { 
+  font-size: 0.75rem; 
+  font-weight: 700; 
+  color: #64748b; 
+  transition: color 0.2s ease;
+}
 
-.int-features { list-style: none; }
+.int-card:hover .int-name {
+  color: #1e293b;
+}
 
-.int-features li {
+/* ✦ UPGRADED: Cinematic text clip reveal properties */
+.int-reveal-mask {
+  overflow: hidden;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.int-reveal-node {
+  opacity: 0;
+  transform: translateY(105%) skewY(2deg);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 1s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-block;
+}
+
+.int-copy.reveal-text-active .int-reveal-node {
+  opacity: 1;
+  transform: translateY(0) skewY(0deg);
+}
+
+/* Linear background shifting keyword text animation */
+.int-shimmer-word {
+  background: linear-gradient(120deg, #005bff, #00c6ff, #005bff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: intWordShimmer 4s linear infinite;
+  display: inline-block;
+  font-weight: 800;
+}
+
+@keyframes intWordShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.int-copy .section-sub { margin-bottom: 24px; max-width: 480px; }
+.int-features { list-style: none; margin-top: 16px; }
+
+/* ✦ UPGRADED: Staggered feature list elements code */
+.int-stagger-li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.92rem;
-  color: var(--text);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.94rem;
+  color: #334155;
   line-height: 1.6;
+  
+  /* Initial hidden state */
+  opacity: 0;
+  transform: translateX(20px);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.int-copy.reveal-text-active .int-stagger-li {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .int-features li:last-child { border-bottom: none; }
 
+.int-li-content {
+  transition: transform 0.2s ease;
+}
+
+.int-stagger-li:hover .int-li-content {
+  transform: translateX(4px); /* Fluid soft shift on line item focus */
+}
+
+/* Bubble check element styling */
 .int-check {
   width: 32px;
   height: 32px;
@@ -1155,10 +1544,18 @@ int-card:hover .int-icon img {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
+  
+  /* Check bubbles scale up from 0 when section loads */
+  transform: scale(0);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+.int-copy.reveal-text-active .int-check {
+  transform: scale(1);
+}
+
 
 /* ─── CTA BANNER ─── */
 #cta-banner {
@@ -1261,11 +1658,13 @@ int-card:hover .int-icon img {
   color: rgba(255,255,255,0.95);
 }
 
+
 /* ─── FOOTER ─── */
 footer {
   background: #0f172a;
   color: rgba(255,255,255,0.65);
   padding: 80px 0 40px;
+  overflow: hidden;
 }
 
 .footer-grid {
@@ -1273,6 +1672,20 @@ footer {
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 48px;
   margin-bottom: 60px;
+}
+
+/* ✦ NEW: Scroll entrance initialization for columns */
+.footer-brand, .footer-col {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer-grid.reveal-footer-active .footer-brand,
+.footer-grid.reveal-footer-active .footer-col {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .footer-logo {
@@ -1292,6 +1705,7 @@ footer {
 
 .social-links { display: flex; gap: 12px; }
 
+/* ✦ UPGRADED: Elastic magnetic target bounds */
 .social-btn {
   width: 38px;
   height: 38px;
@@ -1302,11 +1716,18 @@ footer {
   justify-content: center;
   font-size: 16px;
   cursor: pointer;
-  transition: background 0.2s;
+  color: rgba(255,255,255,0.8);
   text-decoration: none;
+  will-change: transform;
+  transition: background 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+              transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
+              color 0.2s ease;
 }
 
-.social-btn:hover { background: var(--primary); }
+.social-btn:hover { 
+  background: var(--primary); 
+  color: #fff;
+}
 
 .footer-col h4 {
   font-size: 0.85rem;
@@ -1320,14 +1741,37 @@ footer {
 .footer-col ul { list-style: none; }
 .footer-col ul li { margin-bottom: 10px; }
 
+/* ✦ UPGRADED: Link line tracking mechanics */
 .footer-col ul li a {
   color: rgba(255,255,255,0.5);
   text-decoration: none;
   font-size: 0.9rem;
-  transition: color 0.2s;
+  transition: color 0.3s ease;
+  position: relative;
+  display: inline-block;
 }
 
-.footer-col ul li a:hover { color: #fff; }
+.footer-col ul li a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #fff;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer-col ul li a:hover { 
+  color: #fff; 
+}
+
+.footer-col ul li a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
 
 .footer-bottom {
   border-top: 1px solid rgba(255,255,255,0.08);
@@ -1343,15 +1787,26 @@ footer {
 
 .footer-badges { display: flex; gap: 12px; flex-wrap: wrap; }
 
+/* ✦ UPGRADED: Interactive security labels */
 .footer-badge {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
   padding: 5px 12px;
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.5);
+  color: rgba(255,255,255,0.45);
+  transition: all 0.3s ease;
+  cursor: default;
 }
+
+.footer-badge:hover {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.2);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
 
 /* ─── RESPONSIVE ─── */
 @media (max-width: 1024px) {
@@ -1832,7 +2287,7 @@ footer {
 }
 
 .rec-link:hover {
-  color: gold;
+  color: #fff;
   gap: 12px;
 }
 
@@ -1879,6 +2334,61 @@ footer {
   transform: translateY(-3px);
   box-shadow: 0 14px 36px rgba(59,130,246,0.45);
 }
+
+
+/* ✦ RECOMMENDED INTERACTIVE MIXINS (Lightweight Overrides) */
+
+/* Initial hidden state before scroll reveal */
+.rec-stagger-card {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Fired automatically by JS when visible */
+.rec-stagger-card.reveal-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Complete your links with center outbound underline lines */
+.rec-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rec-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; width: 100%; height: 1.5px;
+  background-color: var(--primary, #005bff);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Card hover loops: underline text and slide the SVG icon to the right by 5px */
+.rec-card:hover .rec-link::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.rec-card:hover .rec-arrow svg {
+  transform: translateX(5px);
+  transition: transform 0.3s ease;
+}
+
+/* Micro-interaction: Scale integration bubble icons slightly on hover */
+.int-bubble {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+}
+.int-bubble:hover {
+  transform: scale(1.15) rotate(-3deg);
+  background-color: rgba(255,255,255,0.15) !important;
+}
+
 
 /* ─── RESPONSIVE ─── */
 @media (max-width: 1024px) {
@@ -2037,8 +2547,13 @@ footer {
   border-radius: 16px;
   padding: 20px 14px;
   text-align: center;
+  align-items: center;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   cursor: pointer;
+}
+.int-icon img{
+  align-items: center;
+  justify-content: center;
 }
 
 .int-card:hover {
@@ -2287,6 +2802,7 @@ footer {
 
 .footer-col ul li a:hover { 
   color: #fff; 
+  transform: translateY(-2px);
 }
 
 .footer-bottom {
