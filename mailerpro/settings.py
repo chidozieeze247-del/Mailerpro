@@ -25,7 +25,13 @@ SECRET_KEY = 'django-insecure-=jn47ysqa*hx_5_9#7_y(*di=51yj60+w3_u9+37&@gtiu-s2o
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+
+ALLOWED_HOSTS = [
+    "mailerpro-eslj-57g8ychpd-chidoziee247-9726s-projects.vercel.app",
+    ".vercel.app",
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # Application definition
