@@ -82,7 +82,7 @@
 
  
 
- {% if messages %}
+{% comment %}  {% if messages %}
   <div id="flash-messages">
     {% for message in messages %}
       <div class="flash-message">
@@ -90,7 +90,7 @@
       </div>
     {% endfor %}
   </div>
-{% endif %}
+{% endif %} {% endcomment %}
 
 <!-- ===== ACTION BUTTONS ===== -->
 <div class="contact-secondary-actions">
@@ -128,11 +128,11 @@
   <form method="POST" action="{% url 'subscribers:bulk_action' %}">
       {% csrf_token %}
 
-    <input
+{% comment %}     <input
     type="hidden"
     name="select_all"
     id="selectAllSubscribers"
-    value="false">
+    value="false"> {% endcomment %}
 
     <input type="hidden"
        name="select_all"
@@ -643,12 +643,12 @@
 
 {% comment %}      CSV FIELD MAPPING MODAL {% endcomment %}
 
+{% comment %}      CSV FIELD MAPPING MODAL {% endcomment %}
 
 <!-- Overlay -->
 <div class="mp-map-overlay" id="mpMapOverlay"></div>
 
 <!-- Modal -->
-
 <div class="mpmap-overlay" id="mpmapOverlay"></div>
 
 <div class="mpmap-modal" id="mpmapModal">
@@ -735,6 +735,32 @@
       </button>
     </div>
   </div>
+</div>
+
+<!-- ── PRE-BUILT INTEGRATED GLASSMORPHIC LOADING OVERLAY ── -->
+<div class="mp-loading-glass" id="mpLoadingPortal">
+  <div class="mp-loading-card">
+    
+    <!-- Animated SVG Spinner Ring -->
+    <div class="mp-spinner-ring"></div>
+    
+    <div class="mp-loading-text-stack">
+      <h3 id="mpLoadingTitle">Processing Subscriber Base...</h3>
+      <p id="mpLoadingDesc">MailerPro is compiling database rows, tracking field maps, and isolating duplicate entries. Please do not close your window tab.</p>
+    </div>
+    
+    <div class="mp-loading-percentage" id="mpLoadingPercent">Import Processing</div>
+  </div>
+</div>
+
+
+<!-- Keyframes inject layout styles safely directly into page wrapper logic -->
+<style>
+  @keyframes mpSpinRotation {
+    from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+  }
+</style>
+
 
 
 

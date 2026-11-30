@@ -145,6 +145,7 @@ class Campaign(models.Model):
     email_content_b = models.TextField(
         blank=True
     )
+    canvas_initialized = models.BooleanField(default=False)
 
     is_completed = models.BooleanField(default=False)
 

@@ -143,6 +143,10 @@
 </div>
 {% endblock contents %}
 
+
+<script>
+    window.MAILERPRO_CAMPAIGN_ID = "{{ campaign.id|escapejs }}";
+</script>
 {% block scripts %}
 
 <script>

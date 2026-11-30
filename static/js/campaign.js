@@ -29,6 +29,38 @@ function selectCampaign(type){
 
 
 
+function toggleDeliveryModeView(chosenMethod) {
+    const timeRow = document.getElementById("timeParametersRow");
+
+    if (!timeRow) {
+        return;
+    }
+
+    if (chosenMethod === "schedule") {
+        timeRow.style.display = "flex";
+    } else {
+        timeRow.style.display = "none";
+    }
+}
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const iframe = document.getElementById("campaignEmailPreview");
+    const template = document.getElementById("campaignEmailHTML");
+
+    if (!iframe || !template) {
+        return;
+    }
+
+    iframe.srcdoc = template.innerHTML;
+});
+
+
+
 
 
 

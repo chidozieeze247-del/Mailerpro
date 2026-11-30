@@ -142,12 +142,12 @@ svg{display:block;flex-shrink:0}
 .breadcrumb-item.active{color:var(--ink);font-weight:700;cursor:default}
 .breadcrumb-sep{color:var(--border)}
 
-.tb-btn{
+/* .tb-btn{
   display:flex;align-items:center;gap:6px;
   padding:7px 14px;border-radius:8px;
   font-size:.83rem;font-weight:600;
   transition:all .18s;
-}
+} */
 .tb-btn--primary{background:var(--blue);color:#fff}
 .tb-btn--primary:hover{background:var(--blue-dk);transform:translateY(-1px)}
 .tb-btn--ghost{color:var(--sub);border:1.5px solid var(--border);background:#fff}

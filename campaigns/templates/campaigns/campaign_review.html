@@ -1,0 +1,282 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block contents %}
+
+<link rel="stylesheet" href="{% static 'css/campaign-review.css' %}">
+
+<div class="review-portal-container">
+
+  <!-- ══════════════════════════════════
+       STEP INDICATOR — Step 3 ACTIVE
+  ══════════════════════════════════ -->
+    <div class="campaign-steps">
+        <div class="step-item done">
+        <span class="step-num"><i class="fas fa-check"></i></span>
+        <span class="step-label">Details</span>
+        </div>
+        <div class="step-connector step-connector--done"></div>
+        <div class="step-item done">
+        <span class="step-num"><i class="fas fa-check"></i></span>
+        <span class="step-label">Content</span>
+        </div>
+        <div class="step-connector step-connector--done"></div>
+        <div class="step-item active">
+        <span class="step-num">3</span>
+        <span class="step-label">Review & Schedule</span>
+        </div>
+  </div>
+
+    <h2 class="review-page-title">
+        Ready to Launch Your Campaign?
+    </h2>
+
+    <div class="review-split-grid">
+
+        <!-- LEFT PANEL: DATA ATTRIBUTE READOUT SUMMARIES -->
+        <div class="review-summary-stack">
+
+            <!-- Card Item: Strategy Parameters -->
+            <div class="summary-card">
+
+                <div class="sc-status-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+                <div class="sc-body">
+
+                    <h4>Campaign Meta Parameters</h4>
+
+                    <p>
+                        Campaign Name:
+                        <strong>{{ campaign.campaign_name }}</strong>
+                        (Type: {{ campaign.get_campaign_type_display }})
+                    </p>
+                    <a
+                        href="{% url 'campaigns:campaign_details' campaign_id=campaign.id %}?return_to=review&edit=campaign"
+                        class="review-edit-link"
+                    >
+                        <i class="fas fa-edit"></i>
+                        Re-edit settings
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Card Item: Envelope Details -->
+            <div class="summary-card">
+
+                <div class="sc-status-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+                <div class="sc-body">
+
+                    <h4>Envelope Meta Headers</h4>
+
+                    <p>
+                        Subject Line:
+                        <strong>"{{ campaign.subject_line }}"</strong>
+                    </p>
+
+                    <p class="sender-info">
+                        Sender Info:
+                        {{ campaign.sender_name }}
+                        &lt;{{ campaign.sender_email }}&gt;
+                    </p>
+
+                    <a
+                        href="{% url 'campaigns:campaign_details' campaign_id=campaign.id %}?return_to=review&edit=subject"
+                        class="review-edit-link"
+                    >
+                        <i class="fas fa-edit"></i>
+                        Change subject &amp; headers
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Card Item: Audience targets -->
+            <div class="summary-card">
+
+                <div class="sc-status-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+                <div class="sc-body">
+
+                    <h4>Audience Destination Targets</h4>
+
+                    <p>
+                        Recipient List Target:
+                        <strong>
+                            {{ campaign.recipient_list.name|default:"No list selected" }}
+                        </strong>
+                    </p>
+
+                    <a
+                        href="{% url 'campaigns:campaign_details' campaign_id=campaign.id %}?return_to=review&edit=recipients"
+                        class="review-edit-link"
+                    >
+                        <i class="fas fa-user-friends"></i>
+                        Alter target subscriber loops
+                    </a>
+
+                </div>
+            </div>
+
+
+            <!-- Card Item: Core newsletter content layout grid -->
+            <div class="summary-card">
+
+                <div class="sc-status-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+
+                <div class="sc-body">
+
+                    <h4>Newsletter Design Content Blueprint</h4>
+
+                    <p>
+                        The email HTML blueprint structure has been securely
+                        compiled and cached.
+                    </p>
+
+                    <!-- Email Design Preview -->
+                    <div class="review-email-preview">
+
+                        <iframe
+                            srcdoc="{{ campaign.email_content|escape }}"
+                            title="Email campaign preview"
+                            loading="lazy"
+                        ></iframe>
+
+                    </div>
+
+                    <a
+                        href="{% url 'campaigns:drag_drop_editor' campaign_id=campaign.id %}?return_to=review"
+                        class="review-edit-link"
+                    >
+                        <i class="fas fa-laptop-code"></i>
+                        Back to Drag &amp; Drop Editor workspace
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT PANEL: DISPATCH SCHEDULING FORM MANAGEMENT PANEL -->
+        <form
+            method="POST"
+            class="delivery-config-card"
+            id="campaignReviewForm">
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="email_html"
+                id="reviewEmailHtml"
+                value="{{ campaign.email_html|escape }}">
+
+            <input
+                type="hidden"
+                name="email_subject"
+                id="reviewEmailSubject"
+                value="{{ campaign.subject_line|escape }}">
+
+            <h3>Delivery Scheduling Options</h3>
+
+
+            <!-- Selection trigger option buttons blocks -->
+            <div class="method-choices-panel">
+
+                <label
+                    class="method-choice"
+                    id="labelMethodNow"
+                >
+                    <input
+                        type="radio"
+                        name="delivery_method"
+                        value="now"
+                        checked
+                        onchange="toggleDeliveryModeView(this.value)"
+                    >
+
+                    <span>Broadcast Immediately</span>
+                </label>
+
+
+                <label
+                    class="method-choice"
+                    id="labelMethodSchedule"
+                >
+                    <input
+                        type="radio"
+                        name="delivery_method"
+                        value="schedule"
+                        onchange="toggleDeliveryModeView(this.value)"
+                    >
+
+                    <span>Schedule for Later Date</span>
+                </label>
+
+            </div>
+
+
+            <!-- Time parameters dropdown row inputs box -->
+            <div
+                class="schedule-input-row"
+                id="timeParametersRow"
+            >
+
+                <label for="scheduleTime">
+                    Target Dispatch Timestamp
+                </label>
+
+                <input
+                    type="datetime-local"
+                    name="schedule_time"
+                    id="scheduleTime"
+                    class="prop-input"
+                >
+
+            </div>
+
+
+            <div class="form-actions-group">
+                <button 
+                    type="submit" 
+                    name="action" 
+                    value="launch" 
+                    class="launch-button"
+                >
+                    Launch Campaign
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+
+                <button 
+                    type="submit" 
+                    name="action" 
+                    value="draft" 
+                    class="draft-button"
+                >
+                    Save as Draft
+                    <i class="fas fa-save"></i>
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="{% static 'js/campaign-review.js' %}"></script>
+
+{% endblock contents %}

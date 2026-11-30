@@ -52,7 +52,6 @@ nav {
 .logo{
   display:flex;
   align-items:center;
-  gap:12px;
   font-weight:700;
   letter-spacing:-0.4px;
   font-size:1.25rem;
@@ -80,12 +79,22 @@ nav {
 .logo-text{
   font-size: 1.3rem;
   display:flex;
-  gap:4px;
   align-items:center;
   font-size:clamp(1rem,1.5vw,1.3rem);
 }
 .logo-text span{
   color:var(--primary);
+}
+.logo-emblem img{
+  width: 50px;
+  height: 50px;
+  border-radius:10px;
+  object-fit:cover;
+  /* box-shadow:0 6px 18px rgba(59,130,246,0.18); */
+}
+.nav-logo{
+  display:flex;
+  align-items:center;
 }
 
 

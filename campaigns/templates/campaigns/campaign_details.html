@@ -56,12 +56,13 @@
   <!-- ══════════════════════════════════
        FORM
   ══════════════════════════════════ -->
-  <form method="POST"
-        action="{% url 'campaigns:campaign_details' campaign.id %}"
+  <form method="POST" action="{% url 'campaigns:campaign_details' campaign.id %}" 
         class="campaign-body"
         id="campaignDetailsForm">
 
     {% csrf_token %}
+
+    <input type="hidden" name="return_to" value="{{ request.GET.return_to }}">
 
     <!-- ── LEFT: FORM FIELDS ── -->
     <div class="campaign-form">
@@ -184,15 +185,18 @@
           <label for="recipient_list">Recipient List <span class="required">*</span></label>
         </div>
         <select id="recipient_list" name="recipient_list" required>
-          <option value="">-- Select a list --</option>
-          {% for lst in lists %}
-          <option value="{{ lst.id }}"
-            {% if campaign.recipient_list == lst.id|stringformat:"s" %}selected{% endif %}>
-            {{ lst.name }} ({{ lst.subscriber_count }} subscribers)
-          </option>
-          {% empty %}
-          <option disabled>No lists found — create one first</option>
-          {% endfor %}
+            <option value="">-- Select a list --</option>
+
+            {% for lst in lists %}
+                <option
+                    value="{{ lst.id }}"
+                    {% if campaign.recipient_list_id == lst.id %}selected{% endif %}
+                >
+                    {{ lst.name }} ({{ lst.subscriber_count }} subscribers)
+                </option>
+            {% empty %}
+                <option disabled>No lists found — create one first</option>
+            {% endfor %}
         </select>
         <span class="field-hint">
           No list yet?
@@ -204,7 +208,7 @@
 
       <!-- Track Opens & UTM -->
       <div class="form-field toggles-row">
-        <label class="toggle">
+        <label for="track_opens" class="toggle">
           <input type="checkbox"
                  name="track_opens"
                  id="track_opens"
@@ -213,7 +217,7 @@
           <span class="toggle-text">Track Opens</span>
         </label>
 
-        <label class="toggle">
+        <label for="utm_tags" class="toggle">
           <input type="checkbox"
                  name="utm_tags"
                  id="utm_tags"

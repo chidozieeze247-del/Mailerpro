@@ -92,10 +92,10 @@
   <!-- ── WELCOME HEADER ── -->
   <div class="db-welcome">
     <div class="db-welcome-left">
-      <div class="db-greeting">
+{% comment %}       <div class="db-greeting">
         <span id="dbGreeting">Good morning</span>,
         <strong>{{ first_name|default:request.user.username }}</strong> 👋
-      </div>
+      </div> {% endcomment %}
       <p class="db-welcome-sub">
         Here's what's happening with your account today.
       </p>

@@ -14,6 +14,7 @@ from .models import CustomColumn, CustomColumnValue """
 
 
 
+
 @login_required
 def subscribers_view(request):
 
@@ -164,46 +165,67 @@ def your_view(request):
         }
     ) """
 
-
-
-""" import csv"""
-
+@login_required
 def import_subscribers(request):
-
     if request.method == "POST":
-
         csv_file = request.FILES.get("csv_file")
-
         list_id = request.POST.get("list_name")
-
         subscriber_type = request.POST.get("import_type")
 
-        selected_list = SubscriberList.objects.get(
-            id=list_id,
-            user=request.user
-        )
+        # 1. Prevent NoneType crashes if file data gets dropped by the browser
+        if not csv_file:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({"status": "error", "message": "No file uploaded. Please re-select your CSV file."})
+            messages.error(request, "Please upload a valid CSV file.")
+            return redirect("subscribers:subscribers")
 
-        file = TextIOWrapper(csv_file.file, encoding="utf-8")
+        try:
+            selected_list = SubscriberList.objects.get(id=list_id, user=request.user)
+        except SubscriberList.DoesNotExist:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({"status": "error", "message": "Selected subscriber list location not found."})
+            messages.error(request, "Selected list not found.")
+            return redirect("subscribers:subscribers")
 
-        reader = csv.DictReader(file)
+        # Grab matching column criteria values passing from your mapping modal form inputs
+        mapped_email_column = request.POST.get("map_email")
+        mapped_first_name_column = request.POST.get("map_first_name")
+        mapped_last_name_column = request.POST.get("map_last_name")
+
+        # ✦ THE RESILIENCE FIX: Read as UTF-8 first, fallback to Latin-1 if special characters break parsing
+        try:
+            file = TextIOWrapper(csv_file.file, encoding="utf-8")
+            reader = csv.DictReader(file)
+            rows = list(reader) # Evaluate the list immediately to find hidden byte decoding bugs
+        except UnicodeDecodeError:
+            # Rewind the file stream data pointer completely back to line 0 header properties
+            csv_file.file.seek(0)
+            
+            # Latin-1 accepts all binary byte sequences seamlessly, allowing it to process international names
+            file = TextIOWrapper(csv_file.file, encoding="latin-1")
+            reader = csv.DictReader(file)
+            rows = list(reader)
 
         count = 0
 
-        for row in reader:
-
-            email = row.get("Email")
-
+        for row in rows:
+            # Safely fetch entries from dynamic column selections or look for default title strings
+            email = row.get(mapped_email_column) if mapped_email_column else row.get("EMAIL") or row.get("Email")
+            
             if not email:
                 continue
 
+            first_name = row.get(mapped_first_name_column, "") if mapped_first_name_column else row.get("FIRSTNAME") or row.get("First Name", "")
+            last_name = row.get(mapped_last_name_column, "") if mapped_last_name_column else row.get("LASTNAME") or row.get("Last Name", "")
+
+            # Look up or generate standard user accounts
             subscriber, created = Subscriber.objects.get_or_create(
                 user=request.user,
-                email=email,
-
+                email=email.strip(),
                 defaults={
                     "subscriber_type": subscriber_type,
-                    "first_name": row.get("First Name", ""),
-                    "last_name": row.get("Last Name", ""),
+                    "first_name": first_name.strip(),
+                    "last_name": last_name.strip(),
                     "list_name": selected_list
                 }
             )
@@ -211,13 +233,16 @@ def import_subscribers(request):
             if created:
                 count += 1
 
-        messages.success(
-            request,
-            f"{count} subscribers imported successfully."
-        )
+        # 2. Return an async JSON response packet to prevent page-reload visual blinking
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                "status": "success",
+                "count": count,
+                "message": f"{count} subscribers imported successfully."
+            })
 
+        messages.success(request, f"{count} subscribers imported successfully.")
         return redirect("subscribers:subscribers")
-
 
 
 

@@ -124,19 +124,23 @@
     display:flex;
     align-items:center;
     gap:8px;
-    padding:8px 16px;
     background:#fff;
     border-radius:18px;
     transition:.3s;
 }
 
 
-.topbar-plan img{
-    width:46px;
-    height:46px;
+.logo-topnav img{
+    width: 35px;
+    height: 35px;
     border-radius:12px;
     object-fit:cover;
     display:block;
+}
+.logo-topnav{
+    display:flex;
+    align-items:center;
+    gap:8px;
 }
 
 .brand-mark{
@@ -168,10 +172,10 @@
       align-items:center;
       gap:4px;
       margin-left:auto}
-    .tb-btn{
+/*     .tb-btn{
       display:flex;
       align-items:center;
-      gap:6px;padding:7px 12px;border-radius:8px;border:none;background:transparent;color:var(--sub);font-size:.82rem;font-weight:600;transition:all .18s}
+      gap:6px;padding:7px 12px;border-radius:8px;border:none;background:transparent;color:var(--sub);font-size:.82rem;font-weight:600;transition:all .18s} */
     .tb-btn:hover{background:var(--bg);color:var(--text)}
     .tb-icon{width:36px;height:36px;border-radius:9px;border:none;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;transition:all .18s;position:relative}
     .tb-icon:hover{background:var(--bg);color:var(--text)}

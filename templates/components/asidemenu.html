@@ -1,6 +1,11 @@
+{% load static %}
 <aside class="sidebar" id="sidebar">
-
-<div class="logo">Mailer<span>Pro</span></div>
+<div class="logo-container">
+    <div class="logo-emblem">
+        <img src="{% static 'images/favicon.png' %}">
+    </div>
+    <div class="logo">Mailer<span>Pro</span></div>
+</div>
 
 <a href="{% url 'dashboard:dashboard' %}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
 <i class="fas fa-home"></i> Dashboard

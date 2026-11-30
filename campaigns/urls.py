@@ -41,4 +41,16 @@ urlpatterns = [
          views.save_email_content,
          name="save_email_content"),
 
+    path('<int:campaign_id>/review/', views.campaign_review, name='campaign_review'),
+
+
+    path("history/", views.campaign_history, name="campaign_history"),
+
+
+    path("<int:campaign_id>/save-draft/", views.save_campaign_draft, name="save_campaign_draft"),
+
+
+    
+
+
 ]

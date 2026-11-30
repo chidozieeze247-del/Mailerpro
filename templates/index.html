@@ -7,6 +7,7 @@
   <title>MailerPro Landing</title>
   <link rel="stylesheet" href="{% static 'css/landing.css' %}">
   <link rel="stylesheet" href="{% static 'css/check.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
   <link rel="icon" type="image/x-icon" href="">
 
   <link
@@ -25,11 +26,13 @@
           <i data-lucide="menu"></i>
       </button>
 
-        <div style="display:flex;align-items:center;gap:12px">
+        <div class="nav-logo" role="banner">
           <div class="logo" aria-label="MailerPro">
-            <div class="mark">MP</div>
+            <div class="logo-emblem">
+              <img src="{% static 'images/favicon.png' %}">
+            </div>
             <div>
-              <div class="logo-text">Mailer<span >Pro</span></div>
+              <div class="logo-text">Mailer<span>Pro</span></div>
               <div class="logo-subtext">AI-powered System</div>
             </div>
           </div>
@@ -1061,7 +1064,7 @@
     
     <!-- ✦ Line 3: Subtext fading up gently -->
     <div class="t-reveal-wrap">
-      <p class="section-sub t-reveal-item">Don't take our word for it — here's what our customers say about growing with MailPro.</p>
+      <p class="section-sub t-reveal-item">Don't take our word for it — here's what our customers say about growing with MailerPro.</p>
     </div>
   </div>
 
