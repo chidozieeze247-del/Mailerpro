@@ -151,6 +151,8 @@ WSGI_APPLICATION = 'mailerpro.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 if DATABASE_URL:
@@ -161,13 +163,19 @@ if DATABASE_URL:
             ssl_require=True,
         )
     }
-else:
+
+elif DEBUG:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+else:
+    raise ValueError(
+        "DATABASE_URL environment variable is required in production."
+    )
 
 
 
