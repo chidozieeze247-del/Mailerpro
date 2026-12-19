@@ -500,11 +500,7 @@
 </div>
 
 
-
-
-
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -557,7 +553,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ── SUBSCRIBER GROWTH CHART ──
   const subChartEl = document.getElementById('subscriberChart');
-  if (subChartEl) {
+
+  if (subChartEl && !Chart.getChart(subChartEl)) {
     // Use real data from Django if available, else demo
     const subLabels = {{ subscriber_chart_labels|safe|default:'["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]' }};
     const subNew    = {{ subscriber_chart_new|safe|default:'[0,0,0,0,0,0,0,0,0,0,0,0]' }};
@@ -615,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ── CAMPAIGN ENGAGEMENT CHART ──
   const campChartEl = document.getElementById('campaignChart');
-  if (campChartEl) {
+  if (campChartEl && !Chart.getChart(campChartEl)) {
     const campLabels = {{ campaign_chart_labels|safe|default:'["No campaigns yet"]' }};
     const campSent   = {{ campaign_chart_sent|safe|default:'[0]' }};
     const campOpened = {{ campaign_chart_opened|safe|default:'[0]' }};
@@ -669,7 +666,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ── GROWTH SOURCES CHART ──
   const growthEl = document.getElementById('growthChart');
-  if (growthEl) {
+  if (growthEl && !Chart.getChart(growthEl)) {
     const growthLabels = {{ growth_source_labels|safe|default:'["Manual","Forms","Import","API"]' }};
     const growthData   = {{ growth_source_data|safe|default:'[1,0,0,0]' }};
 

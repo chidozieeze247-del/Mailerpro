@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="{% static 'css/campaign.css' %}">
 <link rel="stylesheet" href="{% static 'css/analytics.css' %}">
 <link rel="stylesheet" href="{% static "css/automation.css" %}"> 
-<link rel="stylesheet" href="{% static 'css/campaign-templates.css' %}">
+{% comment %} <link rel="stylesheet" href="{% static 'css/campaign-templates.css' %}"> {% endcomment %}
 <link rel="stylesheet" href="{% static "css/settings.css" %}">
 <link rel="stylesheet" href="{% static "css/filemanager.css" %}">
 <link rel="stylesheet" href="{% static "css/forms.css" %}">
@@ -28,6 +28,8 @@
 
     <!-- SIDEBAR -->
     {% include "components/asidemenu.html" %}
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- RIGHT SIDE -->
     <div class="dashboard-main">
@@ -44,10 +46,10 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 {% block scripts %}
 {% endblock %}
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script src="{% static 'js/dashboard1.js' %}"></script>
 

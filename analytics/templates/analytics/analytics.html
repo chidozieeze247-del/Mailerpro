@@ -429,7 +429,6 @@
      SCRIPTS — Chart.js
 ══════════════════════════════════ -->
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -461,6 +460,24 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+
+
+
+    // Prevent duplicate chart instances on the same canvas.
+  function createMailerProChart(canvasId, config) {
+    const canvas = document.getElementById(canvasId);
+
+    if (!canvas) return;
+
+    const existingChart = Chart.getChart(canvas);
+
+    if (existingChart) {
+      existingChart.destroy();
+    }
+
+    return new Chart(canvas, config);
+  }
+
   const chartDefaults = {
     responsive: true,
     plugins: { legend: { display: false } },
@@ -480,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const days   = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
   // ── PERFORMANCE CHART ──
-  new Chart(document.getElementById('performanceChart'), {
+  createMailerProChart('performanceChart', {
     type: 'line',
     data: {
       labels: months,
@@ -542,7 +559,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ── DELIVERY DONUT ──
-  new Chart(document.getElementById('deliveryChart'), {
+  createMailerProChart('deliveryChart', {
     type: 'doughnut',
     data: {
       labels: ['Delivered', 'Bounced', 'Spam', 'Unsubscribed'],
@@ -571,7 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ── SUBSCRIBER GROWTH ──
-  new Chart(document.getElementById('growthChart'), {
+  createMailerProChart('growthChart', {
     type: 'bar',
     data: {
       labels: months,
@@ -600,7 +617,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ── BEST SEND TIMES ──
   const hours = ['6am','7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm'];
-  new Chart(document.getElementById('sendTimeChart'), {
+  createMailerProChart('sendTimeChart', {
     type: 'bar',
     data: {
       labels: hours,
@@ -634,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // ── DEVICE CHART ──
-  new Chart(document.getElementById('deviceChart'), {
+  createMailerProChart('deviceChart', {
     type: 'doughnut',
     data: {
       labels: ['Mobile', 'Desktop', 'Tablet'],

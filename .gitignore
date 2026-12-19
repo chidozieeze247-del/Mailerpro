@@ -6,3 +6,11 @@ venv/
 mail/
 .venv/
 .DS_Store
+
+# Private MailerPro database backups and import files
+mailerpro_backup*.json
+mailerpro_import_parts/
+check_import_progress.py
+import_production.py
+resume_production.py
+resume_production_safe.py

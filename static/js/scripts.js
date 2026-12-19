@@ -260,61 +260,124 @@ function openSearch() {
 
 
 
+/* ========================================
+   PREMIUM NUMBER COUNTER ANIMATION
+======================================== */
+
 document.addEventListener("DOMContentLoaded", () => {
-  const counters = document.querySelectorAll('.count');
-  
-  // Custom settings for premium feel
-  const ANIMATION_DURATION = 2000; // 2000ms = exactly 2 seconds to complete the count
 
-  const startCounting = (counter) => {
-    const target = parseFloat(counter.getAttribute('data-target'));
-    const isDecimal = counter.getAttribute('data-target').includes('.'); 
-    let startTime = null;
+    const counters = document.querySelectorAll(".count");
 
-    const animate = (timestamp) => {
-      if (!startTime) startTime = timestamp;
-      const progress = timestamp - startTime;
-      
-      // Calculate progression percentage (capped at 1)
-      const progressPercentage = Math.min(progress / ANIMATION_DURATION, 1);
-      
-      // Easing function (Ease-Out Quad) to make the numbers slow down gracefully at the end
-      const easeProgress = progressPercentage * (2 - progressPercentage);
-      const currentValue = easeProgress * target;
+    if (!counters.length) return;
 
-      if (progressPercentage < 1) {
-        // Update display text dynamically
-        counter.innerText = isDecimal ? currentValue.toFixed(1) : Math.floor(currentValue);
-        // Request next frame from the browser graphics engine
+    const ANIMATION_DURATION = 2000;
+
+    const startCounting = (counter) => {
+
+        const targetValue = counter.getAttribute("data-target");
+
+        // Skip elements without a valid numeric target.
+        if (
+            targetValue === null ||
+            targetValue.trim() === "" ||
+            !Number.isFinite(Number(targetValue))
+        ) {
+            return;
+        }
+
+        const target = Number(targetValue);
+        const isDecimal = targetValue.includes(".");
+        let startTime = null;
+
+        // Prevent multiple animations on the same element.
+        if (counter.dataset.animationId) {
+            cancelAnimationFrame(Number(counter.dataset.animationId));
+        }
+
+        const animate = (timestamp) => {
+
+            if (!startTime) startTime = timestamp;
+
+            const progress = timestamp - startTime;
+            const progressPercentage = Math.min(
+                progress / ANIMATION_DURATION,
+                1
+            );
+
+            const easeProgress =
+                progressPercentage * (2 - progressPercentage);
+
+            const currentValue = easeProgress * target;
+
+            if (progressPercentage < 1) {
+
+                counter.innerText = isDecimal
+                    ? currentValue.toFixed(1)
+                    : Math.floor(currentValue);
+
+                counter.dataset.animationId =
+                    requestAnimationFrame(animate);
+
+            } else {
+
+                counter.innerText = isDecimal
+                    ? target.toFixed(1)
+                    : target;
+
+                delete counter.dataset.animationId;
+
+            }
+        };
+
         counter.dataset.animationId = requestAnimationFrame(animate);
-      } else {
-        // Ensure exact final number match
-        counter.innerText = isDecimal ? target.toFixed(1) : target;
-      }
     };
 
-    counter.dataset.animationId = requestAnimationFrame(animate);
-  };
 
-  const stopCounting = (counter) => {
-    // Cancel frame requests instantly to preserve device battery/RAM
-    cancelAnimationFrame(counter.dataset.animationId);
-    counter.innerText = "0"; 
-  };
+    const stopCounting = (counter) => {
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        startCounting(entry.target);
-      } else {
-        stopCounting(entry.target);
-      }
+        if (counter.dataset.animationId) {
+            cancelAnimationFrame(
+                Number(counter.dataset.animationId)
+            );
+            delete counter.dataset.animationId;
+        }
+
+        // Only reset elements with valid targets.
+        const targetValue = counter.getAttribute("data-target");
+
+        if (
+            targetValue !== null &&
+            targetValue.trim() !== "" &&
+            Number.isFinite(Number(targetValue))
+        ) {
+            counter.innerText = "0";
+        }
+    };
+
+
+    if (!("IntersectionObserver" in window)) {
+        counters.forEach(startCounting);
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach(entry => {
+
+            if (entry.isIntersecting) {
+                startCounting(entry.target);
+            } else {
+                stopCounting(entry.target);
+            }
+
+        });
+
+    }, {
+        threshold: 0.15
     });
-  }, {
-    threshold: 0.15 // Kicks off precisely when 15% of the metric is in view
-  });
 
-  counters.forEach(counter => observer.observe(counter));
+    counters.forEach(counter => observer.observe(counter));
+
 });
 
 
@@ -360,7 +423,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pctTxt.dataset.animated = 'true';
     const target = parseInt(pctTxt.getAttribute('data-pct'));
     let start = 0;
-    
+
     const interval = setInterval(() => {
       start += 2;
       if (start >= target) {
@@ -432,7 +495,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 1. Staggered Scroll Entrance Reveal Loader
   const featureObserver = new IntersectionObserver((entries) => {
     let delayCounter = 0;
-    
+
     entries.forEach(entry => {
       if (entry.isIntersecting && !entry.target.classList.contains('reveal-active')) {
         // Apply structured cascade timing loops to render left-to-right
@@ -461,7 +524,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const centerY = y / rect.height - 0.5;
 
       // Limit max tilt threshold rotation to 10 degrees for elite smoothness
-      const maxTilt = 10; 
+      const maxTilt = 10;
       const tiltX = (centerX * maxTilt).toFixed(2);
       const tiltY = (-centerY * maxTilt).toFixed(2); // Invert Y vector to match human movement physics
 
@@ -483,38 +546,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+/* Features header controller */
 
- /* Features header controller */
- // ─── PREMIUM TEXT REVEAL CONTROLLER ───
+// ─── PREMIUM TEXT REVEAL CONTROLLER ───
+
 document.addEventListener("DOMContentLoaded", () => {
-  const headerContainer = document.querySelector('.features-header');
-  const itemsToStagger = headerContainer.querySelectorAll('.reveal-item');
 
-  const headerObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !headerContainer.classList.contains('animate-header')) {
-        
-        // 1. Fire the main container trigger class
-        headerContainer.classList.add('animate-header');
-        
-        // 2. Distribute unique incremental delay thresholds to each text layer row
-        itemsToStagger.forEach((item, index) => {
-          // Lines slide up sequentially with a premium 150ms staging pause
-          item.style.transitionDelay = `${index * 150}ms`;
+    const headerContainer = document.querySelector(".features-header");
+
+    // Some pages don't have a features header.
+    if (!headerContainer) return;
+
+    const itemsToStagger = headerContainer.querySelectorAll(".reveal-item");
+
+    // Avoid errors in browsers without IntersectionObserver.
+    if (!("IntersectionObserver" in window)) {
+        headerContainer.classList.add("animate-header");
+        return;
+    }
+
+    const headerObserver = new IntersectionObserver((entries) => {
+
+        entries.forEach(entry => {
+
+            if (
+                entry.isIntersecting &&
+                !headerContainer.classList.contains("animate-header")
+            ) {
+
+                headerContainer.classList.add("animate-header");
+
+                itemsToStagger.forEach((item, index) => {
+                    item.style.transitionDelay = `${index * 150}ms`;
+                });
+
+                headerObserver.unobserve(entry.target);
+            }
+
         });
-        
-        // Stop watching once fired to ensure high performance
-        headerObserver.unobserve(entry.target);
-      }
-    });
-  }, {
-    threshold: 0.2, // Triggers perfectly when 20% of the header enters viewport bounds
-    rootMargin: "0px 0px -50px 0px"
-  });
 
-  if (headerContainer) {
+    }, {
+        threshold: 0.2,
+        rootMargin: "0px 0px -50px 0px"
+    });
+
     headerObserver.observe(headerContainer);
-  }
+
 });
 
 
@@ -526,21 +603,21 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const tHeaderContainer = document.querySelector('.testimonials-header');
   if (!tHeaderContainer) return;
-  
+
   const tItemsToStagger = tHeaderContainer.querySelectorAll('.t-reveal-item');
 
   const tHeaderObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting && !tHeaderContainer.classList.contains('animate-t-header')) {
-        
+
         // 1. Fire container animation class
         tHeaderContainer.classList.add('animate-t-header');
-        
+
         // 2. Cascade delay sequence mapping (180ms rhythmic stepping)
         tItemsToStagger.forEach((item, index) => {
           item.style.transitionDelay = `${index * 180}ms`;
         });
-        
+
         // Turn off observer to lock layout states into GPU RAM memory safely
         tHeaderObserver.unobserve(entry.target);
       }
@@ -562,14 +639,17 @@ document.addEventListener("DOMContentLoaded", () => {
 // ─── HIGH-VISIBILITY BACKGROUND MESH ENGINE ───
 document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("hero-canvas");
-  if (!canvas) return;
+  const hero = document.querySelector(".hero");
+
+  if (!canvas || !hero) return;
 
   const ctx = canvas.getContext("2d");
-  const hero = document.querySelector(".hero");
+
+  if (!ctx) return;
 
   let particles = [];
   // Increased mouse tracking radius to 200px for a larger, highly visible interactive wave
-  const mouse = { x: null, y: null, radius: 200 }; 
+  const mouse = { x: null, y: null, radius: 200 };
 
   const resizeCanvas = () => {
     canvas.width = hero.offsetWidth;
@@ -581,12 +661,12 @@ document.addEventListener("DOMContentLoaded", () => {
     constructor() {
       this.x = Math.random() * canvas.width;
       this.y = Math.random() * canvas.height;
-      this.vx = (Math.random() - 0.5) * 0.5; 
+      this.vx = (Math.random() - 0.5) * 0.5;
       this.vy = (Math.random() - 0.5) * 0.5;
-      
+
       // Increased dot thickness (Randomly between 2px and 4px for higher visibility)
-      this.radius = Math.random() * 2 + 2; 
-      
+      this.radius = Math.random() * 2 + 2;
+
       // Alternate between your primary blue and secondary emerald green brand colors
       this.color = Math.random() > 0.5 ? "rgba(59, 130, 246, 0.7)" : "rgba(16, 185, 129, 0.7)";
     }
@@ -708,10 +788,10 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Staggered Entrance Reveal Loader
   const footerGrid = document.querySelector('.footer-grid');
-  
+
   if (footerGrid) {
     const footerItems = footerGrid.querySelectorAll('.footer-brand, .footer-col');
-    
+
     // Assign custom incremental delay paths to columns
     footerItems.forEach((item, index) => {
       item.style.transitionDelay = `${index * 80}ms`;
@@ -798,7 +878,7 @@ document.addEventListener("DOMContentLoaded", () => {
     listItems.forEach((li, index) => {
       const checkCircle = li.querySelector('.int-check');
       const baseDelay = 300; // Fires right after headers finish cutting in
-      
+
       li.style.transitionDelay = `${baseDelay + (index * 120)}ms`;
       if (checkCircle) {
         // Pop circle bubbles up right as the line arrives
@@ -835,7 +915,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const countObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting && !labelContainer.classList.contains('label-animate')) {
-        
+
         // 1. Kick off the line text cascade reveal class
         labelContainer.classList.add('label-animate');
 
@@ -846,7 +926,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const runOdometerTick = (now) => {
           const progress = Math.min((now - startTime) / ANIMATION_DURATION, 1);
-          
+
           // Ease-Out Quad formula: Rolls fast at the start, decelerates elegantly at the end
           const easeProgress = progress * (2 - progress);
           const currentCount = Math.floor(easeProgress * targetValue);
@@ -905,7 +985,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // 2. Trigger micro-animations inside the visual mockups
         entry.target.classList.add('reveal-active-ui');
 
-        // 3. Fills up your Card 2 Sales bars automatically 
+        // 3. Fills up your Card 2 Sales bars automatically
         const salesBars = entry.target.querySelectorAll('.sales-bar-fill');
         salesBars.forEach(bar => {
           // Grabs your hardcoded HTML inline widths (e.g. 72%) and animates them
