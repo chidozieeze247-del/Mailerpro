@@ -29,7 +29,7 @@
         <div class="nav-logo" role="banner">
           <div class="logo" aria-label="MailerPro">
             <div class="logo-emblem">
-              <img src="{% static 'images/favicon.png' %}">
+              <img src="{% static 'images/favicon.png' %}" alt="MailerPro">
             </div>
             <div>
               <div class="logo-text">Mailer<span>Pro</span></div>
@@ -324,7 +324,8 @@
         </a>
 
         <a href="{% url 'signup' %}" class="btn-signup">
-            Sign Up
+            Get started
+            <i data-lucide="arrow-up-right"></i>
         </a>
 
     </div>
@@ -334,53 +335,99 @@
 
 
 
-    <div class="mobile-drawer" id="mobileDrawer" onclick="closeMobile()">
-    <div class="mobile-panel" id="mobilePanel" onclick="event.stopPropagation()">
+ 
+<div class="mobile-drawer" id="mobileDrawer" onclick="closeMobile()">
+  <aside class="mobile-panel" id="mobilePanel" onclick="event.stopPropagation()">
 
-      
-          <div class="mobile-close">
-            <button class="icon-btn" onclick="closeMobile()">✕</button>
-          </div>
-
-      <div style="margin-bottom:10px;font-weight:800;font-size:1.05rem">Menu</div>
-
-      <div class="mobile-link" onclick="toggleMobileSub('m-features')">Features ▾</div>
-      <div class="mobile-sub" id="m-features">
-        <a href="#">Drip & Welcome Flows</a>
-        <a href="#">AI Template Builder</a>
-        <a href="#">A/B Testing</a>
-        <a href="#">Dedicated IPs</a>
+    <div class="mobile-header">
+      <div class="mobile-brand">
+        <img src="{% static 'images/favicon.png' %}" alt="MailerPro">
+        <span>Mailer<span class="mobile-brand-highlight">Pro</span></span>
       </div>
 
-      <div class="mobile-link" onclick="toggleMobileSub('m-resources')">Resources ▾</div>
-      <div class="mobile-sub" id="m-resources">
-        <a href="#">Blog</a>
-        <a href="#">Guides</a>
-        <a href="#">API Docs</a>
-        <a href="#">Community</a>
+      <button class="mobile-close-btn" type="button"
+              onclick="closeMobile()" aria-label="Close menu">
+        &times;
+      </button>
+    </div>
+
+    <div class="mobile-menu-heading">MAIN MENU</div>
+
+    <div class="mobile-menu-items">
+
+      <div class="mobile-menu-group">
+        <button class="mobile-link" type="button"
+                onclick="toggleMobileSub('m-features', this)"
+                aria-expanded="false" aria-controls="m-features">
+          <span><i class="fa-solid fa-layer-group"></i> Features</span>
+          <i class="fa-solid fa-chevron-down mobile-chevron"></i>
+        </button>
+
+        <div class="mobile-sub" id="m-features" hidden>
+          <a href="#features">Explore Features</a>
+          <a href="#how">How It Works</a>
+          <a href="#integrations">Integrations</a>
+          <a href="#recommended">Recommendations</a>
+        </div>
       </div>
 
-      <div  class="mobile-link" onclick="toggleMobileSub('m-pricing')">Pricing ▾</div>
-      <div class="mobile-sub" id="m-pricing">
-        <a href="#">Free</a>
-        <a href="#">Starter</a>
-        <a href="#">Enterprise</a>
-        <a href="#">Contact Sales</a>
+      <div class="mobile-menu-group">
+        <button class="mobile-link" type="button"
+                onclick="toggleMobileSub('m-resources', this)"
+                aria-expanded="false" aria-controls="m-resources">
+          <span><i class="fa-solid fa-book-open"></i> Resources</span>
+          <i class="fa-solid fa-chevron-down mobile-chevron"></i>
+        </button>
+
+        <div class="mobile-sub" id="m-resources" hidden>
+          <a href="#testimonials">Customer Stories</a>
+          <a href="#metrics">Our Results</a>
+          <a href="#cta-banner">Get Started</a>
+        </div>
       </div>
 
-      <div class="mobile-link">
-        <a href="{% url 'login' %}" class="mobile-btn-login">
-            Login
-        </a>
+      <div class="mobile-menu-group">
+        <button class="mobile-link" type="button"
+                onclick="toggleMobileSub('m-pricing', this)"
+                aria-expanded="false" aria-controls="m-pricing">
+          <span><i class="fa-solid fa-tags"></i> Pricing</span>
+          <i class="fa-solid fa-chevron-down mobile-chevron"></i>
+        </button>
 
-        <a href="{% url 'signup' %}" class="mobile-btn-signup">
-            Sign Up
-        </a>
+        <div class="mobile-sub" id="m-pricing" hidden>
+          <a href="{% url 'pricing' %}">View Pricing Plans</a>
+        </div>
       </div>
+
+      <a href="#testimonials" class="mobile-direct-link">
+        <i class="fa-solid fa-star"></i> Customer Reviews
+      </a>
+
+      <a href="#integrations" class="mobile-direct-link">
+        <i class="fa-solid fa-plug"></i> Integrations
+      </a>
 
     </div>
+
+    <div class="mobile-auth">
+      <p>Ready to grow your business?</p>
+
+      <a href="{% url 'login' %}" class="mobile-btn-login">
+        Login
+      </a>
+
+      <a href="{% url 'signup' %}" class="mobile-btn-signup">
+        Create Free Account
+      </a>
+
+      <span class="mobile-auth-note">
+        Free plan available · No credit card required
+      </span>
     </div>
-  </div>
+
+  </aside>
+</div>
+
 
 
 
@@ -391,6 +438,7 @@
     <section class="hero" aria-labelledby="hero-title">
         <!-- ✦ THE UPGRADE: High-performance interactive background canvas -->
       <canvas id="hero-canvas"></canvas>
+       <div class="hero-glow-layer" aria-hidden="true"></div>
       <div class="shape-1 float-shape" aria-hidden="true"></div>
       <div class="shape-2 float-shape" aria-hidden="true"></div>
 
