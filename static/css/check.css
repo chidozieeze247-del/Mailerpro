@@ -646,6 +646,30 @@ section { padding: 100px 0; }
   margin-bottom: 28px;
 }
 
+/* Balanced trusted-by heading on small screens */
+@media (max-width: 640px) {
+  .logos-label {
+    width: 100%;
+    padding: 0 18px;
+    text-align: center;
+  }
+
+  .logos-label strong {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .logos-label .odometer-count {
+    white-space: nowrap;
+  }
+}
+
 
 /* ─── TRUST LABEL INTERACTIVE MECHANICS ─── */
 .logos-label {

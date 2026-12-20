@@ -151,22 +151,20 @@ document.addEventListener("click", (e) => {
     ======================================== */
 
     window.openMobile = function () {
-
         const drawer = document.getElementById("mobileDrawer");
         const panel = document.getElementById("mobilePanel");
 
         if (!drawer || !panel) return;
 
         drawer.style.display = "block";
+        document.body.style.overflow = "hidden";
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             panel.classList.add("open");
-        }, 20);
-
+        });
     };
 
     window.closeMobile = function () {
-
         const drawer = document.getElementById("mobileDrawer");
         const panel = document.getElementById("mobilePanel");
 
@@ -175,25 +173,24 @@ document.addEventListener("click", (e) => {
         panel.classList.remove("open");
 
         setTimeout(() => {
-            drawer.style.display = "none";
-        }, 300);
-
+            if (!panel.classList.contains("open")) {
+                drawer.style.display = "none";
+                document.body.style.overflow = "";
+            }
+        }, 330);
     };
 
-    window.toggleMobileSub = function (id) {
+    window.toggleMobileSub = function (id, button) {
+      const target = document.getElementById(id);
 
-        const target = document.getElementById(id);
+      if (!target || !button) return;
 
-        if (!target) return;
+      // Toggle only the section that was clicked.
+      // Other expanded sections remain open.
+      const isOpen = !target.hidden;
 
-        const isOpen = target.style.display === "flex";
-
-        document.querySelectorAll(".mobile-sub").forEach(sub => {
-            sub.style.display = "none";
-        });
-
-        target.style.display = isOpen ? "none" : "flex";
-
+      target.hidden = isOpen;
+      button.setAttribute("aria-expanded", String(!isOpen));
     };
 
     /* ========================================
