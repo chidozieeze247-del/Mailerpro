@@ -14,3 +14,11 @@ check_import_progress.py
 import_production.py
 resume_production.py
 resume_production_safe.py
+
+
+
+# Local backup files
+*.bak
+
+# Django collected static files
+/staticfiles/

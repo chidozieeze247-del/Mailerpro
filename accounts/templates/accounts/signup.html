@@ -1,539 +1,691 @@
+
 <!DOCTYPE html>
 {% load socialaccount %}
 {% load static %}
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MailPro — Create Your Account</title>
-  <link rel="stylesheet" href="{% static 'css/signup.css' %}">
-  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Join MailerPro — Create Your Free Account</title>
+
+    <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body>
-  <div class="blob blob1"></div>
-  <div class="blob blob2"></div>
-  <div class="blob blob3"></div>
 
-  <header>
-    <div class="logo">
-        <div class="logo-emblem">
-            <img src="{% static 'images/favicon.png' %}">
-        </div>
-        
-        <div class="logo">Mailer<span>Pro</span></div>
-    </div>
-    <a href="{% url 'login' %}">Log In</a>
-  </header>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
 
-  <main>
-    <section class="signup-panel">
-      <div class="signup-card">
-        <h1>Create Your MailerPro Account</h1>
-        <p>Join thousands of professionals automating their email campaigns with AI precision.</p>
-
-{% comment %} 
-    {% if form.errors %}
-
-        <div style="background:#fee2e2;padding:20px;border-radius:10px;margin-bottom:20px;">
-
-        {{ form.errors }}
-
-        </div>
-
-    {% endif %} {% endcomment %}
-
-    <form method="POST" action="{% url 'signup' %}" id="signupForm">
-    {% csrf_token %}
-
-    <!-- First name -->
-    <label for="id_first_name">First Name</label>
-    <input type="text" id="id_first_name" name="first_name" placeholder="Emmanuel" class="input-field" required>
-
-    <!-- Middle name (optional) -->
-    <label for="id_middle_name">Middle Name</label>
-    <input type="text" id="id_middle_name" name="middle_name" placeholder="Eze" class="input-field">
-
-    <!-- Last name -->
-    <label for="id_last_name">Last Name</label>
-    <input type="text" id="id_last_name" name="last_name" placeholder="Chiedozie" class="input-field" required>
-
-    <!-- Username -->
-    <label for="id_username">Username</label>
-
-    <div class="username-box">
-
-        <input
-            type="text"
-            id="id_username"
-            name="username"
-            class="input-field"
-            autocomplete="off"
-            placeholder="Choose a username"
-            required
-        >
-
-        <div class="username-status">
-
-            <i id="usernameIcon"
-            class="fa-regular fa-circle"></i>
-
-        </div>
-
-    </div>
-
-    <small id="usernameMessage"></small>
-    <!-- Email -->
-    <label for="id_email">Email Address</label>
-    <input type="email" id="id_email" name="email" placeholder="mailerpro@g.com" class="input-field" required>
-
-    <!-- Password -->
-    <!-- Password -->
-<label for="id_password1">Password</label>
-
-<div class="password-box">
-    <input
-        type="password"
-        id="id_password1"
-        name="password1"
-        placeholder="••••••••"
-        class="input-field"
-        required
-    >
-
-    <i class="fa-solid fa-eye toggle-password"
-       data-target="id_password1"></i>
-</div>
-
-
-<!-- Confirm Password -->
-    <label for="id_password2">Confirm Password</label>
-
-    <div class="password-box">
-        <input
-            type="password"
-            id="id_password2"
-            name="password2"
-            placeholder="••••••••"
-            class="input-field"
-            required>
-
-        <i class="fa-solid fa-eye toggle-password"
-        data-target="id_password2"></i>
-    </div>
-<div class="password-warning" id="passwordWarning"></div>
-
-<small id="passwordError" class="field-error"></small>
-
-
-{% comment %} password validator process {% endcomment %}
-
-<div class="password-rules" id="passwordRules">
-
-    <div class="rule" id="lengthCheck">
-        <div class="rule-icon">
-            <i class="fa-regular fa-circle"></i>
-        </div>
-        <span>At least 8 characters</span>
-    </div>
-
-    <div class="rule" id="upperCheck">
-        <div class="rule-icon">
-            <i class="fa-regular fa-circle"></i>
-        </div>
-        <span>One uppercase letter (A-Z)</span>
-    </div>
-
-    <div class="rule" id="numberCheck">
-        <div class="rule-icon">
-            <i class="fa-regular fa-circle"></i>
-        </div>
-        <span>One number (0-9)</span>
-    </div>
-
-    <div class="rule" id="specialCheck">
-        <div class="rule-icon">
-            <i class="fa-regular fa-circle"></i>
-        </div>
-        <span>One special character (!@#$%^&*)</span>
-    </div>
-
-    <div class="rule" id="matchCheck">
-        <div class="rule-icon">
-            <i class="fa-regular fa-circle"></i>
-        </div>
-        <span>Passwords match</span>
-    </div>
-
-</div>
-
-<div id="passwordError" class="password-error"></div>
-
-    <!-- Terms checkbox -->
-    <div class="terms">
-        <input type="checkbox" id="id_terms" name="terms" required>
-        <label for="id_terms">I agree to the Terms & Privacy Policy</label>
-    </div>
-    <div class="social-divider">
-    <span class="social-divider-text">or sign up with</span>
-</div>
-
-<div class="social-buttons">
-
-        <a href="{% provider_login_url 'google' %}" class="social-btn google-btn">
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google">
-            Sign in with Google
+    <header>
+        <a href="{% url 'login' %}" class="brand">
+            <span class="logo-emblem">
+                <img src="{% static 'images/favicon.png' %}" alt="MailerPro">
+            </span>
+            <span class="brand-name">Mailer<span>Pro</span></span>
         </a>
 
-    <a href="{% provider_login_url 'github' %}" class="social-btn github-btn">
-        <i class="fa-brands fa-github"></i>
-        Sign in with GitHub
-    </a>
-
-</div>
-<button class="btn-primary" type="submit" id="signupBtn">
-    <span class="btn-text">
-        Create Account
-    </span>
-    <span class="btn-spinner"></span>
-</button>
-
-<div class="alt-action">
-    Already have an account? <a href="{% url 'login' %}">Log in</a>
-</div>
-</form>
-
-
-    </div>
-</section>
-
-<section class="visual-panel">
-
-    <span class="visual-tag">
-        🚀 Trusted by Growing Businesses Worldwide
-    </span>
-
-    <h2>
-        Turn Every Email Into<br>
-        More Customers.
-    </h2>
-
-    <p class="visual-text">
-        Create your free MailerPro account and start sending beautiful, AI-powered email campaigns that engage your audience, increase conversions, and grow your business. Setup takes less than a minute, and no credit card is required.
-    </p>
- 
-    <div class="visual-features">
-
-        <div class="feature-item">
-            <span class="feature-icon">✨</span>
-            <div>
-                <strong>Start Free in Under 60 Seconds</strong>
-                <small>Create your account instantly and launch your first campaign without any setup fees or credit card.</small>
-            </div>
+        <div class="header-action">
+            <span>Already a member?</span>
+            <a href="{% url 'login' %}">Log in</a>
         </div>
+    </header>
 
-        <div class="feature-item">
-            <span class="feature-icon">📧</span>
-            <div>
-                <strong>Design Emails That Get Opened</strong>
-                <small>Choose professional templates or build stunning emails with our drag-and-drop editor—no coding required.</small>
+    <main>
+
+        <!-- SIGNUP FORM -->
+        <section class="signup-panel">
+
+            <div class="signup-card">
+
+                <div class="signup-heading">
+                    <span class="eyebrow">
+                        <i class="fa-solid fa-sparkles"></i>
+                        YOUR EMAIL GROWTH STARTS HERE
+                    </span>
+
+                    <h1>Build better email campaigns. <span>Grow faster.</span></h1>
+
+                    <p>
+                        Create your free account and get the tools to connect
+                        with your audience, automate your campaigns and grow
+                        your business.
+                    </p>
+                </div>
+
+                {% if form.errors %}
+                    <div class="form-alert" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <div>
+                            Please review your details and try again.
+                            {{ form.errors }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'signup' %}" id="signupForm">
+                    {% csrf_token %}
+
+                    <div class="form-section-title">
+                        <span>01</span>
+                        Your personal details
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="id_first_name">First name</label>
+                            <input
+                                type="text"
+                                id="id_first_name"
+                                name="first_name"
+                                placeholder="Emmanuel"
+                                class="input-field"
+                                autocomplete="given-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_middle_name">
+                                Middle name <span class="optional">(optional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="id_middle_name"
+                                name="middle_name"
+                                placeholder="Middle name"
+                                class="input-field"
+                                autocomplete="additional-name"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_last_name">Last name</label>
+                            <input
+                                type="text"
+                                id="id_last_name"
+                                name="last_name"
+                                placeholder="Chiedozie"
+                                class="input-field"
+                                autocomplete="family-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_username">Username</label>
+
+                            <div class="username-box">
+                                <input
+                                    type="text"
+                                    id="id_username"
+                                    name="username"
+                                    class="input-field"
+                                    autocomplete="username"
+                                    placeholder="Choose a username"
+                                    minlength="5"
+                                    maxlength="20"
+                                    required
+                                >
+
+                                <span class="username-status">
+                                    <i id="usernameIcon" class="fa-regular fa-circle"></i>
+                                </span>
+                            </div>
+
+                            <small id="usernameMessage" class="field-feedback"></small>
+                        </div>
+
+                    </div>
+
+                    <div class="form-section-title account-section">
+                        <span>02</span>
+                        Your account details
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_email">Work email address</label>
+
+                        <input
+                            type="email"
+                            id="id_email"
+                            name="email"
+                            class="input-field"
+                            placeholder="you@company.com"
+                            autocomplete="email"
+                            required
+                        >
+
+                        <small class="input-hint">
+                            We'll use this email for your account and important updates.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password1">Create password</label>
+
+                        <div class="password-box">
+                            <input
+                                type="password"
+                                id="id_password1"
+                                name="password1"
+                                class="input-field"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="id_password1"
+                                aria-label="Show password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password2">Confirm password</label>
+
+                        <div class="password-box">
+                            <input
+                                type="password"
+                                id="id_password2"
+                                name="password2"
+                                class="input-field"
+                                placeholder="Enter your password again"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="id_password2"
+                                aria-label="Show password"
+                            >
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+
+                        <small id="passwordError" class="field-error"></small>
+                    </div>
+
+                    <div class="password-rules" id="passwordRules">
+                        <div class="rules-heading">Your password should contain:</div>
+
+                        <div class="rule" id="lengthCheck">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>At least 8 characters</span>
+                        </div>
+
+                        <div class="rule" id="upperCheck">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>One uppercase letter (A-Z)</span>
+                        </div>
+
+                        <div class="rule" id="numberCheck">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>One number (0-9)</span>
+                        </div>
+
+                        <div class="rule" id="specialCheck">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>One special character</span>
+                        </div>
+
+                        <div class="rule" id="matchCheck">
+                            <i class="fa-regular fa-circle"></i>
+                            <span>Passwords match</span>
+                        </div>
+                    </div>
+
+                    <div class="terms">
+                        <input type="checkbox" id="id_terms" name="terms" required>
+
+                        <label for="id_terms">
+                            I agree to the Terms &amp; Privacy Policy.
+                        </label>
+                    </div>
+
+                    <button class="btn-primary" type="submit" id="signupBtn">
+                        <span class="btn-text">Create my free account</span>
+                        <span class="btn-spinner"></span>
+                        <i class="fa-solid fa-arrow-right button-arrow"></i>
+                    </button>
+
+                    <p class="signup-assurance">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Your information is protected. No credit card required.
+                    </p>
+
+                    <div class="social-divider">
+                        <span>Or sign up with</span>
+                    </div>
+
+                    <div class="social-buttons">
+
+                        <a href="{% provider_login_url 'google' %}" class="social-btn google-btn">
+                            <img
+                                src="https://www.svgrepo.com/show/475656/google-color.svg"
+                                alt=""
+                            >
+                            Continue with Google
+                        </a>
+
+                        <a href="{% provider_login_url 'github' %}" class="social-btn github-btn">
+                            <i class="fa-brands fa-github"></i>
+                            Continue with GitHub
+                        </a>
+
+                    </div>
+
+                    <div class="alt-action">
+                        Already have an account?
+                        <a href="{% url 'login' %}">Log in</a>
+                    </div>
+
+                </form>
+
             </div>
-        </div>
 
-        <div class="feature-item">
-            <span class="feature-icon">🤖</span>
-            <div>
-                <strong>Let AI Do the Hard Work</strong>
-                <small>Generate compelling subject lines, personalize content, and create high-converting campaigns in seconds.</small>
+        </section>
+
+        <!-- VALUE PROPOSITION PANEL -->
+        <section class="visual-panel">
+
+            <div class="visual-content">
+
+                <span class="visual-tag">
+                    <i class="fa-solid fa-bolt"></i>
+                    YOUR NEXT GROWTH TOOL
+                </span>
+
+                <h2>
+                    Your audience is waiting.
+                    <span>Make every email count.</span>
+                </h2>
+
+                <p class="visual-text">
+                    Stop treating email marketing like a chore.
+                    Build meaningful customer relationships with smarter
+                    campaigns, automation and insights — all in one place.
+                </p>
+
+                <div class="visual-features">
+
+                    <div class="feature-item">
+                        <span class="feature-icon">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </span>
+
+                        <div>
+                            <strong>Create campaigns with confidence</strong>
+                            <small>
+                                Design professional emails and deliver messages
+                                your audience wants to read.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </span>
+
+                        <div>
+                            <strong>Work smarter with AI</strong>
+                            <small>
+                                Get help creating subject lines and campaign
+                                content without starting from scratch.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </span>
+
+                        <div>
+                            <strong>Automate repetitive work</strong>
+                            <small>
+                                Build automated email journeys that help you
+                                stay connected with your subscribers.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </span>
+
+                        <div>
+                            <strong>Understand what works</strong>
+                            <small>
+                                Monitor campaign performance and make
+                                better-informed marketing decisions.
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="visual-bottom">
+                    <span class="visual-bottom-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </span>
+                    <span>Take the first step towards smarter email marketing.</span>
+                </div>
+
             </div>
-        </div>
 
-        <div class="feature-item">
-            <span class="feature-icon">📈</span>
-            <div>
-                <strong>Grow Faster With Powerful Analytics</strong>
-                <small>Track opens, clicks, conversions, and customer engagement with real-time campaign insights.</small>
-            </div>
-        </div>
+        </section>
 
-    </div>
+    </main>
 
-    </div>
+    <footer>
+        © 2026 MailerPro. All rights reserved.
+    </footer>
 
-</section>
-  </main>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
 
-  <footer>
-    © 2025 MailPro Inc. • All rights reserved
-  </footer>
+        const signupForm = document.getElementById("signupForm");
+        const signupBtn = document.getElementById("signupBtn");
+        const btnText = signupBtn.querySelector(".btn-text");
 
+        const password = document.getElementById("id_password1");
+        const confirmPassword = document.getElementById("id_password2");
+        const passwordError = document.getElementById("passwordError");
+        const rulesBox = document.getElementById("passwordRules");
 
+        const rules = {
+            length: document.getElementById("lengthCheck"),
+            upper: document.getElementById("upperCheck"),
+            number: document.getElementById("numberCheck"),
+            special: document.getElementById("specialCheck"),
+            match: document.getElementById("matchCheck")
+        };
 
+        let hideTimeout;
+        let usernameTimer;
 
+        /* PASSWORD VISIBILITY */
 
-<script>
+        document.querySelectorAll(".toggle-password").forEach(button => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById(button.dataset.target);
+                const icon = button.querySelector("i");
 
-document.addEventListener("DOMContentLoaded", () => {
+                const showPassword = input.type === "password";
 
-    /* ==========================================
-       PASSWORD VISIBILITY TOGGLE
-    ========================================== */
+                input.type = showPassword ? "text" : "password";
 
-    document.querySelectorAll(".toggle-password").forEach(icon => {
+                icon.classList.toggle("fa-eye", !showPassword);
+                icon.classList.toggle("fa-eye-slash", showPassword);
 
-        icon.addEventListener("click", () => {
-
-            const input = document.getElementById(
-                icon.dataset.target
-            );
-
-            if (input.type === "password") {
-
-                input.type = "text";
-
-                icon.classList.remove("fa-eye");
-                icon.classList.add("fa-eye-slash");
-
-            } else {
-
-                input.type = "password";
-
-                icon.classList.remove("fa-eye-slash");
-                icon.classList.add("fa-eye");
-
-            }
-
+                button.setAttribute(
+                    "aria-label",
+                    showPassword ? "Hide password" : "Show password"
+                );
+            });
         });
 
-    });
+        /* PASSWORD CHECKLIST */
 
+        function updateRule(element, valid) {
+            const icon = element.querySelector("i");
 
+            element.classList.toggle("valid", valid);
+            element.classList.toggle("invalid", !valid);
 
-
-// Password Validation Logic
-const password = document.getElementById("id_password1");
-const confirmPassword = document.getElementById("id_password2");
-
-const rulesBox = document.getElementById("passwordRules");
-
-const lengthCheck = document.getElementById("lengthCheck");
-const upperCheck = document.getElementById("upperCheck");
-const numberCheck = document.getElementById("numberCheck");
-const specialCheck = document.getElementById("specialCheck");
-const matchCheck = document.getElementById("matchCheck");
-
-let hideTimeout;
-
-function updateRule(rule, valid){
-
-    const icon = rule.querySelector("i");
-
-    if(valid){
-
-        rule.classList.add("valid");
-        rule.classList.remove("invalid");
-
-        icon.className =
-        "fa-solid fa-circle-check";
-
-    }else{
-
-        rule.classList.remove("valid");
-        rule.classList.add("invalid");
-
-        icon.className =
-        "fa-regular fa-circle";
-
-    }
-
-}
-
-function validatePassword(){
-
-    const value = password.value;
-    const confirm = confirmPassword.value;
-
-    if(value.length){
-
-        rulesBox.style.display="block";
-
-        requestAnimationFrame(()=>{
-            rulesBox.classList.add("show");
-            rulesBox.classList.remove("hide");
-        });
-
-    }else{
-
-        rulesBox.classList.remove("show");
-        rulesBox.style.display="none";
-
-        return;
-
-    }
-
-    const hasLength = value.length >= 8;
-    const hasUpper = /[A-Z]/.test(value);
-    const hasNumber = /\d/.test(value);
-    const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=/\\[\];'`~]/.test(value);
-    const hasMatch = confirm.length && value === confirm;
-
-    updateRule(lengthCheck,hasLength);
-    updateRule(upperCheck,hasUpper);
-    updateRule(numberCheck,hasNumber);
-    updateRule(specialCheck,hasSpecial);
-    updateRule(matchCheck,hasMatch);
-
-    clearTimeout(hideTimeout);
-
-    if(
-        hasLength &&
-        hasUpper &&
-        hasNumber &&
-        hasSpecial &&
-        hasMatch
-    ){
-
-        hideTimeout = setTimeout(()=>{
-
-            rulesBox.classList.remove("show");
-            rulesBox.classList.add("hide");
-
-            setTimeout(()=>{
-                rulesBox.style.display="none";
-            },350);
-
-        },1800);
-
-    }
-
-}
-
-password.addEventListener("input",validatePassword);
-
-confirmPassword.addEventListener("input",validatePassword);
-
-
-
-
-
-//Username Availability Check
-
-const usernameInput =
-document.getElementById("id_username");
-
-const usernameIcon =
-document.getElementById("usernameIcon");
-
-const usernameMessage =
-document.getElementById("usernameMessage");
-
-let usernameTimer;
-
-usernameInput.addEventListener("input", function(){
-
-    clearTimeout(usernameTimer);
-
-    const username =
-    this.value.trim();
-
-    if(username.length < 3){
-
-        usernameIcon.className =
-        "fa-regular fa-circle";
-
-        usernameIcon.style.color="#cbd5e1";
-
-        usernameMessage.textContent="";
-
-        return;
-
-    }
-
-    usernameIcon.className =
-    "fa-solid fa-spinner fa-spin";
-
-    usernameIcon.style.color="#005bff";
-
-    usernameMessage.textContent="Checking username...";
-
-    usernameMessage.className="username-loading";
-
-    usernameTimer = setTimeout(()=>{
-
-        fetch(`/accounts/check-username/?username=${encodeURIComponent(username)}`)
-
-        .then(response=>response.json())
-
-        .then(data=>{
-
-            if(data.status==="available"){
-
-                usernameIcon.className =
-                "fa-solid fa-circle-check";
-
-                usernameIcon.style.color="#16a34a";
-
-                usernameMessage.textContent =
-                "Username available";
-
-                usernameMessage.className =
-                "username-success";
-
-            }
-
-            else if(data.status==="taken"){
-
-                usernameIcon.className =
-                "fa-solid fa-circle-xmark";
-
-                usernameIcon.style.color="#dc2626";
-
-                usernameMessage.textContent =
-                "Username already exists";
-
-                usernameMessage.className =
-                "username-error";
-
-            }
-
-        });
-
-    },500);
-
-});
-
-    /* ==========================================
-       PREMIUM SIGNUP BUTTON
-    ========================================== */
-
-    const signupBtn =
-        document.getElementById("signupBtn");
-
-    const btnText =
-        signupBtn.querySelector(".btn-text");
-
-    signupForm.addEventListener("submit", function (e) {
-
-        if (!validatePasswords()) {
-
-            e.preventDefault();
-
-            confirmPassword.focus();
-
-            return;
-
+            icon.className = valid
+                ? "fa-solid fa-circle-check"
+                : "fa-regular fa-circle";
         }
 
-        signupBtn.disabled = true;
+        function validatePassword() {
+            const value = password.value;
+            const confirmation = confirmPassword.value;
 
-        signupBtn.classList.add("loading");
+            const checks = {
+                length: value.length >= 8,
+                upper: /[A-Z]/.test(value),
+                number: /\d/.test(value),
+                special: /[!@#$%^&*(),.?":{}|<>_\-+=/\\[\];'`~]/.test(value),
+                match: confirmation.length > 0 && value === confirmation
+            };
 
-        btnText.textContent = "Creating your account...";
+            if (value.length > 0) {
+                rulesBox.style.display = "block";
+                rulesBox.classList.add("show");
+                rulesBox.classList.remove("hide");
+            } else {
+                rulesBox.classList.remove("show");
+                rulesBox.style.display = "none";
+            }
+
+            Object.keys(checks).forEach(key => {
+                updateRule(rules[key], checks[key]);
+            });
+
+            const allValid = Object.values(checks).every(Boolean);
+
+            if (allValid) {
+                passwordError.textContent = "";
+            }
+
+            return allValid;
+        }
+
+        function validatePasswords() {
+            if (!validatePassword()) {
+                passwordError.textContent =
+                    "Please meet all password requirements and make sure both passwords match.";
+                return false;
+            }
+
+            passwordError.textContent = "";
+            return true;
+        }
+
+        password.addEventListener("input", validatePassword);
+        confirmPassword.addEventListener("input", validatePassword);
+
+
+        /* USERNAME AVAILABILITY */
+
+        const usernameInput = document.getElementById("id_username");
+        const usernameIcon = document.getElementById("usernameIcon");
+        const usernameMessage = document.getElementById("usernameMessage");
+
+        let usernameRequest = null;
+        let usernameAvailable = false;
+
+        const reservedUsernames = [
+            "admin", "administrator", "support", "help", "mailerpro",
+            "security", "billing", "api", "www", "root", "system",
+            "postmaster", "webmaster", "noreply", "no-reply"
+        ];
+
+        function showUsernameStatus(icon, color, message, messageClass) {
+            usernameIcon.className = icon;
+            usernameIcon.style.color = color;
+
+            usernameMessage.textContent = message;
+            usernameMessage.className = "field-feedback " + messageClass;
+
+            usernameIcon.parentElement.classList.add("is-visible");
+        }
+
+        function hideUsernameStatus() {
+            usernameIcon.parentElement.classList.remove("is-visible");
+
+            usernameMessage.textContent = "";
+            usernameMessage.className = "field-feedback";
+        }
+
+        usernameInput.addEventListener("input", function () {
+
+            clearTimeout(usernameTimer);
+
+            if (usernameRequest) {
+                usernameRequest.abort();
+                usernameRequest = null;
+            }
+
+            usernameAvailable = false;
+
+            const username = this.value.trim();
+
+            // Empty username: hide everything
+            if (!username) {
+                hideUsernameStatus();
+                return;
+            }
+
+            // Username format validation
+            const usernamePattern = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
+
+            if (!usernamePattern.test(username)) {
+                showUsernameStatus(
+                    "fa-solid fa-circle-xmark",
+                    "#dc2626",
+                    "Use 3–20 characters. Start with a letter; use only letters, numbers or underscores.",
+                    "username-error"
+                );
+                return;
+            }
+
+            // Reserved username validation
+            if (reservedUsernames.includes(username.toLowerCase())) {
+                showUsernameStatus(
+                    "fa-solid fa-circle-xmark",
+                    "#dc2626",
+                    "This username is reserved. Please choose another.",
+                    "username-error"
+                );
+                return;
+            }
+
+            // Show spinner immediately
+            showUsernameStatus(
+                "fa-solid fa-spinner fa-spin",
+                "#005bff",
+                "Checking username...",
+                "username-loading"
+            );
+
+            // Wait until typing stops before sending request
+            usernameTimer = setTimeout(() => {
+
+                if (usernameInput.value.trim() !== username) return;
+
+                usernameRequest = new AbortController();
+
+                fetch(
+                    `/accounts/check-username/?username=${encodeURIComponent(username)}`,
+                    { signal: usernameRequest.signal }
+                )
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Username check failed");
+                    }
+
+                    return response.json();
+                })
+                .then(data => {
+
+                    if (usernameInput.value.trim() !== username) return;
+
+                    usernameRequest = null;
+
+                    if (data.status === "available") {
+
+                        usernameAvailable = true;
+
+                        showUsernameStatus(
+                            "fa-solid fa-circle-check",
+                            "#16a34a",
+                            "Username available",
+                            "username-success"
+                        );
+
+                    } else {
+
+                        usernameAvailable = false;
+
+                        showUsernameStatus(
+                            "fa-solid fa-circle-xmark",
+                            "#dc2626",
+                            data.message || "Please choose another username.",
+                            "username-error"
+                        );
+                    }
+                })
+                .catch(error => {
+
+                    if (error.name === "AbortError") return;
+
+                    usernameRequest = null;
+                    usernameAvailable = false;
+
+                    if (usernameInput.value.trim() !== username) return;
+
+                    showUsernameStatus(
+                        "fa-solid fa-triangle-exclamation",
+                        "#d97706",
+                        "Unable to check username. Please try again.",
+                        "username-loading"
+                    );
+                });
+
+            }, 500);
+
+        });
+
+
+        /* FORM SUBMISSION */
+
+        signupForm.addEventListener("submit", function (event) {
+            if (!validatePasswords()) {
+                event.preventDefault();
+                password.focus();
+                return;
+            }
+
+            if (!signupForm.checkValidity()) {
+                return;
+            }
+
+            if (!usernameAvailable) {
+                event.preventDefault();
+
+                usernameMessage.textContent =
+                    "Please wait for your username availability check to finish.";
+
+                usernameMessage.className = "field-feedback username-error";
+
+                usernameInput.focus();
+            return;
+        }
+
+            signupBtn.disabled = true;
+            signupBtn.classList.add("loading");
+
+            btnText.textContent = "Creating your account...";
+        });
 
     });
+    </script>
 
-});
-
-</script>
 </body>
 </html>
