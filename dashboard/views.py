@@ -12,6 +12,10 @@ from dashboard.models import ActivityLog
 from django.utils import timezone
 from datetime import timedelta
 from automation.models import Automation
+import json
+from django.db.models import Count
+from django.db.models.functions import TruncDate
+from django.http import JsonResponse
 
 
 
@@ -20,7 +24,39 @@ from automation.models import Automation
 @login_required
 def dashboard(request):
 
-    today = timezone.now().date()
+    today = timezone.localdate()
+
+        # ── SMART DASHBOARD WELCOME ──
+    user = request.user
+
+    is_first_dashboard_visit = not user.has_seen_dashboard
+
+    if is_first_dashboard_visit:
+        user.has_seen_dashboard = True
+        user.save(update_fields=["has_seen_dashboard"])
+
+    first_name = user.first_name.strip() or user.username
+
+    current_hour = timezone.localtime().hour
+
+    if current_hour < 12:
+        time_greeting = "Good morning"
+    elif current_hour < 17:
+        time_greeting = "Good afternoon"
+    else:
+        time_greeting = "Good evening"
+
+    if is_first_dashboard_visit:
+        welcome_title = f"Welcome to MailerPro, {first_name}!"
+        welcome_subtitle = (
+            "Your email marketing journey starts here. "
+            "Let's get your account ready."
+        )
+    else:
+        welcome_title = f"Welcome back, {first_name}!"
+        welcome_subtitle = (
+            "Here's what's happening with your account today."
+        )
     last_30_days = today - timedelta(days=30)
     last_60_days = today - timedelta(days=60)
 
@@ -55,6 +91,68 @@ def dashboard(request):
         user=request.user,
         status="unsubscribed"
     ).count()
+
+    # ── SUBSCRIBER GROWTH CHART ──
+    chart_range = request.GET.get("range", "30")
+
+    if chart_range not in ("7", "30", "90"):
+        chart_range = "30"
+
+    chart_days = int(chart_range)
+    chart_start_date = today - timedelta(days=chart_days - 1)
+
+    # Generate dates dynamically, including days without activity
+    chart_dates = [
+        chart_start_date + timedelta(days=i)
+        for i in range(chart_days)
+    ]
+
+    # New subscribers per day
+    daily_new_subscribers = (
+        Subscriber.objects.filter(
+            user=request.user,
+            created_at__date__range=(chart_start_date, today)
+        )
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(total=Count("id"))
+    )
+
+    # Unsubscribe events per day
+    daily_unsubscribes = (
+        ActivityLog.objects.filter(
+            user=request.user,
+            event_type="subscriber_unsub",
+            created_at__date__range=(chart_start_date, today)
+        )
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(total=Count("id"))
+    )
+
+    new_subscribers_by_day = {
+        item["day"]: item["total"]
+        for item in daily_new_subscribers
+    }
+
+    unsubscribes_by_day = {
+        item["day"]: item["total"]
+        for item in daily_unsubscribes
+    }
+
+    subscriber_chart_labels = [
+        day.strftime("%d %b") for day in chart_dates
+    ]
+
+    subscriber_chart_new = [
+        new_subscribers_by_day.get(day, 0)
+        for day in chart_dates
+    ]
+
+    subscriber_chart_unsub = [
+        unsubscribes_by_day.get(day, 0)
+        for day in chart_dates
+    ]
 
     # ── ACTIVITY ──
     recent_activities = ActivityLog.objects.filter(
@@ -119,6 +217,21 @@ def dashboard(request):
 
         # activity feed
         "recent_activities": recent_activities,
+
+
+        "subscriber_chart_labels": json.dumps(subscriber_chart_labels),
+        "subscriber_chart_new": json.dumps(subscriber_chart_new),
+        "subscriber_chart_unsub": json.dumps(subscriber_chart_unsub),
+        "selected_chart_range": chart_range,
+
+
+
+
+        "is_first_dashboard_visit": is_first_dashboard_visit,
+        "time_greeting": time_greeting,
+        "welcome_title": welcome_title,
+        "welcome_subtitle": welcome_subtitle,
+
     }
 
     return render(request, "dashboard/dashboard.html", context)
@@ -214,3 +327,56 @@ def unsubscribe(request, subscriber_id):
     return render(request, "unsubscribed.html")
 
 
+
+
+@login_required
+def subscriber_chart_data(request):
+    today = timezone.localdate()
+
+    chart_range = request.GET.get("range", "30")
+
+    if chart_range not in ("7", "30", "90"):
+        chart_range = "30"
+
+    chart_days = int(chart_range)
+    chart_start_date = today - timedelta(days=chart_days - 1)
+
+    chart_dates = [
+        chart_start_date + timedelta(days=i)
+        for i in range(chart_days)
+    ]
+
+    daily_new = (
+        Subscriber.objects.filter(
+            user=request.user,
+            created_at__date__range=(chart_start_date, today)
+        )
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(total=Count("id"))
+    )
+
+    daily_unsub = (
+        ActivityLog.objects.filter(
+            user=request.user,
+            event_type="subscriber_unsub",
+            created_at__date__range=(chart_start_date, today)
+        )
+        .annotate(day=TruncDate("created_at"))
+        .values("day")
+        .annotate(total=Count("id"))
+    )
+
+    new_by_day = {
+        item["day"]: item["total"] for item in daily_new
+    }
+
+    unsub_by_day = {
+        item["day"]: item["total"] for item in daily_unsub
+    }
+
+    return JsonResponse({
+        "labels": [day.strftime("%d %b") for day in chart_dates],
+        "new": [new_by_day.get(day, 0) for day in chart_dates],
+        "unsub": [unsub_by_day.get(day, 0) for day in chart_dates],
+    })

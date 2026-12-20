@@ -582,6 +582,7 @@ button {
 .db-welcome {
   display: flex;
   justify-content: space-between;
+  text-align: end;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
@@ -2776,4 +2777,1068 @@ button {
 .dashboard-topbar .tb-profile:focus-visible {
     outline: 3px solid rgba(37, 99, 235, .25);
     outline-offset: 2px;
+}
+
+
+
+
+
+
+/* ==========================================================
+   MAILERPRO DASHBOARD — RESPONSIVE REFINEMENT
+   Add at the VERY END of dashboard1.css
+   Existing HTML, Django logic and JavaScript remain unchanged.
+========================================================== */
+
+/* Prevent dashboard content from forcing horizontal overflow */
+.dashboard-main,
+.main-content,
+.db-section,
+.db-welcome,
+.db-section-hd,
+.db-chart-card,
+.db-stat-card,
+.db-metric,
+.db-tool-card {
+    min-width: 0;
+}
+
+.main-content {
+    width: 100%;
+    padding: clamp(16px, 2.2vw, 30px);
+    gap: clamp(20px, 2.4vw, 30px);
+}
+
+/* ---------------- ONBOARDING ---------------- */
+
+.onboarding-card {
+    width: 100%;
+    max-width: none;
+    padding: clamp(18px, 2.5vw, 30px);
+    border-radius: 18px;
+}
+
+.onboarding-card::after {
+    width: clamp(100px, 14vw, 170px);
+    height: clamp(100px, 14vw, 170px);
+    right: -20px;
+    top: -20px;
+    opacity: 0.045;
+}
+
+.onboarding-header {
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.header-text {
+    min-width: 0;
+}
+
+.header-text h2 {
+    font-size: clamp(18px, 2vw, 22px);
+    line-height: 1.35;
+}
+
+.header-text p {
+    max-width: 520px;
+    line-height: 1.6;
+}
+
+.onboarding-visual {
+    width: clamp(90px, 12vw, 140px);
+    height: clamp(90px, 12vw, 140px);
+    flex: 0 0 auto;
+}
+
+.onboarding-list {
+    gap: 12px;
+}
+
+.onboarding-item {
+    align-items: flex-start;
+    gap: 14px;
+    padding: clamp(14px, 1.8vw, 18px);
+    min-width: 0;
+}
+
+.onboarding-item .icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+}
+
+.onboarding-item .content {
+    flex: 1;
+    min-width: 0;
+}
+
+.onboarding-item .content h3 {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.onboarding-item .content p {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.onboarding-item.done {
+    opacity: 1;
+    background: #f8faff;
+}
+
+.onboarding-item.done .content h3,
+.onboarding-item.done .content p {
+    color: #475569;
+}
+
+.btn-primary,
+.btn-secondary {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+/* ---------------- WELCOME AREA ---------------- */
+
+.db-welcome {
+    align-items: center;
+    gap: 14px;
+}
+
+.db-welcome-sub {
+    font-size: clamp(1rem, 1.8vw, 1.3rem);
+    line-height: 1.45;
+}
+
+.db-welcome-right {
+    min-width: 0;
+}
+
+.db-date-range {
+    max-width: 100%;
+}
+
+.db-drp {
+    padding: 7px 12px;
+}
+
+/* ---------------- SECTION HEADINGS ---------------- */
+
+.db-section {
+    gap: 14px;
+}
+
+.db-section-hd {
+    min-width: 0;
+}
+
+.db-section-hd h2 {
+    line-height: 1.4;
+}
+
+/* ---------------- MAIN SUBSCRIBER STATISTICS ---------------- */
+
+.db-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.db-stat-card {
+    padding: 17px;
+    gap: 9px;
+}
+
+.db-stat-label,
+.db-stat-change {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.db-stat-val {
+    font-size: clamp(1.45rem, 2.3vw, 2rem);
+    overflow-wrap: anywhere;
+}
+
+/* ---------------- CAMPAIGN METRICS ---------------- */
+
+/* Keep all six existing metrics, but make them less bulky. */
+.db-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.db-metric {
+    padding: 14px 12px;
+}
+
+.db-metric-val {
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+
+.db-metric-lbl {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* ---------------- CHARTS ---------------- */
+
+.db-chart-card {
+    padding: clamp(15px, 2vw, 22px);
+    overflow: hidden;
+}
+
+.db-chart-hd {
+    min-width: 0;
+}
+
+.db-chart-hd h3,
+.db-chart-hd p {
+    overflow-wrap: anywhere;
+}
+
+.db-chart-legend {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+.db-chart-card canvas {
+    display: block;
+    max-width: 100%;
+}
+
+/* ---------------- RECENT CAMPAIGNS TABLE ---------------- */
+
+.db-table-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.db-table {
+    width: 100%;
+}
+
+.db-table th,
+.db-table td {
+    white-space: nowrap;
+}
+
+/* ---------------- GROWTH TOOLS ---------------- */
+
+.db-tools-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.db-tool-card {
+    padding: clamp(16px, 2vw, 22px);
+}
+
+.db-tool-card h3,
+.db-tool-card p {
+    overflow-wrap: anywhere;
+}
+
+.db-tool-btn {
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* ==========================================================
+   TABLETS
+========================================================== */
+
+@media (max-width: 1024px) {
+    .db-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .db-tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 16px;
+        gap: 22px;
+    }
+
+    .onboarding-card {
+        padding: 18px;
+    }
+
+    .onboarding-header {
+        gap: 10px;
+    }
+
+    .onboarding-visual {
+        width: 88px;
+        height: 88px;
+    }
+
+    .db-welcome {
+        align-items: flex-start;
+    }
+
+    .db-welcome-right {
+        width: 100%;
+    }
+
+    .db-section-hd {
+        align-items: flex-start;
+    }
+
+    .db-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .db-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .db-tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-table-card {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .db-table {
+        min-width: 600px;
+    }
+
+    .chat-box {
+        width: min(450px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        right: 0;
+    }
+}
+
+/* ==========================================================
+   SMALL PHONES
+========================================================== */
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 12px;
+        gap: 18px;
+    }
+
+    .dashboard-title h1 {
+        font-size: 1.35rem;
+    }
+
+    .onboarding-card {
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .onboarding-header {
+        align-items: flex-start;
+    }
+
+    .onboarding-visual {
+        width: 68px;
+        height: 68px;
+        padding: 3px;
+    }
+
+    .header-text h2 {
+        font-size: 17px;
+    }
+
+    .header-text p {
+        font-size: 12px;
+    }
+
+    .onboarding-item {
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .onboarding-item .icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .onboarding-item .content h3 {
+        font-size: 13px;
+    }
+
+    .onboarding-item .content p {
+        font-size: 12px;
+    }
+
+    .db-stats-grid,
+    .db-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .db-stat-card {
+        padding: 13px;
+    }
+
+    .db-stat-val {
+        font-size: 1.4rem;
+    }
+
+    .db-stat-label {
+        font-size: 0.65rem;
+    }
+
+    .db-metric {
+        padding: 12px 9px;
+    }
+
+    .db-metric-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .db-metric-lbl {
+        font-size: 0.62rem;
+    }
+
+    .db-tools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .db-chart-card {
+        padding: 13px;
+    }
+
+    .db-chart-legend {
+        gap: 9px;
+        font-size: 0.7rem;
+    }
+
+    .db-table-hd {
+        padding: 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .chat-box {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+        right: -6px;
+        height: min(500px, 70vh);
+    }
+
+    .support-widget {
+        right: 14px;
+        bottom: 14px;
+    }
+}
+
+/* Extra narrow phones */
+@media (max-width: 360px) {
+    .db-stats-grid,
+    .db-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .onboarding-visual {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+
+
+
+
+
+
+
+
+/* ==========================================
+   DASHBOARD — SIMPLIFIED ANALYTICS
+========================================== */
+
+/* Four important campaign metrics */
+.db-metrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.db-metric {
+    padding: 14px 12px;
+}
+
+.db-metric-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 7px;
+}
+
+.db-metric-val {
+    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+}
+
+/* Shorter campaign chart */
+.db-chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    min-width: 0;
+}
+
+.db-chart-canvas-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Smaller empty state */
+.db-chart-empty {
+    min-height: 140px;
+    padding: 22px 16px;
+}
+
+.db-chart-empty i {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.db-chart-empty h4 {
+    font-size: 0.92rem;
+}
+
+.db-chart-empty p {
+    margin-bottom: 10px;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .db-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-chart-canvas-wrap {
+        height: 180px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 360px) {
+    .db-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+
+
+
+/* Subscriber Growth — Compact Chart */
+.db-subscriber-chart-wrap {
+    height: 210px;
+    min-height: 210px;
+}
+
+@media (max-width: 768px) {
+    .db-subscriber-chart-wrap {
+        height: 180px;
+        min-height: 180px;
+    }
+}
+
+
+
+
+
+
+/* Subscriber Growth Chart */
+.db-subscriber-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 210px;
+    min-height: 210px;
+}
+
+.db-subscriber-chart-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 768px) {
+    .db-subscriber-chart-wrap {
+        height: 180px;
+        min-height: 180px;
+    }
+}
+
+/* ==========================================================
+   MAILERPRO — PREMIUM DASHBOARD VISUAL POLISH
+   Visual improvements only. Existing layout and functionality
+   are preserved.
+========================================================== */
+
+/* Cool, comfortable dashboard background */
+.dashboard-main,
+.main-content {
+    background: #f4f7fc;
+}
+
+.main-content {
+    color: #17243a;
+}
+
+/* Consistent premium card appearance */
+.db-stat-card,
+.db-metric,
+.db-chart-card,
+.db-table-card,
+.db-tool-card {
+    background: #ffffff;
+    border: 1px solid #e7edf5;
+    border-radius: 15px;
+    box-shadow:
+        0 2px 5px rgba(15, 23, 42, 0.025),
+        0 8px 22px rgba(15, 23, 42, 0.035);
+    transition:
+        transform .22s ease,
+        box-shadow .22s ease,
+        border-color .22s ease;
+}
+
+/* Subtle card interaction */
+.db-stat-card:hover,
+.db-metric:hover,
+.db-tool-card:hover {
+    transform: translateY(-3px);
+    border-color: #d5e2f3;
+    box-shadow:
+        0 5px 12px rgba(15, 23, 42, 0.04),
+        0 14px 28px rgba(15, 23, 42, 0.055);
+}
+
+/* Chart and table surfaces */
+.db-chart-card,
+.db-table-card {
+    box-shadow:
+        0 2px 5px rgba(15, 23, 42, 0.02),
+        0 8px 24px rgba(15, 23, 42, 0.035);
+}
+
+.db-chart-card:hover,
+.db-table-card:hover {
+    border-color: #dce6f2;
+}
+
+/* Onboarding section */
+.onboarding-card {
+    border: 1px solid rgba(219, 228, 242, 0.8);
+    border-radius: 18px;
+    box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.035),
+        0 12px 30px rgba(15, 23, 42, 0.045);
+}
+
+.onboarding-item {
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.onboarding-item:not(.done):hover {
+    background: #ffffff;
+    border-color: #cbdcf5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.045);
+}
+
+/* Clearer dashboard headings */
+.dashboard-title h1,
+.db-welcome h1 {
+    color: #17243a;
+    letter-spacing: -0.6px;
+}
+
+.db-section-hd h2 {
+    color: #24334b;
+    letter-spacing: -0.25px;
+}
+
+.db-welcome-sub {
+    color: #718096;
+}
+
+/* Statistics and metric text */
+.db-stat-val,
+.db-metric-val {
+    color: #17243a;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+}
+
+.db-stat-label,
+.db-metric-lbl {
+    color: #718096;
+}
+
+/* Chart headings */
+.db-chart-hd h3 {
+    color: #24334b;
+    font-weight: 700;
+}
+
+.db-chart-hd p {
+    color: #8794a8;
+}
+
+/* Cleaner table header */
+.db-table thead th {
+    background: #f8fafd;
+    color: #718096;
+    font-weight: 650;
+    border-bottom: 1px solid #e7edf5;
+}
+
+.db-table tbody td {
+    border-bottom-color: #edf1f6;
+}
+
+.db-table tbody tr:hover td {
+    background: #f7faff;
+}
+
+/* Cleaner growth tools */
+.db-tool-card h3 {
+    color: #24334b;
+}
+
+.db-tool-card p {
+    color: #718096;
+    line-height: 1.6;
+}
+
+/* Refined controls */
+.db-select,
+.db-drp,
+.db-export-btn {
+    border-color: #e2e9f2;
+    border-radius: 9px;
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.db-select:focus,
+.db-drp:focus,
+.db-export-btn:focus-visible {
+    outline: none;
+    border-color: #8db7ff;
+    box-shadow: 0 0 0 3px rgba(0, 91, 255, 0.09);
+}
+
+/* Consistent keyboard accessibility */
+.db-tool-btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+    outline: 3px solid rgba(0, 91, 255, 0.2);
+    outline-offset: 3px;
+}
+
+/* Keep the visual treatment comfortable on small screens */
+@media (max-width: 768px) {
+    .db-stat-card,
+    .db-metric,
+    .db-chart-card,
+    .db-table-card,
+    .db-tool-card {
+        border-radius: 12px;
+    }
+
+    .db-stat-card:hover,
+    .db-metric:hover,
+    .db-tool-card:hover {
+        transform: none;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .db-stat-card,
+    .db-metric,
+    .db-chart-card,
+    .db-table-card,
+    .db-tool-card,
+    .onboarding-item {
+        transition: none !important;
+    }
+
+    .db-stat-card:hover,
+    .db-metric:hover,
+    .db-tool-card:hover,
+    .onboarding-item:hover {
+        transform: none !important;
+    }
+}
+
+
+/* Align dashboard controls to the far right */
+.db-welcome-right {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+
+
+
+
+/* =========================================
+   MAILERPRO — RESPONSIVE WELCOME MESSAGE
+========================================= */
+
+.db-welcome {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+.db-welcome-left {
+    width: 100%;
+    min-width: 0;
+}
+
+.db-greeting {
+    font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+.db-greeting span,
+.db-greeting strong {
+    display: inline;
+}
+
+.db-welcome-sub {
+    font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+    line-height: 1.6;
+    font-weight: 500;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+    .db-welcome {
+        align-items: flex-start;
+    }
+
+    .db-greeting {
+        font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+    }
+
+    .db-welcome-sub {
+        font-size: 0.95rem;
+    }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+    .db-greeting {
+        font-size: 1.12rem;
+        line-height: 1.45;
+        letter-spacing: -0.025em;
+    }
+
+    .db-welcome-sub {
+        font-size: 0.88rem;
+        line-height: 1.55;
+        margin-top: 6px;
+    }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+    .db-greeting {
+        font-size: 1rem;
+    }
+
+    .db-welcome-sub {
+        font-size: 0.82rem;
+    }
+}
+
+
+/* FIX: Keep welcome message properly left-aligned */
+.db-welcome {
+    display: flex;
+    justify-content: flex-start !important;
+    align-items: flex-start;
+    width: 100%;
+    text-align: left;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.db-welcome-left {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: auto;
+    text-align: left;
+}
+
+.db-greeting,
+.db-welcome-sub {
+    width: 100%;
+    text-align: left;
+    margin-left: 0;
+}
+
+/* Keep dashboard controls on the right */
+.db-welcome-right {
+    justify-content: flex-end;
+}
+
+
+
+
+
+/* =========================================
+   MAILERPRO DASHBOARD FOOTER
+========================================= */
+
+.mp-dashboard-footer {
+    width: 100%;
+    margin-top: auto;
+    padding: 22px 0 10px;
+    border-top: 1px solid #e8edf4;
+    background: transparent;
+    color: #718096;
+}
+
+.mp-footer-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+}
+
+.mp-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mp-footer-logo {
+    font-size: 15px;
+    font-weight: 800;
+    color: #174ea6;
+    letter-spacing: -0.4px;
+}
+
+.mp-footer-tagline {
+    font-size: 12px;
+    color: #8491a5;
+}
+
+.mp-footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.mp-footer-links a {
+    color: #718096;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.mp-footer-links a:hover {
+    color: #005bff;
+}
+
+.mp-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 15px;
+    border-top: 1px solid #edf0f5;
+    font-size: 11px;
+    color: #94a0b2;
+}
+
+.mp-footer-made {
+    font-weight: 500;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+    .mp-footer-main {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .mp-footer-links {
+        justify-content: flex-start;
+        gap: 16px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    .mp-dashboard-footer {
+        padding-top: 18px;
+    }
+
+    .mp-footer-links {
+        gap: 12px 18px;
+    }
+
+    .mp-footer-links a {
+        font-size: 11px;
+    }
+
+    .mp-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: 10px;
+    }
 }

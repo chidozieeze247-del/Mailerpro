@@ -3,13 +3,26 @@
 
 
 {% block contents %}
-    
-<div class="main-content">
 
 <!-- Dashboard Title -->
 <div class="dashboard-title">
     <h1>Dashboard</h1>
 </div>
+
+<div class="db-welcome">
+  <div class="db-welcome-left">
+
+    <div class="db-greeting">
+      <span>{{ time_greeting }}</span>,
+      <strong>{{ welcome_title }}</strong> 👋
+    </div>
+
+{% comment %}     <p class="db-welcome-sub">
+      {{ welcome_subtitle }}
+    </p> {% endcomment %}
+
+  </div>
+  </div>
 
 <!-- ================= ONBOARDING CARD ================= -->
 
@@ -89,28 +102,20 @@
 
 
 
-  <!-- ── WELCOME HEADER ── -->
-  <div class="db-welcome">
-    <div class="db-welcome-left">
-{% comment %}       <div class="db-greeting">
-        <span id="dbGreeting">Good morning</span>,
-        <strong>{{ first_name|default:request.user.username }}</strong> 👋
-      </div> {% endcomment %}
-      <p class="db-welcome-sub">
-        Here's what's happening with your account today.
-      </p>
+<!-- ── DASHBOARD CONTROLS ── -->
+<div class="db-welcome">
+  <div class="db-welcome-right">
+    <div class="db-date-range">
+      <button class="db-drp {% if selected_chart_range == '7' %}active{% endif %}" data-range="7">7D</button>
+      <button class="db-drp {% if selected_chart_range == '30' %}active{% endif %}" data-range="30">30D</button>
+      <button class="db-drp {% if selected_chart_range == '90' %}active{% endif %}" data-range="90">90D</button>
     </div>
-    <div class="db-welcome-right">
-      <div class="db-date-range">
-        <button class="db-drp active" data-range="30">30D</button>
-        <button class="db-drp" data-range="7">7D</button>
-        <button class="db-drp" data-range="90">90D</button>
-      </div>
-      <button class="db-export-btn" id="dbExportBtn">
-        <i class="fas fa-download"></i> Export
-      </button>
-    </div>
+
+    <button class="db-export-btn" id="dbExportBtn">
+      <i class="fas fa-download"></i> Export
+    </button>
   </div>
+</div>
 
   <!-- ══════════════════════════════════
        SUBSCRIBER STATS
@@ -221,7 +226,9 @@
         <a href="{% url 'subscribers:subscribers' %}" class="db-empty-action">Add Subscribers →</a>
       </div>
       {% else %}
-      <canvas id="subscriberChart" height="280"></canvas>
+      <div class="db-chart-canvas-wrap db-subscriber-chart-wrap">
+          <canvas id="subscriberChart"></canvas>
+      </div>
       {% endif %}
     </div>
 
@@ -280,25 +287,6 @@
         <div class="db-metric-lbl">Avg Click Rate</div>
       </div>
 
-      <div class="db-metric">
-        <div class="db-metric-icon" style="background:#cffafe;color:#06b6d4">
-          <i class="fas fa-percentage"></i>
-        </div>
-        <div class="db-metric-val"
-             data-target="{{ avg_ctr|default:0 }}"
-             data-format="pct">0%</div>
-        <div class="db-metric-lbl">Click-to-Open</div>
-      </div>
-
-      <div class="db-metric">
-        <div class="db-metric-icon" style="background:#fee2e2;color:#ef4444">
-          <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <div class="db-metric-val"
-             data-target="{{ spam_rate|default:0 }}"
-             data-format="pct">0.0%</div>
-        <div class="db-metric-lbl">Spam Complaints</div>
-      </div>
 
     </div>
 
@@ -323,7 +311,9 @@
         <a href="{% url 'campaigns:campaign_type' %}" class="db-empty-action">Create Campaign →</a>
       </div>
       {% else %}
-      <canvas id="campaignChart" height="280"></canvas>
+      <div class="db-chart-canvas-wrap">
+        <canvas id="campaignChart"></canvas>
+      </div>
       {% endif %}
     </div>
 
@@ -445,28 +435,44 @@
 
     </div>
 
-    <!-- Growth Sources Chart -->
-    <div class="db-chart-card">
-      <div class="db-chart-hd">
-        <div>
-          <h3>Growth Sources</h3>
-          <p>Where your subscribers are coming from</p>
-        </div>
-      </div>
-      {% if total_subscribers == 0 %}
-      <div class="db-chart-empty">
-        <i class="fas fa-chart-pie"></i>
-        <h4>No data yet</h4>
-        <p>Your subscriber source breakdown will appear here once you start growing your list.</p>
-      </div>
-      {% else %}
-      <canvas id="growthChart" height="240"></canvas>
-      {% endif %}
-    </div>
-
   </div>
 
-</div><!-- /.main-content -->
+
+
+<!-- MAILERPRO DASHBOARD FOOTER -->
+<footer class="mp-dashboard-footer">
+
+    <div class="mp-footer-main">
+
+        <div class="mp-footer-brand">
+            <span class="mp-footer-logo">MailerPro</span>
+            <span class="mp-footer-tagline">
+                Smarter email marketing, made simple.
+            </span>
+        </div>
+
+        <nav class="mp-footer-links">
+            <a href="/help/">Help Center</a>
+            <a href="/contact/">Contact Support</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+        </nav>
+
+    </div>
+
+    <div class="mp-footer-bottom">
+        <span>
+            © {% now "Y" %} MailerPro. All rights reserved.
+        </span>
+
+        <span class="mp-footer-made">
+            Built for better email marketing.
+        </span>
+    </div>
+
+</footer>
+
+{% endblock contents %}
 
 
 
@@ -534,13 +540,55 @@ document.addEventListener('DOMContentLoaded', function () {
     }, duration / steps);
   });
 
-  // ── DATE RANGE BUTTONS ──
-  document.querySelectorAll('.db-drp').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.db-drp').forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
+// ── FUNCTIONAL SUBSCRIBER DATE FILTERS ──
+const chartRangeButtons = document.querySelectorAll('.db-drp');
+const chartDataUrl = "{% url 'dashboard:subscriber_chart_data' %}";
+
+chartRangeButtons.forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+        const selectedRange = this.dataset.range;
+
+        if (!subscriberChart || this.classList.contains('active')) {
+            return;
+        }
+
+        chartRangeButtons.forEach(button => {
+            button.disabled = true;
+        });
+
+        try {
+            const response = await fetch(
+                `${chartDataUrl}?range=${selectedRange}`
+            );
+
+            if (!response.ok) {
+                throw new Error('Unable to load subscriber chart data.');
+            }
+
+            const data = await response.json();
+
+            subscriberChart.data.labels = data.labels;
+            subscriberChart.data.datasets[0].data = data.new;
+            subscriberChart.data.datasets[1].data = data.unsub;
+
+            subscriberChart.update();
+
+            chartRangeButtons.forEach(button => {
+                button.classList.toggle(
+                    'active',
+                    button.dataset.range === selectedRange
+                );
+            });
+
+        } catch (error) {
+            console.error('Subscriber chart error:', error);
+        } finally {
+            chartRangeButtons.forEach(button => {
+                button.disabled = false;
+            });
+        }
     });
-  });
+});
 
   // ── CHART CONFIG ──
   const tooltipConfig = {
@@ -554,13 +602,15 @@ document.addEventListener('DOMContentLoaded', function () {
   // ── SUBSCRIBER GROWTH CHART ──
   const subChartEl = document.getElementById('subscriberChart');
 
+  let subscriberChart = null;
+
   if (subChartEl && !Chart.getChart(subChartEl)) {
     // Use real data from Django if available, else demo
-    const subLabels = {{ subscriber_chart_labels|safe|default:'["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]' }};
-    const subNew    = {{ subscriber_chart_new|safe|default:'[0,0,0,0,0,0,0,0,0,0,0,0]' }};
-    const subUnsub  = {{ subscriber_chart_unsub|safe|default:'[0,0,0,0,0,0,0,0,0,0,0,0]' }};
+    const subLabels = {{ subscriber_chart_labels|safe }};
+    const subNew    = {{ subscriber_chart_new|safe }};
+    const subUnsub  = {{ subscriber_chart_unsub|safe }};
 
-    new Chart(subChartEl, {
+    subscriberChart = new Chart(subChartEl, {
       type: 'line',
       data: {
         labels: subLabels,
@@ -592,14 +642,29 @@ document.addEventListener('DOMContentLoaded', function () {
         ]
       },
       options: {
-        responsive: true,
+          responsive: true,
+          maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: { ...tooltipConfig, mode: 'index', intersect: false }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
+          x: {
+            grid: {
+                display: false
+            },
+            ticks: {
+                font: {
+                    size: 10
+                },
+                color: '#94a3b8',
+                autoSkip: true,
+                maxTicksLimit: 7,
+                maxRotation: 0,
+                minRotation: 0
+            }
+        },
           y: {
             grid: { color: '#f1f5f9' },
             ticks: { font: { size: 11 }, color: '#94a3b8' },
@@ -733,7 +798,6 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 {% endblock scripts %}
 {% load static %}
-{% endblock contents %}
 
 
 

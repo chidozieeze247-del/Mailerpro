@@ -8,6 +8,7 @@ class User(AbstractUser):
     middle_name = models.CharField(max_length=50, blank=True)
     last_name = models.CharField(max_length=50)
     email = models.EmailField(unique=True)
+    has_seen_dashboard = models.BooleanField(default=False)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']   # Django still requires username internally
