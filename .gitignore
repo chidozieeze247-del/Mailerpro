@@ -22,3 +22,5 @@ resume_production_safe.py
 
 # Django collected static files
 /staticfiles/
+.vercel
+.env*
