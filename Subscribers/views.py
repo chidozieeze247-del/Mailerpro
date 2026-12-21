@@ -8,6 +8,9 @@ from io import TextIOWrapper
 from django.http import JsonResponse
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from io import StringIO
 """ from .models import CustomColumn
 from .models import CustomColumn, CustomColumnValue """
 
@@ -165,85 +168,204 @@ def your_view(request):
         }
     ) """
 
+
 @login_required
 def import_subscribers(request):
-    if request.method == "POST":
-        csv_file = request.FILES.get("csv_file")
-        list_id = request.POST.get("list_name")
-        subscriber_type = request.POST.get("import_type")
-
-        # 1. Prevent NoneType crashes if file data gets dropped by the browser
-        if not csv_file:
-            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-                return JsonResponse({"status": "error", "message": "No file uploaded. Please re-select your CSV file."})
-            messages.error(request, "Please upload a valid CSV file.")
-            return redirect("subscribers:subscribers")
-
-        try:
-            selected_list = SubscriberList.objects.get(id=list_id, user=request.user)
-        except SubscriberList.DoesNotExist:
-            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-                return JsonResponse({"status": "error", "message": "Selected subscriber list location not found."})
-            messages.error(request, "Selected list not found.")
-            return redirect("subscribers:subscribers")
-
-        # Grab matching column criteria values passing from your mapping modal form inputs
-        mapped_email_column = request.POST.get("map_email")
-        mapped_first_name_column = request.POST.get("map_first_name")
-        mapped_last_name_column = request.POST.get("map_last_name")
-
-        # ✦ THE RESILIENCE FIX: Read as UTF-8 first, fallback to Latin-1 if special characters break parsing
-        try:
-            file = TextIOWrapper(csv_file.file, encoding="utf-8")
-            reader = csv.DictReader(file)
-            rows = list(reader) # Evaluate the list immediately to find hidden byte decoding bugs
-        except UnicodeDecodeError:
-            # Rewind the file stream data pointer completely back to line 0 header properties
-            csv_file.file.seek(0)
-            
-            # Latin-1 accepts all binary byte sequences seamlessly, allowing it to process international names
-            file = TextIOWrapper(csv_file.file, encoding="latin-1")
-            reader = csv.DictReader(file)
-            rows = list(reader)
-
-        count = 0
-
-        for row in rows:
-            # Safely fetch entries from dynamic column selections or look for default title strings
-            email = row.get(mapped_email_column) if mapped_email_column else row.get("EMAIL") or row.get("Email")
-            
-            if not email:
-                continue
-
-            first_name = row.get(mapped_first_name_column, "") if mapped_first_name_column else row.get("FIRSTNAME") or row.get("First Name", "")
-            last_name = row.get(mapped_last_name_column, "") if mapped_last_name_column else row.get("LASTNAME") or row.get("Last Name", "")
-
-            # Look up or generate standard user accounts
-            subscriber, created = Subscriber.objects.get_or_create(
-                user=request.user,
-                email=email.strip(),
-                defaults={
-                    "subscriber_type": subscriber_type,
-                    "first_name": first_name.strip(),
-                    "last_name": last_name.strip(),
-                    "list_name": selected_list
-                }
-            )
-
-            if created:
-                count += 1
-
-        # 2. Return an async JSON response packet to prevent page-reload visual blinking
-        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            return JsonResponse({
-                "status": "success",
-                "count": count,
-                "message": f"{count} subscribers imported successfully."
-            })
-
-        messages.success(request, f"{count} subscribers imported successfully.")
+    if request.method != "POST":
         return redirect("subscribers:subscribers")
 
+    csv_file = request.FILES.get("csv_file")
+    list_id = request.POST.get("list_name")
+    subscriber_type = request.POST.get("import_type")
+
+    # Validate uploaded file
+    if not csv_file:
+        messages.error(request, "Please upload a valid CSV file.")
+        return redirect("subscribers:subscribers")
+
+    # Validate subscriber type against the actual model choices
+    valid_types = dict(
+        Subscriber._meta.get_field("subscriber_type").choices
+    )
+
+    if subscriber_type not in valid_types:
+        messages.error(request, "Please select a valid import type.")
+        return redirect("subscribers:subscribers")
+
+    # Ensure the selected list belongs to the logged-in user
+    try:
+        selected_list = SubscriberList.objects.get(
+            id=list_id,
+            user=request.user
+        )
+    except (SubscriberList.DoesNotExist, ValueError, TypeError):
+        messages.error(request, "Selected subscriber list not found.")
+        return redirect("subscribers:subscribers")
+
+    # Read the CSV with UTF-8 support and Latin-1 fallback
+    try:
+        file_content = csv_file.read()
+
+        try:
+            decoded_content = file_content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            decoded_content = file_content.decode("latin-1")
+
+        reader = csv.DictReader(
+            StringIO(decoded_content, newline="")
+        )
+
+        if not reader.fieldnames:
+            messages.error(request, "Your CSV file is empty or has no header row.")
+            return redirect("subscribers:subscribers")
+
+        rows = list(reader)
+
+    except Exception:
+        messages.error(request, "Unable to read this CSV file. Please check its format.")
+        return redirect("subscribers:subscribers")
+
+    # Get mapped CSV column names
+    mapped_columns = {
+        "email": request.POST.get("map_email"),
+        "first_name": request.POST.get("map_first_name"),
+        "last_name": request.POST.get("map_last_name"),
+        "sms": request.POST.get("map_sms"),
+        "whatsapp": request.POST.get("map_whatsapp"),
+        "timezone": request.POST.get("map_timezone"),
+    }
+
+    # Read a value using the selected mapping or standard column names
+    def get_column_value(row, mapped_column, fallback_columns=()):
+        if mapped_column:
+            value = row.get(mapped_column)
+            if value is not None:
+                return str(value).strip()
+
+        for column in fallback_columns:
+            value = row.get(column)
+            if value is not None:
+                return str(value).strip()
+
+        return ""
+
+    fallback_columns = {
+        "email": ("EMAIL", "Email", "email", "E-mail"),
+        "first_name": ("FIRSTNAME", "First Name", "first_name"),
+        "last_name": ("LASTNAME", "Last Name", "last_name"),
+        "sms": ("SMS", "SMS Number", "sms"),
+        "whatsapp": ("WhatsApp", "WhatsApp Number", "whatsapp"),
+        "timezone": ("Timezone", "TIMEZONE", "timezone"),
+    }
+
+    created_count = 0
+    updated_count = 0
+    skipped_count = 0
+
+    # Prevent repeated email addresses in the same CSV from being processed twice
+    processed_emails = set()
+
+    for original_row in rows:
+
+        # Clean CSV header names, including possible BOM characters
+        row = {
+            str(key).lstrip("\ufeff").strip(): value
+            for key, value in original_row.items()
+            if key is not None
+        }
+
+        email = get_column_value(
+            row,
+            mapped_columns["email"],
+            fallback_columns["email"]
+        ).lower()
+
+        # Email is required
+        if not email:
+            skipped_count += 1
+            continue
+
+        # Validate email format
+        try:
+            validate_email(email)
+        except ValidationError:
+            skipped_count += 1
+            continue
+
+        # Skip repeated emails inside this CSV
+        if email in processed_emails:
+            skipped_count += 1
+            continue
+
+        processed_emails.add(email)
+
+        # Extract supported subscriber fields
+        subscriber_data = {}
+
+        for field in (
+            "first_name",
+            "last_name",
+            "sms",
+            "whatsapp",
+            "timezone"
+        ):
+            subscriber_data[field] = get_column_value(
+                row,
+                mapped_columns[field],
+                fallback_columns[field]
+            )
+
+        # Create a new subscriber if the email does not exist
+        subscriber, created = Subscriber.objects.get_or_create(
+            user=request.user,
+            email=email,
+            defaults={
+                "subscriber_type": subscriber_type,
+                "first_name": subscriber_data["first_name"],
+                "last_name": subscriber_data["last_name"],
+                "sms": subscriber_data["sms"] or None,
+                "whatsapp": subscriber_data["whatsapp"] or None,
+                "timezone": subscriber_data["timezone"] or None,
+                "list_name": selected_list,
+            }
+        )
+
+        if created:
+            created_count += 1
+            continue
+
+        # Update existing subscriber without overwriting values with blanks
+        changed_fields = []
+
+        if subscriber.subscriber_type != subscriber_type:
+            subscriber.subscriber_type = subscriber_type
+            changed_fields.append("subscriber_type")
+
+        if subscriber.list_name_id != selected_list.id:
+            subscriber.list_name = selected_list
+            changed_fields.append("list_name")
+
+        for field, value in subscriber_data.items():
+            if value and getattr(subscriber, field) != value:
+                setattr(subscriber, field, value)
+                changed_fields.append(field)
+
+        # Do not change subscriber.status
+        if changed_fields:
+            subscriber.save(update_fields=changed_fields)
+            updated_count += 1
+        else:
+            skipped_count += 1
+
+    # Show the import summary
+    summary = (
+        f"Import completed: {created_count} created, "
+        f"{updated_count} updated, {skipped_count} skipped."
+    )
+
+    messages.success(request, summary)
+
+    return redirect("subscribers:subscribers")
 
 
 """ def create_column(request):

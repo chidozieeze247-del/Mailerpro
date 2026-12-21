@@ -136,6 +136,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+
+
 /* The Import Modal */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -144,20 +146,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const overlay = document.getElementById('importOverlay');
   const closeBtn = document.getElementById('closeImportModal');
 
-
   if (!openImportBtn || !modal || !overlay || !closeBtn) {
     console.error('Import modal elements missing');
     return;
   }
 
   openImportBtn.addEventListener('click', () => {
-    modal.classList.add('show');
-    overlay.classList.add('show');
+    window.mpImportNavigation.open();
   });
 
   function closeModal() {
-    modal.classList.remove('show');
-    overlay.classList.remove('show');
+    window.mpImportNavigation.close();
   }
 
   closeBtn.addEventListener('click', closeModal);
@@ -392,188 +391,3 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-document.addEventListener("DOMContentLoaded", function() {
-    // --- Core UI Element Selectors ---
-    const importForm = document.getElementById("csvImportMasterForm"); // Ensure your primary upload <form> has this ID
-    const fieldMapPayloadInput = document.getElementById("hiddenCSVFieldMapPayload");
-    
-    const modal = document.getElementById("mpmapModal");
-    const overlay = document.getElementById("mpmapOverlay");
-    const gridContainer = document.getElementById("mpmapGrid");
-    const progressBar = document.getElementById("mpmapProgressBar");
-    const loadingPortal = document.getElementById("mpLoadingPortal");
-    const loadingDesc = document.getElementById("mpLoadingDesc");
-    
-    // --- Footer Action Buttons ---
-    const confirmBtn = document.getElementById("mpmapConfirm");
-    const resetBtn = document.getElementById("mpmapReset");
-    const skipAllBtn = document.getElementById("mpmapSkipAll");
-    const closeBtn = document.getElementById("mpmapClose");
-    const backBtn = document.getElementById("mpmapBack");
-    
-    // --- Counter Elements ---
-    const countMapped = document.getElementById("mpmapSumMapped");
-    const countSkipped = document.getElementById("mpmapSumSkipped");
-    const countTotal = document.getElementById("mpmapSumTotal");
-    const countRequired = document.getElementById("mpmapSumRequired");
-
-    // Track state of dynamic CSV headers internally
-    let csvHeadersList = [];
-
-    // --- 1. Live Calculations & UI Synchronizer ---
-    function updateMappingCounters() {
-        const selectElements = gridContainer.querySelectorAll(".mpmap-select-target");
-        let mapped = 0;
-        let skipped = 0;
-        let hasEmail = false;
-
-        selectElements.forEach(select => {
-            if (select.value === "email") {
-                hasEmail = true;
-                mapped++;
-            } else if (select.value === "skip") {
-                skipped++;
-            } else if (select.value !== "") {
-                mapped++;
-            }
-        });
-
-        // Update indicators
-        countMapped.textContent = mapped;
-        countSkipped.textContent = skipped;
-        countTotal.textContent = selectElements.length;
-
-        // Manage email requirements block safely
-        if (hasEmail) {
-            countRequired.textContent = "✓ Validated";
-            countRequired.style.color = "#16a34a";
-            confirmBtn.disabled = false;
-        } else {
-            countRequired.textContent = "1 missing";
-            countRequired.style.color = "#ef4444";
-            confirmBtn.disabled = true; // Block submission without a target email key mapping
-        }
-
-        // Handle dynamic progress bar metric animation tracking
-        if (selectElements.length > 0) {
-            const progressPercent = Math.round(((mapped + skipped) / selectElements.length) * 100);
-            progressBar.style.width = `${progressPercent}%`;
-        }
-    }
-
-    // --- 2. Grid Card Event Listeners ---
-    if (gridContainer) {
-        gridContainer.addEventListener("change", function(e) {
-            if (e.target.classList.contains("mpmap-select-target")) {
-                const currentSelect = e.target;
-                
-                // Enforce unique field mappings: If a non-skip option is selected elsewhere, clear it here
-                if (currentSelect.value !== "skip" && currentSelect.value !== "") {
-                    gridContainer.querySelectorAll(".mpmap-select-target").forEach(otherSelect => {
-                        if (otherSelect !== currentSelect && otherSelect.value === currentSelect.value) {
-                            otherSelect.value = ""; // Revert conflicting option profile mapping entries
-                        }
-                    });
-                }
-                updateMappingCounters();
-            }
-        });
-    }
-
-    // --- 3. Global Control System Footers Action Handlers ---
-    if (resetBtn) {
-        resetBtn.addEventListener("click", function() {
-            gridContainer.querySelectorAll(".mpmap-select-target").forEach(select => {
-                select.value = "";
-            });
-            updateMappingCounters();
-        });
-    }
-
-    if (skipAllBtn) {
-        skipAllBtn.addEventListener("click", function() {
-            gridContainer.querySelectorAll(".mpmap-select-target").forEach(select => {
-                if (select.value === "") {
-                    select.value = "skip";
-                }
-            });
-            updateMappingCounters();
-        });
-    }
-
-    // --- 4. AJAX Lifecycle & Glass Loading Portal Activations ---
-    if (confirmBtn) {
-        confirmBtn.addEventListener("click", function(e) {
-            e.preventDefault(); // Intercept full page refresh navigations
-
-            const assembledMappingBlueprint = {};
-            const selectElements = gridContainer.querySelectorAll(".mpmap-select-target");
-
-            selectElements.forEach(select => {
-                const csvColumnHeader = select.getAttribute("data-csv-column");
-                const mappedDestinationField = select.value;
-
-                if (mappedDestinationField && mappedDestinationField !== "skip") {
-                    assembledMappingBlueprint[csvColumnHeader] = mappedDestinationField;
-                }
-            });
-
-            // Package blueprint configurations safely as string token arrays
-            if (fieldMapPayloadInput) {
-                fieldMapPayloadInput.value = JSON.stringify(assembledMappingBlueprint);
-            }
-
-            // Fire tactile loading overlay sequence configurations
-            if (modal) modal.style.display = "none";
-            if (overlay) overlay.style.display = "none";
-            
-            // Turn display grid block on for our glass layer workspace
-            loadingPortal.style.display = "flex";
-
-            // Fun background status message rotation system 
-            setTimeout(() => { loadingDesc.textContent = "Verifying email validation protocols & parsing data fields..."; }, 1500);
-            setTimeout(() => { loadingDesc.textContent = "Committing new subscriber records to your secure core database table..."; }, 3500);
-
-            // Construct multipart stream envelope context payloads
-            const formDataPayload = new FormData(importForm);
-
-            // Background transmission call handling channels
-            fetch(importForm.action, {
-                method: "POST",
-                body: formDataPayload,
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest"
-                }
-            })
-            .then(response => {
-                if (!response.ok) throw new Error("Network data stream channel failure alert executed.");
-                return response.json();
-            })
-            .then(data => {
-                // Drop out loader overlay execution frames
-                loadingPortal.style.display = "none";
-
-                if (data.status === "success") {
-                    alert(`🎉 Success! ${data.count} new subscribers successfully mapped and loaded.`);
-                    window.location.reload(); // Instantly stays on route but clears out view components flawlessly
-                } else {
-                    alert(`⚠️ Error processing import: ${data.message}`);
-                }
-            })
-            .catch(error => {
-                loadingPortal.style.display = "none";
-                console.error("Pipeline processing failure:", error);
-                alert("An unhandled system exception occurred during the row mapping pipeline process.");
-            });
-        });
-    }
-
-    // --- 5. Clean Modal Window Dismissal Interface Closures ---
-    function closeMappingModalWorkspace() {
-        if (modal) modal.style.display = "none";
-        if (overlay) overlay.style.display = "none";
-    }
-
-    if (closeBtn) closeBtn.addEventListener("click", closeMappingModalWorkspace);
-    if (backBtn) backBtn.addEventListener("click", closeMappingModalWorkspace);
-});

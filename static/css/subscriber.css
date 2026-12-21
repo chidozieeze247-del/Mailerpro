@@ -740,38 +740,42 @@
 }
 
 /* Modal */
-.import-modal{
+.import-modal {
     position: fixed;
-    top: 55%;
+    inset: 50% auto auto 50%;
+    top: calc(75px + (100dvh - 75px) / 2);
     left: 50%;
-    transform: translate(-50%, -50%) scale(.96);
-
-    width: 700px;
-    max-height: 85vh;
-
-    background: #fff;
-    border-radius: 18px;
-
-    box-shadow:
-        0 25px 80px rgba(15,23,42,.18);
+    transform: translate(-50%, -50%) scale(.98);
+    max-height: calc(100dvh - 100px);
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
 
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 16px;
+
+    box-shadow: 0 18px 50px rgba(15, 23, 42, .14);
+
     overflow: hidden;
 
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: .3s ease;
 
-    z-index: 1000;
+    transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+
+    z-index: 199;
+    box-sizing: border-box;
 }
 
 /* Show state */
 .import-modal.show {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
 }
 .modal-overlay.show {
   opacity: 1;
@@ -827,29 +831,41 @@
 }
 
 /* Body */
-.import-body{
+.import-body {
     flex: 1;
-
+    min-height: 0;
     padding: 24px;
-
     overflow-y: auto;
 
     display: flex;
-    justify-content: center;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+#importStep1 {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex-shrink: 0;
 }
 
 /* Cards */
 .import-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.2rem;
+    flex-shrink: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    order: 1;
 }
 
 .import-card {
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 1.2rem;
+  padding: 16px;
+  min-height: 140px;
+  gap: 9px;
   cursor: pointer;
   transition: all 0.25s ease;
   background: #fff;
@@ -884,6 +900,60 @@
   font-size: .82rem;
   color: var(--muted);
   line-height: 1.4;
+}
+
+
+
+@media (max-width: 600px) {
+    .import-body {
+        padding: 16px;
+    }
+
+    #importStep1 {
+        gap: 16px;
+    }
+
+    .import-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .import-card {
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .import-card p {
+        font-size: 0.85rem;
+    }
+
+    .next-container {
+        padding-top: 0;
+    }
+}
+
+
+@media (max-width: 600px) {
+    .import-modal {
+        width: calc(100vw - 28px);
+        max-height: calc(100dvh - 90px);
+        border-radius: 14px;
+        top: calc(95px + (100dvh - 95px) / 2);
+    }
+
+    .import-header {
+        padding: 17px 18px;
+    }
+
+    .import-body {
+        padding: 18px;
+    }
+}
+
+@media (max-height: 600px) {
+    .import-modal {
+        max-height: calc(100dvh - 24px);
+    }
 }
 
 
@@ -1188,41 +1258,62 @@ cursor:pointer;
   display: grid;
   grid-template-columns: repeat(2,1fr);
   gap: 16px;
-}
+} 
 
 .import-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+    position: relative;
+    min-width: 0;
+    min-height: 140px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    cursor: pointer;
+    transition: border-color .2s ease,
+                background .2s ease,
+                box-shadow .2s ease;
 }
 
 .import-card i {
-  font-size: 2.4rem;
-  color: var(--primary);
-  margin-bottom: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 18px;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 10px;
+    margin: 0;
 }
 
 .import-card h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
+    margin: 0;
+    color: #172033;
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.2px;
+    font-size: .95rem;
 }
 
 .import-card p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  line-height: 1.4;
+    margin: 0;
+    color: #64748b;
+    font-size: .82rem;
+    line-height: 1.45;
 }
 
 .import-card:hover {
-  background: #f3f7ff;
-  box-shadow: 0 10px 24px rgba(0, 91, 255, 0.12);
-  transform: translateY(-4px);
+    border-color: #93b4f8;
+    background: #fbfdff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
 }
 
 /* Footer links */
@@ -1249,8 +1340,15 @@ cursor:pointer;
 
 @media (max-width: 900px) {
   .import-cards {
-    grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
   }
+}
+
+@media (max-width: 360px) {
+    .import-cards {
+        grid-template-columns: 1fr;
+    }
 }
 
 
@@ -1284,7 +1382,7 @@ cursor:pointer;
 }
 
 .import-step-header p{
-    margin-top: 30%;
+    margin: 4px 0 0;
     font-size:.95rem;
     line-height:1.7;
     color: #000000;
@@ -1515,32 +1613,88 @@ cursor:pointer;
     display:none;
     width:100%;
 }
+
+/* Step 2 Navigation */
+.import-step-navigation {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #e8edf4;
+    box-sizing: border-box;
+}
+
+#backToStep1Btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 100px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid #dbe3ee;
+    border-radius: 9px;
+    background: #fff;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+#backToStep1Btn:hover {
+    background: #f8fafc;
+    border-color: var(--primary);
+    color: var(--primary);
+}
 .import-card.selected {
-  border: 2px solid var(--primary);
-  background: #f3f7ff;
-  cursor: pointer;
+    border: 1.5px solid #2563eb;
+    background: #f5f9ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+    cursor: pointer;
 }
 
 #nextBtn {
-  padding: 10px 18px;
-  margin-bottom: 20px;
-  border: none;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 6px;
-  cursor: pointer;
-  opacity: 0.5;
+    width: auto;
+    min-width: 88px;
+    min-height: 38px;
+    padding: 0 18px;
+    margin-bottom: 35px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: .5;
+    transition: background .2s ease, box-shadow .2s ease;
 }
 
 #nextBtn.enabled {
-  opacity: 1;
+    opacity: 1;
+}
+
+#nextBtn.enabled:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 3px 10px rgba(0, 91, 255, .16);
 }
 
 .next-container {
-  justify-content: flex-end;
-  margin-top: 10%;
-  text-align: right;
-  display: none;
+    display: none;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 6px 0;
+    order: 2;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 3;
 }
 
 

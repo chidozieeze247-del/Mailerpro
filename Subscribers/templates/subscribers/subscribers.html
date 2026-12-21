@@ -637,6 +637,14 @@
   </div>
     </div>
 
+    <!-- Step Navigation -->
+    <div class="import-step-navigation">
+      <button type="button" id="backToStep1Btn">
+        <i class="fas fa-arrow-left"></i>
+        Back
+      </button>
+    </div>
+
   </div>
 
 </form>
@@ -768,7 +776,7 @@
 
 
 
-
+{% endblock contents %}
 {% block scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -781,22 +789,115 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const step1 = document.getElementById("importStep1");
   const step2 = document.getElementById("importStep2");
+    const importModal = document.getElementById("importModal");
+  const importOverlay = document.getElementById("importOverlay");
+
+  // Central navigation for the import wizard
+  function renderImportStep(step) {
+    const isOpen = Boolean(step);
+
+    importModal.classList.toggle("show", isOpen);
+    importOverlay.classList.toggle("show", isOpen);
+
+    if (!isOpen) {
+      window.mpMappingModal?.hide();
+      return;
+    }
+
+    step1.style.display = step === "step1" ? "flex" : "none";
+    step2.style.display = step === "step1" ? "none" : "block";
+
+    if (step === "mapping") {
+      window.mpMappingModal?.show();
+    } else {
+      window.mpMappingModal?.hide();
+    }
+  }
+
+function pushImportStep(step) {
+    const currentDepth = history.state?.mailerProImportDepth || 0;
+
+    history.pushState(
+      {
+        ...(history.state || {}),
+        mailerProImportStep: step,
+        mailerProImportDepth: currentDepth + 1
+      },
+      "",
+      location.href
+    );
+
+    renderImportStep(step);
+}
+
+  window.mpImportNavigation = {
+    open() {
+      if (history.state?.mailerProImportStep) {
+        renderImportStep(history.state.mailerProImportStep);
+        return;
+      }
+
+      pushImportStep("step1");
+    },
+
+    next() {
+      pushImportStep("step2");
+    },
+
+    openMapping() {
+      pushImportStep("mapping");
+    },
+
+    back() {
+      history.back();
+    },
+
+    close() {
+      const depth = history.state?.mailerProImportDepth || 1;
+
+      if (history.state?.mailerProImportStep) {
+        history.go(-depth);
+      } else {
+        renderImportStep(null);
+      }
+    }
+  };
+
+  window.addEventListener("popstate", function(event) {
+    renderImportStep(event.state?.mailerProImportStep || null);
+  });
 
   cards.forEach(card => {
     card.addEventListener("click", function (e) {
 
       if (e.target.tagName === "INPUT") return;
 
+      // Clicking the selected card again deselects it
+      if (card.classList.contains("selected")) {
+
+        card.classList.remove("selected");
+        card.querySelector("input").checked = false;
+
+        selectedType = null;
+        document.getElementById("importTypeInput").value = "";
+
+        nextContainer.style.display = "none";
+        nextBtn.classList.remove("enabled");
+
+        return;
+      }
+
+      // Clear previous selection
       cards.forEach(c => {
         c.classList.remove("selected");
         c.querySelector("input").checked = false;
       });
 
+      // Select the new card
       card.classList.add("selected");
       card.querySelector("input").checked = true;
 
       selectedType = card.dataset.type;
-
       document.getElementById("importTypeInput").value = selectedType;
 
       nextContainer.style.display = "flex";
@@ -804,23 +905,27 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  nextBtn.addEventListener("click", function () {
+// Move from Step 1 to Step 2
+// Move from Step 1 to Step 2
+nextBtn.addEventListener("click", function () {
     if (!selectedType) return;
 
-    step1.style.display = "none";
-    step2.style.display = "block";
-  });
+    window.mpImportNavigation.next();
+});
 
-  {% if uploaded_file %}
-    document.getElementById("importModal").classList.add("show");
-    document.getElementById("importOverlay").classList.add("show");
+// Return from Step 2 to Step 1
+const backToStep1Btn = document.getElementById("backToStep1Btn");
 
-    step1.style.display = "none";
-    step2.style.display = "block";
+backToStep1Btn.addEventListener("click", function () {
+    window.mpImportNavigation.back();
+});
+
+{% if uploaded_file %}
+    window.mpImportNavigation.next();
 
     document.getElementById("uploadedFilePreview").style.display = "block";
     document.getElementById("fileNameDisplay").innerText = "{{ uploaded_file }}";
-  {% endif %}
+{% endif %}
 
 });
 
@@ -961,7 +1066,11 @@ setTimeout(() => {
   function buildCard(col){
     const key     = col.toLowerCase().trim();
     const autoVal = AUTO[key] || '';
-    mappings[col] = autoVal;
+    const savedVal = Object.prototype.hasOwnProperty.call(mappings, col)
+      ? mappings[col]
+      : autoVal;
+
+    mappings[col] = savedVal;
 
     const samples  = (preview[col] || []).filter(Boolean).slice(0,3);
     const isReq    = autoVal === 'email';
@@ -990,7 +1099,7 @@ setTimeout(() => {
         <label class="mpmap-skip-label">
           <input type="checkbox" class="mpmap-skip-chk"
                  data-col="${escHtml(col)}"
-                 ${!autoVal ? 'checked' : ''}>
+                 ${!savedVal ? 'checked' : ''}
           Skip
         </label>
       </div>
@@ -1000,7 +1109,7 @@ setTimeout(() => {
       <div class="mpmap-map-row">
         <i class="fas fa-arrow-right mpmap-arrow"></i>
         <select class="mpmap-field-select" data-col="${escHtml(col)}">
-          ${buildSelect(col, autoVal)}
+          ${buildSelect(col, savedVal)}
         </select>
       </div>
 
@@ -1045,17 +1154,30 @@ setTimeout(() => {
   }
 
   /* ── BUILD ALL CARDS ── */
-  function buildGrid(cols, prev){
-    headers  = cols;
-    preview  = prev || {};
-    mappings = {};
+function buildGrid(cols, prev){
+
+    // Keep mappings when reopening the same CSV.
+    const sameHeaders =
+      headers.length === cols.length &&
+      headers.every((header, index) => header === cols[index]);
+
+    // A different CSV needs a fresh mapping.
+    if (!sameHeaders) {
+      mappings = {};
+    }
+
+    headers = cols;
+    preview = prev || {};
+
     grid.innerHTML = '';
+
     cols.forEach(function(col){
       grid.appendChild(buildCard(col));
     });
+
     sumTotal.textContent = cols.length;
     updateState();
-  }
+}
 
   /* ── UPDATE STATE ── */
   function updateState(){
@@ -1097,26 +1219,44 @@ setTimeout(() => {
   }
 
   /* ── OPEN ── */
-  function openModal(cols, prev){
-    buildGrid(
-      cols && cols.length ? cols : getDemoCols(),
-      prev  || getDemoPreview()
-    );
+  /* ── SHOW MAPPING MODAL ── */
+  function showModal(){
     overlay.classList.add('open');
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
 
-  /* ── CLOSE ── */
+  /* ── HIDE MAPPING MODAL ── */
   function closeModal(){
     overlay.classList.remove('open');
     modal.classList.remove('open');
     document.body.style.overflow = '';
   }
 
+  // Allow the main import navigation controller to show/hide Mapping.
+  window.mpMappingModal = {
+    show: showModal,
+    hide: closeModal
+  };
+
+  /* ── OPEN ── */
+  function openModal(cols, prev){
+    buildGrid(
+      cols && cols.length ? cols : getDemoCols(),
+      prev || getDemoPreview()
+    );
+
+    if (window.mpImportNavigation) {
+      window.mpImportNavigation.openMapping();
+    } else {
+      showModal();
+    }
+  }
+
   /* ── RESET ── */
   resetBtn.addEventListener('click', function(){
-    buildGrid(headers, preview);
+      mappings = {};
+      buildGrid(headers, preview);
   });
 
   /* ── SKIP ALL UNMAPPED ── */
@@ -1163,11 +1303,23 @@ setTimeout(() => {
   });
 
   /* ── CLOSE TRIGGERS ── */
-  closeBtn.addEventListener('click', closeModal);
-  backBtn.addEventListener('click',  closeModal);
-  overlay.addEventListener('click',  closeModal);
+
+  function returnToImportStep(){
+    if (window.mpImportNavigation && modal.classList.contains('open')) {
+      window.mpImportNavigation.back();
+    } else {
+      closeModal();
+    }
+  }
+
+  closeBtn.addEventListener('click', returnToImportStep);
+  backBtn.addEventListener('click', returnToImportStep);
+  overlay.addEventListener('click', returnToImportStep);
+
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape') closeModal();
+    if (e.key === 'Escape' && modal.classList.contains('open')) {
+      returnToImportStep();
+    }
   });
 
   /* ── WIRE MAPPING LINK ── */
@@ -1262,14 +1414,11 @@ setTimeout(() => {
 
 
 </script>
-{% endblock %}
 
-
-
-{% load static %}
 <script src="{% static 'js/seglist.js' %}"></script>
 <script src="{% static 'js/subscriber.js' %}"></script>
-{% endblock contents %}
+
+{% endblock scripts %}
 
 
 
