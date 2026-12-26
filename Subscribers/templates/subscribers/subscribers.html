@@ -566,15 +566,20 @@
     </div>
 
     <!-- Step indicator -->
+    <!-- Step indicator -->
     <div class="step-box-2 active">
-      <span class="step-number">1</span>
-      <div>
-        <h3>Upload File</h3>
-        <div class="ups-file">
-          <p>Select a file containing your contacts.</p>
-          <a href="#"><i class="fas fa-download"></i> Download example file (.csv)</a>
+        <span class="step-number">1</span>
+        <div>
+            <h3>Upload File</h3>
+            <div class="ups-file">
+                <p>Select a file containing your contacts.</p>
+
+                <a href="#" id="csvDownloadLink">
+                    <i class="fas fa-download"></i>
+                    <span>Download example file (.csv)</span>
+                </a>
+            </div>
         </div>
-      </div>
     </div>
 
     <!-- Upload Area (NOW FUNCTIONAL) -->
@@ -584,6 +589,11 @@
       <i class="fas fa-cloud-upload-alt"></i>
       <h4>Drag & drop your file here</h4>
       <span>or click to upload</span>
+    </div>
+
+    <div id="csvUploadError" class="csv-upload-error" style="display:none;">
+      <i class="fas fa-exclamation-circle"></i>
+      <span>Please upload a CSV file before opening column mapping.</span>
     </div>
 
     <div id="uploadedFilePreview" style="display:none; margin-top:15px;">
@@ -600,42 +610,58 @@
       </p>
     </div>
 
- <!-- Next Steps -->
+
+    <!-- Next Steps -->
     <div class="next-steps">
-    <div class="mapping-step">
 
-        <div class="map-head">
-            <span class="step-number num-2">2</span>
-            <strong>Mapping Data</strong>
+        <!-- STEP 2: Select Subscriber List -->
+        <div class="import-list-section">
+
+
+            <label class="import-list-label" for="importSubscriberList">
+              <span class="step-number num-2">2</span>
+              Add to List
+            </label>
+
+            <select
+                class="import-list-select"
+                id="importSubscriberList"
+                name="list_name"
+                required
+            >
+                <option value="">Select a list</option>
+
+                {% for lst in lists %}
+                <option value="{{ lst.id }}">
+                    {{ lst.name }} ({{ lst.subscriber_count }})
+                </option>
+                {% endfor %}
+            </select>
+            <div id="csvListError" class="csv-upload-error" style="display:none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Please select a subscriber list before opening column mapping.</span>
+            </div>
+
         </div>
-
-    <a href="#" class="step-box step-2">
-        Mapping
-    </a>
-
-    </div>
 
         <div class="step-divider"></div>
 
-    <div class="import-list-section">
+        <!-- STEP 3: Mapping Data -->
+        <div class="mapping-step">
 
-    <label class="import-list-label">
-        Add to List
-    </label>
+            <div class="map-head">
+                <span class="step-number num-2">3</span>
+                <strong>Mapping Data</strong>
+            </div>
 
-    <select class="import-list-select" name="list_name" required>
-        <option value="">Select a list</option>
+            <a href="#" class="step-box step-2">
+                Mapping
+            </a>
 
-        {% for lst in lists %}
-        <option value="{{ lst.id }}">
-            {{ lst.name }} ({{ lst.subscriber_count }})
-        </option>
-        {% endfor %}
+        </div>
 
-    </select>
-
-  </div>
     </div>
+
 
     <!-- Step Navigation -->
     <div class="import-step-navigation">
@@ -779,21 +805,228 @@
 {% endblock contents %}
 {% block scripts %}
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+
+
+function initializeImportWizard() {
+
+  const STORAGE_KEY = "mailerpro_import_wizard_v1";
+  const MAPPING_KEY = "mailerpro_import_mapping_v1";
 
   let selectedType = null;
+  let currentStep = null;
+  let wizardToken = null;
+  let wizardHistoryDepth = 0;
 
   const cards = document.querySelectorAll(".import-card");
   const nextBtn = document.getElementById("nextBtn");
   const nextContainer = document.getElementById("nextContainer");
-
   const step1 = document.getElementById("importStep1");
   const step2 = document.getElementById("importStep2");
-    const importModal = document.getElementById("importModal");
+  const importModal = document.getElementById("importModal");
   const importOverlay = document.getElementById("importOverlay");
+  const importTypeInput = document.getElementById("importTypeInput");
+  const backToStep1Btn = document.getElementById("backToStep1Btn");
+  const importForm = document.getElementById("importForm");
+  const csvInput = document.getElementById("csvFile");
 
-  // Central navigation for the import wizard
+  const STEP_DEPTH = {
+    step1: 1,
+    step2: 2,
+    mapping: 3
+  };
+
+  function readStorage(key) {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) || "null");
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveWizardState() {
+    if (!currentStep) return;
+
+    const formValues = {};
+
+    if (importForm) {
+      Array.from(importForm.elements).forEach(el => {
+        if (
+          !el.name ||
+          el.type === "file" ||
+          el.name === "csrfmiddlewaretoken" ||
+          el.name.startsWith("map_")
+        ) return;
+
+        if (el.type === "checkbox") {
+          if (!formValues[el.name]) formValues[el.name] = [];
+          if (el.checked) formValues[el.name].push(el.value);
+        } else if (el.type === "radio") {
+          if (el.checked) formValues[el.name] = el.value;
+        } else {
+          formValues[el.name] = el.value;
+        }
+      });
+    }
+
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        open: true,
+        step: currentStep,
+        selectedType: selectedType,
+        token: wizardToken,
+        formValues: formValues
+      }));
+    } catch (error) {
+      console.warn("Could not save import wizard state.", error);
+    }
+  }
+
+  function clearSavedState() {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(MAPPING_KEY);
+      if (window.mpImportFileStore) {
+        window.mpImportFileStore.clear().catch(error => {
+          console.warn("Could not clear saved CSV file.", error);
+        });
+      }
+    } catch (error) {
+      console.warn("Could not clear import wizard state.", error);
+    }
+    
+  }
+
+
+
+    // Save the actual CSV file in IndexedDB so it survives page refreshes.
+  const IMPORT_FILE_DB = "mailerpro_import_files_v1";
+
+  function openImportFileDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(IMPORT_FILE_DB, 1);
+
+      request.onupgradeneeded = function () {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("files")) {
+          db.createObjectStore("files");
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  window.mpImportFileStore = {
+    async save(file) {
+      const db = await openImportFileDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("files", "readwrite");
+
+        tx.objectStore("files").put({
+          blob: file,
+          name: file.name,
+          type: file.type,
+          lastModified: file.lastModified
+        }, "csv");
+
+        tx.oncomplete = () => {
+          db.close();
+          resolve(true);
+        };
+
+        tx.onerror = () => {
+          db.close();
+          reject(tx.error);
+        };
+
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      });
+    },
+
+    async get() {
+      const db = await openImportFileDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("files", "readonly");
+        const request = tx.objectStore("files").get("csv");
+
+        request.onsuccess = () => {
+          const record = request.result;
+          db.close();
+
+          if (!record) {
+            resolve(null);
+            return;
+          }
+
+          resolve(new File(
+            [record.blob],
+            record.name,
+            {
+              type: record.type || "text/csv",
+              lastModified: record.lastModified || Date.now()
+            }
+          ));
+        };
+
+        request.onerror = () => {
+          db.close();
+          reject(request.error);
+        };
+      });
+    },
+
+    async clear() {
+      const db = await openImportFileDB();
+
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").delete("csv");
+
+        tx.oncomplete = () => {
+          db.close();
+          resolve(true);
+        };
+
+        tx.onerror = () => {
+          db.close();
+          reject(tx.error);
+        };
+      });
+    }
+  };
+
+  async function restoreSavedCsv() {
+    if (!csvInput || !window.mpImportFileStore) return false;
+
+    try {
+      const file = await window.mpImportFileStore.get();
+
+      if (!file) return false;
+
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      csvInput.files = transfer.files;
+
+      csvInput.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+
+      return true;
+    } catch (error) {
+      console.warn("Could not restore saved CSV file.", error);
+      return false;
+    }
+  }
+
   function renderImportStep(step) {
+    currentStep = step;
+
     const isOpen = Boolean(step);
 
     importModal.classList.toggle("show", isOpen);
@@ -812,122 +1045,378 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       window.mpMappingModal?.hide();
     }
+
+    saveWizardState();
   }
 
-function pushImportStep(step) {
-    const currentDepth = history.state?.mailerProImportDepth || 0;
+  function updateSelection(type) {
+    selectedType = type || null;
+
+    cards.forEach(card => {
+      const selected = card.dataset.type === selectedType;
+
+      card.classList.toggle("selected", selected);
+
+      const checkbox = card.querySelector("input");
+      if (checkbox) checkbox.checked = selected;
+    });
+
+    if (importTypeInput) {
+      importTypeInput.value = selectedType || "";
+    }
+
+    nextContainer.style.display = selectedType ? "flex" : "none";
+    nextBtn.classList.toggle("enabled", Boolean(selectedType));
+  }
+
+  function resetWizard() {
+    selectedType = null;
+
+    updateSelection(null);
+
+    if (importForm) {
+      importForm.reset();
+
+      importForm.querySelectorAll('[name^="map_"]').forEach(input => {
+        input.remove();
+      });
+    }
+
+    if (csvInput) csvInput.value = "";
+    window.mpResetCsvDownload?.();
+
+    const preview = document.getElementById("uploadedFilePreview");
+    const fileName = document.getElementById("fileNameDisplay");
+
+    if (preview) preview.style.display = "none";
+    if (fileName) fileName.textContent = "";
+
+    window.mpCsvHeaders = [];
+    window.mpCsvPreview = {};
+
+    window.mpMappingModal?.reset();
+  }
+
+  function makeHistoryState(step, guard = false) {
+    return {
+      ...(history.state || {}),
+      mpImportWizard: !guard,
+      mpImportGuard: guard,
+      mpImportToken: wizardToken,
+      mpImportStep: guard ? null : step
+    };
+  }
+
+  function pushWizardStep(step) {
+    if (!wizardToken) return;
 
     history.pushState(
-      {
-        ...(history.state || {}),
-        mailerProImportStep: step,
-        mailerProImportDepth: currentDepth + 1
-      },
-      "",
-      location.href
+      makeHistoryState(step),
+      ""
     );
 
+    wizardHistoryDepth = STEP_DEPTH[step];
+
     renderImportStep(step);
-}
+  }
+
+  function startWizardHistory(step) {
+    wizardToken = "mp-import-" + Date.now() + "-" +
+      Math.random().toString(36).slice(2);
+
+    // Hidden history entry. Browser Back from Step 1
+    // returns here instead of leaving the subscribers page.
+    history.pushState(
+      makeHistoryState(null, true),
+      ""
+    );
+
+    wizardHistoryDepth = 0;
+
+    history.pushState(
+      makeHistoryState("step1"),
+      ""
+    );
+
+    wizardHistoryDepth = 1;
+
+    if (step !== "step1") {
+      pushWizardStep("step2");
+    }
+
+    if (step === "mapping") {
+      pushWizardStep("mapping");
+    }
+  }
+
+  function closeFromHistory() {
+    clearSavedState();
+    resetWizard();
+
+    wizardToken = null;
+    wizardHistoryDepth = 0;
+
+    renderImportStep(null);
+  }
 
   window.mpImportNavigation = {
-    open() {
-      if (history.state?.mailerProImportStep) {
-        renderImportStep(history.state.mailerProImportStep);
-        return;
-      }
 
-      pushImportStep("step1");
+    open() {
+      clearSavedState();
+      resetWizard();
+
+      startWizardHistory("step1");
+      renderImportStep("step1");
     },
 
     next() {
-      pushImportStep("step2");
+      if (currentStep === "step1" && selectedType) {
+        pushWizardStep("step2");
+      }
     },
 
     openMapping() {
-      pushImportStep("mapping");
+      const csvFile = document.getElementById("csvFile")?.files?.[0];
+      const uploadError = document.getElementById("csvUploadError");
+      const listInput = document.getElementById("importSubscriberList");
+      const listError = document.getElementById("csvListError");
+
+      if (!csvFile) {
+        if (uploadError) uploadError.style.display = "flex";
+        return;
+      }
+
+      if (!listInput || !listInput.value) {
+        if (listError) listError.style.display = "flex";
+        return;
+      }
+
+      if (!Array.isArray(window.mpCsvHeaders) || !window.mpCsvHeaders.length) {
+        if (uploadError) {
+          uploadError.querySelector("span").textContent =
+            "Your CSV is still being processed. Please wait.";
+          uploadError.style.display = "flex";
+        }
+        return;
+      }
+
+      if (uploadError) uploadError.style.display = "none";
+      if (listError) listError.style.display = "none";
+
+      if (currentStep === "step2") {
+        pushWizardStep("mapping");
+      }
     },
 
     back() {
-      history.back();
+      if (
+        currentStep === "mapping" ||
+        currentStep === "step2"
+      ) {
+        history.back();
+      }
     },
 
     close() {
-      const depth = history.state?.mailerProImportDepth || 1;
-
-      if (history.state?.mailerProImportStep) {
-        history.go(-depth);
+      if (wizardHistoryDepth > 0 && wizardToken) {
+        history.go(-wizardHistoryDepth);
       } else {
-        renderImportStep(null);
+        closeFromHistory();
       }
+    },
+
+    getStep() {
+      return currentStep;
+    },
+
+    complete() {
+      clearSavedState();
+      wizardToken = null;
+      wizardHistoryDepth = 0;
     }
   };
+    // Open Import Subscribers modal.
+  const openImportButton = document.getElementById("openImportSubscribers");
 
-  window.addEventListener("popstate", function(event) {
-    renderImportStep(event.state?.mailerProImportStep || null);
+  if (openImportButton) {
+    openImportButton.addEventListener("click", function () {
+      window.mpImportNavigation.open();
+    });
+  }
+
+  // Browser Back and Forward navigation.
+  window.addEventListener("popstate", function (event) {
+
+    const state = event.state;
+
+    if (
+      state &&
+      state.mpImportToken &&
+      state.mpImportToken === wizardToken &&
+      state.mpImportGuard
+    ) {
+      closeFromHistory();
+      return;
+    }
+
+    if (
+      state &&
+      state.mpImportWizard &&
+      state.mpImportToken === wizardToken
+    ) {
+      const step = state.mpImportStep;
+
+      if (STEP_DEPTH[step]) {
+        wizardHistoryDepth = STEP_DEPTH[step];
+
+        renderImportStep(step);
+      }
+
+      return;
+    }
+
+    // If the wizard history is no longer available,
+    // do not leave a stale modal visible.
+    if (currentStep) {
+      closeFromHistory();
+    }
   });
 
+  // Import option selection.
   cards.forEach(card => {
+
     card.addEventListener("click", function (e) {
 
       if (e.target.tagName === "INPUT") return;
 
-      // Clicking the selected card again deselects it
-      if (card.classList.contains("selected")) {
+      const newType = card.classList.contains("selected")
+        ? null
+        : card.dataset.type;
 
-        card.classList.remove("selected");
-        card.querySelector("input").checked = false;
-
-        selectedType = null;
-        document.getElementById("importTypeInput").value = "";
-
-        nextContainer.style.display = "none";
-        nextBtn.classList.remove("enabled");
-
-        return;
-      }
-
-      // Clear previous selection
-      cards.forEach(c => {
-        c.classList.remove("selected");
-        c.querySelector("input").checked = false;
-      });
-
-      // Select the new card
-      card.classList.add("selected");
-      card.querySelector("input").checked = true;
-
-      selectedType = card.dataset.type;
-      document.getElementById("importTypeInput").value = selectedType;
-
-      nextContainer.style.display = "flex";
-      nextBtn.classList.add("enabled");
+      updateSelection(newType);
+      saveWizardState();
     });
+
   });
 
-// Move from Step 1 to Step 2
-// Move from Step 1 to Step 2
-nextBtn.addEventListener("click", function () {
+  // Step 1 -> Step 2.
+  nextBtn.addEventListener("click", function () {
     if (!selectedType) return;
-
     window.mpImportNavigation.next();
-});
+  });
 
-// Return from Step 2 to Step 1
-const backToStep1Btn = document.getElementById("backToStep1Btn");
+  // Step 2 -> Step 1.
+  if (backToStep1Btn) {
+    backToStep1Btn.addEventListener("click", function () {
+      window.mpImportNavigation.back();
+    });
+  }
 
-backToStep1Btn.addEventListener("click", function () {
-    window.mpImportNavigation.back();
-});
+  // Clear wizard state when the import form is submitted.
+  if (importForm) {
+    importForm.addEventListener("change", saveWizardState);
+    importForm.addEventListener("submit", function () {
+      clearSavedState();
+    });
+  }
 
-{% if uploaded_file %}
-    window.mpImportNavigation.next();
+  // Restore after refresh.
+  const saved = readStorage(STORAGE_KEY);
 
-    document.getElementById("uploadedFilePreview").style.display = "block";
-    document.getElementById("fileNameDisplay").innerText = "{{ uploaded_file }}";
-{% endif %}
+  if (saved && saved.open && saved.step) {
 
-});
+    const validSteps = ["step1", "step2", "mapping"];
+
+    const restoredStep = validSteps.includes(saved.step)
+      ? saved.step
+      : "step1";
+
+    const validType = cards.length
+      ? Array.from(cards).some(
+          card => card.dataset.type === saved.selectedType
+        )
+      : false;
+
+    updateSelection(validType ? saved.selectedType : null);
+        // Restore saved form selections, including the selected subscriber list.
+    if (saved.formValues && importForm) {
+      Object.entries(saved.formValues).forEach(([name, value]) => {
+        const fields = Array.from(importForm.elements)
+          .filter(el => el.name === name);
+
+        fields.forEach(field => {
+          if (field.type === "checkbox") {
+            field.checked = Array.isArray(value) &&
+              value.includes(field.value);
+          } else if (field.type === "radio") {
+            field.checked = field.value === value;
+          } else {
+            field.value = value;
+          }
+        });
+      });
+    }
+
+    if (restoredStep !== "step1" && !selectedType) {
+      clearSavedState();
+      renderImportStep(null);
+    } else {
+
+      const savedMapping = readStorage(MAPPING_KEY);
+
+      if (savedMapping) {
+        window.mpMappingModal?.restoreState(savedMapping);
+      }
+
+      wizardToken = saved.token || null;
+
+      const currentHistoryState = history.state;
+
+      const historyMatches =
+        wizardToken &&
+        currentHistoryState &&
+        currentHistoryState.mpImportWizard &&
+        currentHistoryState.mpImportToken === wizardToken &&
+        currentHistoryState.mpImportStep === restoredStep;
+
+      if (historyMatches) {
+        wizardHistoryDepth = STEP_DEPTH[restoredStep];
+      } else {
+        // Rebuild wizard history if this page was restored
+        // without its matching browser history entries.
+        startWizardHistory(restoredStep);
+      }
+
+      renderImportStep(restoredStep);
+
+      // Restore the previously selected CSV file after refresh.
+      restoreSavedCsv().then(function(fileRestored) {
+        if (!fileRestored && restoredStep === "mapping") {
+          window.mpMappingModal?.showRefreshNotice();
+        }
+      });
+    }
+
+  } else {
+    renderImportStep(null);
+  }
+
+  // Preserve the existing server-provided upload preview.
+  {% if uploaded_file %}
+    if (!saved || !saved.open) {
+      document.getElementById("uploadedFilePreview").style.display = "block";
+      document.getElementById("fileNameDisplay").innerText = "{{ uploaded_file }}";
+    }
+  {% endif %}
+
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeImportWizard, { once: true });
+} else {
+  initializeImportWizard();
+}
+
 
 
 
@@ -1032,7 +1521,21 @@ setTimeout(() => {
 
   let headers  = [];
   let preview  = {};
-  let mappings = {}; // { colName: mpFieldValue }
+  let mappings = {};
+
+  const MAPPING_STORAGE_KEY = "mailerpro_import_mapping_v1";
+
+  function saveMappingState() {
+    try {
+      sessionStorage.setItem(MAPPING_STORAGE_KEY, JSON.stringify({
+        headers: headers,
+        preview: preview,
+        mappings: mappings
+      }));
+    } catch (error) {
+      console.warn("Could not save CSV mapping state.", error);
+    }
+  }
 
   /* ── BUILD SELECT HTML ── */
   function buildSelect(colName, autoVal){
@@ -1099,7 +1602,7 @@ setTimeout(() => {
         <label class="mpmap-skip-label">
           <input type="checkbox" class="mpmap-skip-chk"
                  data-col="${escHtml(col)}"
-                 ${!savedVal ? 'checked' : ''}
+                 ${!savedVal ? 'checked' : ''}>
           Skip
         </label>
       </div>
@@ -1216,6 +1719,7 @@ function buildGrid(cols, prev){
       bannerTxt.textContent =
         mapped + ' columns mapped — looking great! Click Confirm & Import when ready.';
     }
+    saveMappingState();
   }
 
   /* ── OPEN ── */
@@ -1233,41 +1737,129 @@ function buildGrid(cols, prev){
     document.body.style.overflow = '';
   }
 
+
   // Allow the main import navigation controller to show/hide Mapping.
-  window.mpMappingModal = {
-    show: showModal,
-    hide: closeModal
-  };
 
-  /* ── OPEN ── */
-  function openModal(cols, prev){
-    buildGrid(
-      cols && cols.length ? cols : getDemoCols(),
-      prev || getDemoPreview()
-    );
+window.mpMappingModal = {
 
-    if (window.mpImportNavigation) {
-      window.mpImportNavigation.openMapping();
-    } else {
-      showModal();
+  show: showModal,
+  hide: closeModal,
+
+  restoreState(state) {
+    if (!state || !Array.isArray(state.headers)) return;
+
+    headers = state.headers;
+    preview = state.preview || {};
+    mappings = state.mappings || {};
+
+    buildGrid(headers, preview);
+  },
+
+  showRefreshNotice() {
+    banner.className = 'mpmap-banner warn';
+    bannerTxt.textContent =
+      'Your previous CSV file is no longer attached after refreshing. Please select the same CSV file again. Your saved field mappings will be preserved.';
+  },
+
+  reset() {
+    headers = [];
+    preview = {};
+    mappings = {};
+
+    try {
+      sessionStorage.removeItem(MAPPING_STORAGE_KEY);
+    } catch (error) {
+      console.warn("Could not clear CSV mapping state.", error);
     }
+
+    grid.innerHTML = '';
+    progressBar.style.width = '0%';
+
+    sumMapped.textContent = '0';
+    sumSkipped.textContent = '0';
+    sumTotal.textContent = '0';
+    subtitle.textContent = '0 of 0 columns mapped';
+
+    sumReq.textContent = '1 missing';
+    sumReq.style.color = '#ef4444';
+
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirm & Import';
+
+    banner.className = 'mpmap-banner warn';
+    bannerTxt.textContent =
+      'You must map the Email column before you can import.';
+  }
+};
+
+
+function openModal(cols, prev) {
+  const csvFile = document.getElementById("csvFile")?.files?.[0];
+  const uploadError = document.getElementById("csvUploadError");
+  const listInput = document.getElementById("importSubscriberList");
+  const listError = document.getElementById("csvListError");
+
+  if (!csvFile) {
+    if (uploadError) {
+      uploadError.querySelector("span").textContent =
+        "Please upload a CSV file before opening column mapping.";
+      uploadError.style.display = "flex";
+    }
+    return;
   }
 
-  /* ── RESET ── */
+  if (!listInput || !listInput.value) {
+    if (listError) listError.style.display = "flex";
+    return;
+  }
+
+  if (!Array.isArray(cols) || !cols.length) {
+    if (uploadError) {
+      uploadError.querySelector("span").textContent =
+        "No CSV columns were found. Please select a valid CSV file.";
+      uploadError.style.display = "flex";
+    }
+    return;
+  }
+
+  if (uploadError) uploadError.style.display = "none";
+  if (listError) listError.style.display = "none";
+
+  buildGrid(cols, prev || {});
+
+  if (window.mpImportNavigation) {
+    window.mpImportNavigation.openMapping();
+  } else {
+    showModal();
+  }
+}
+
+  /* ── RESET ALL TO AUTOMATIC MAPPINGS ── */
   resetBtn.addEventListener('click', function(){
-      mappings = {};
-      buildGrid(headers, preview);
+    mappings = {};
+    buildGrid(headers, preview);
+    updateState();
   });
 
-  /* ── SKIP ALL UNMAPPED ── */
+  /* ── SKIP ALL UNMAPPED COLUMNS ── */
   skipAllBtn.addEventListener('click', function(){
     grid.querySelectorAll('.mpmap-col-card').forEach(function(card){
       const col = card.dataset.col;
-      if(!mappings[col]){
+
+      // Leave existing mapped fields untouched.
+      if (!mappings[col]) {
+        mappings[col] = '';
+
+        const select = card.querySelector('.mpmap-field-select');
+        const checkbox = card.querySelector('.mpmap-skip-chk');
+
+        if (select) select.value = '';
+        if (checkbox) checkbox.checked = true;
+
         card.className = 'mpmap-col-card is-skipped';
-        card.querySelector('.mpmap-skip-chk').checked = true;
       }
     });
+
     updateState();
   });
 
@@ -1275,6 +1867,13 @@ function buildGrid(cols, prev){
   confirmBtn.addEventListener('click', function(){
     const form = document.getElementById('importForm');
     if(!form) return;
+
+        if (!csvInput || !csvInput.files || !csvInput.files.length) {
+      banner.className = 'mpmap-banner warn';
+      bannerTxt.textContent =
+        'Please select your CSV file again before importing. Your saved mappings are still available.';
+      return;
+    }
 
     // Remove old mapping inputs
     form.querySelectorAll('[name^="map_"]').forEach(function(el){ el.remove(); });
@@ -1297,30 +1896,28 @@ function buildGrid(cols, prev){
     bannerTxt.textContent = '✅ Submitting your import...';
 
     setTimeout(function(){
-      closeModal();
+      window.mpImportNavigation?.complete();
       form.submit();
     }, 700);
   });
 
-  /* ── CLOSE TRIGGERS ── */
 
-  function returnToImportStep(){
-    if (window.mpImportNavigation && modal.classList.contains('open')) {
-      window.mpImportNavigation.back();
-    } else {
-      closeModal();
-    }
-  }
 
-  closeBtn.addEventListener('click', returnToImportStep);
-  backBtn.addEventListener('click', returnToImportStep);
-  overlay.addEventListener('click', returnToImportStep);
 
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && modal.classList.contains('open')) {
-      returnToImportStep();
-    }
-  });
+/* ── CLOSE TRIGGERS ── */
+
+// Mapping Back returns to Step 2.
+backBtn.addEventListener('click', function () {
+  window.mpImportNavigation?.back();
+});
+
+// Mapping X exits the entire import wizard.
+closeBtn.addEventListener('click', function () {
+  window.mpImportNavigation?.close();
+});
+
+// Deliberately no overlay-click or Escape-key close handlers.
+
 
   /* ── WIRE MAPPING LINK ── */
   document.addEventListener('click', function(e){
@@ -1331,35 +1928,182 @@ function buildGrid(cols, prev){
   });
 
   /* ── READ CSV ON FILE SELECT ── */
-  const csvInput = document.getElementById('csvFile');
-  if(csvInput){
-    csvInput.addEventListener('change', function(){
-      const file = this.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev){
-        const lines = ev.target.result.split('\n').filter(Boolean);
-        if(!lines.length) return;
-        const cols  = parseCSV(lines[0]);
-        const prev  = {};
-        cols.forEach(function(c){ prev[c] = []; });
-        for(let i = 1; i < Math.min(4, lines.length); i++){
-          parseCSV(lines[i]).forEach(function(val, idx){
-            if(cols[idx] && val.trim()) prev[cols[idx]].push(val.trim());
-          });
-        }
-        window.mpCsvHeaders = cols;
-        window.mpCsvPreview = prev;
+  const listInput = document.getElementById("importSubscriberList");
 
-        // Update file display
-        const nd = document.getElementById('fileNameDisplay');
-        const fp = document.getElementById('uploadedFilePreview');
-        if(nd) nd.textContent = file.name + ' · ' + cols.length + ' columns · ' + (lines.length-1) + ' rows';
-        if(fp) fp.style.display = 'block';
-      };
-      reader.readAsText(file);
+  if (listInput) {
+    listInput.addEventListener("change", function () {
+      const listError = document.getElementById("csvListError");
+
+      if (this.value && listError) {
+        listError.style.display = "none";
+      }
     });
   }
+
+const csvFileInputHandler = document.getElementById("csvFile");
+
+if (csvFileInputHandler) {
+  csvFileInputHandler.addEventListener('change', function () {
+    const file = csvFileInputHandler.files && csvFileInputHandler.files[0];
+
+    if (!file) return;
+
+    const uploadError = document.getElementById("csvUploadError");
+    const preview = document.getElementById("uploadedFilePreview");
+    const nameDisplay = document.getElementById("fileNameDisplay");
+    const uploadSurface = csvFileInputHandler.closest(".upload-surface");
+
+    if (uploadError) uploadError.style.display = "none";
+
+    // Show the selected file immediately.
+    if (nameDisplay) nameDisplay.textContent = file.name;
+    if (preview) preview.style.display = "block";
+    if (uploadSurface) uploadSurface.classList.add("has-file");
+
+    // Preserve the file for refresh recovery.
+    if (window.mpImportFileStore) {
+      window.mpImportFileStore.save(file).catch(error => {
+        console.warn("CSV recovery save failed:", error);
+      });
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      const lines = event.target.result
+        .split(/\r\n|\n|\r/)
+        .filter(line => line.trim() !== "");
+
+      if (!lines.length) {
+        if (uploadError) {
+          uploadError.textContent = "The selected CSV file is empty.";
+          uploadError.style.display = "flex";
+        }
+        return;
+      }
+
+      const cols = parseCSV(lines[0].replace(/^\uFEFF/, ""));
+      const prev = {};
+
+      cols.forEach(col => {
+        prev[col] = [];
+      });
+
+      for (let i = 1; i < Math.min(4, lines.length); i++) {
+        parseCSV(lines[i]).forEach((value, index) => {
+          if (cols[index] && value.trim()) {
+            prev[cols[index]].push(value.trim());
+          }
+        });
+      }
+
+      window.mpCsvHeaders = cols;
+      window.mpCsvPreview = prev;
+
+      if (nameDisplay) {
+        nameDisplay.textContent =
+          file.name + " · " + cols.length +
+          " columns · " + (lines.length - 1) + " rows";
+      }
+
+      if (window.mpImportNavigation?.getStep() === "mapping") {
+        openModal(cols, prev);
+      }
+    };
+
+    reader.onerror = function () {
+      console.error("Could not read selected CSV file.");
+
+      if (uploadError) {
+        uploadError.textContent = "Could not read this CSV file. Please try again.";
+        uploadError.style.display = "flex";
+      }
+    };
+
+    reader.readAsText(file);
+  });
+}
+
+
+
+
+
+  /* CSV DOWNLOAD: example before upload, selected file after upload */
+  (function () {
+    const link = document.getElementById("csvDownloadLink");
+    const fileInput = document.getElementById("csvFile");
+
+    if (!link || !fileInput) return;
+
+    let selectedCsvFile = null;
+
+    function downloadFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const tempLink = document.createElement("a");
+
+      tempLink.href = url;
+      tempLink.download = filename;
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      tempLink.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function updateDownloadLink(file) {
+      selectedCsvFile = file || null;
+
+      const label = link.querySelector("span");
+
+      if (selectedCsvFile) {
+        if (label) label.textContent = "Download uploaded file (.csv)";
+        link.setAttribute("aria-label", "Download uploaded CSV file");
+      } else {
+        if (label) label.textContent = "Download example file (.csv)";
+        link.setAttribute("aria-label", "Download example CSV file");
+      }
+    }
+
+    fileInput.addEventListener("change", function () {
+      updateDownloadLink(this.files[0] || null);
+    });
+
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (selectedCsvFile) {
+        downloadFile(selectedCsvFile, selectedCsvFile.name);
+        return;
+      }
+
+      const columns = getDemoCols();
+      const preview = getDemoPreview();
+      const rows = [columns];
+
+      for (let i = 0; i < 3; i++) {
+        rows.push(columns.map(column => preview[column]?.[i] ?? ""));
+      }
+
+      const csv = rows.map(row =>
+        row.map(value =>
+          `"${String(value).replace(/"/g, '""')}"`
+        ).join(",")
+      ).join("\r\n");
+
+      downloadFile(
+        new Blob(["\uFEFF" + csv], {
+          type: "text/csv;charset=utf-8;"
+        }),
+        "mailerpro_example_contacts.csv"
+      );
+    });
+
+    window.mpResetCsvDownload = function () {
+      updateDownloadLink(null);
+    };
+  })();
+
 
   /* ── HELPERS ── */
   function parseCSV(row){

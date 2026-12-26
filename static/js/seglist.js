@@ -17,18 +17,17 @@ function closeAllModals() {
 document.addEventListener('DOMContentLoaded', function () {
 
   // Force close everything on load
-  closeAllModals();
+  /* closeAllModals(); */
 
-  // Also close drawer and import overlay
+  // Close the subscriber drawer on page load.
+  // Do not reset the import modal here because its state
+  // is restored by the import wizard controller.
+
   const drawerOverlay = document.getElementById('drawerOverlay');
-  const importOverlay = document.getElementById('importOverlay');
-  const importModal   = document.getElementById('importModal');
-  const drawer        = document.getElementById('createSubscriberDrawer');
+  const drawer = document.getElementById('createSubscriberDrawer');
 
   if (drawerOverlay) drawerOverlay.style.display = 'none';
-  if (importOverlay) importOverlay.style.display = 'none';
-  if (importModal)   importModal.classList.remove('show');
-  if (drawer)        drawer.classList.remove('open');
+  if (drawer) drawer.classList.remove('open');
 
   // ─── SEGMENT MODAL ───
   const spOpenSegment    = document.getElementById('spOpenSegment');

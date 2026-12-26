@@ -38,3 +38,9 @@ tzdata==2025.2
 urllib3==2.7.0
 whitenoise==6.12.0
 python-dotenv==1.2.4
+
+# Background CSV imports and Cloudflare R2 storage
+celery==5.7.0
+redis==8.2.1
+django-storages==1.14.6
+boto3==1.45.6

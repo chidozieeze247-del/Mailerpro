@@ -138,30 +138,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-/* The Import Modal */
 
+/* The Import Modal */
 document.addEventListener('DOMContentLoaded', () => {
+
   const openImportBtn = document.getElementById('openImportSubscribers');
   const modal = document.getElementById('importModal');
-  const overlay = document.getElementById('importOverlay');
   const closeBtn = document.getElementById('closeImportModal');
 
-  if (!openImportBtn || !modal || !overlay || !closeBtn) {
+  if (!openImportBtn || !modal || !closeBtn) {
     console.error('Import modal elements missing');
     return;
   }
 
+  // Open a fresh import session.
   openImportBtn.addEventListener('click', () => {
-    window.mpImportNavigation.open();
+    window.mpImportNavigation?.open();
   });
 
-  function closeModal() {
-    window.mpImportNavigation.close();
-  }
+  // Only the X button closes the entire import wizard.
+  closeBtn.addEventListener('click', () => {
+    window.mpImportNavigation?.close();
+  });
 
-  closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', closeModal);
 });
+
 
 
 

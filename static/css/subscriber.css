@@ -740,14 +740,16 @@
 }
 
 /* Modal */
+/* IMPORT MODAL */
 .import-modal {
     position: fixed;
     inset: 50% auto auto 50%;
     top: calc(75px + (100dvh - 75px) / 2);
     left: 50%;
     transform: translate(-50%, -50%) scale(.98);
+
+    width: min(720px, calc(100vw - 32px));
     max-height: calc(100dvh - 100px);
-    min-height: 0;
 
     display: flex;
     flex-direction: column;
@@ -755,7 +757,6 @@
     background: #fff;
     border: 1px solid #e8edf4;
     border-radius: 16px;
-
     box-shadow: 0 18px 50px rgba(15, 23, 42, .14);
 
     overflow: hidden;
@@ -764,22 +765,39 @@
     visibility: hidden;
     pointer-events: none;
 
-    transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+    transition: opacity .22s ease, transform .22s ease,
+                visibility .22s ease;
 
-    z-index: 199;
+    z-index: 10001;
     box-sizing: border-box;
 }
 
-/* Show state */
 .import-modal.show {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1);
 }
+
+/* IMPORT OVERLAY */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .45);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity .22s ease, visibility .22s ease;
+
+    z-index: 10000;
+}
+
 .modal-overlay.show {
-  opacity: 1;
-  pointer-events: auto;
+    opacity: 0.7;
+    visibility: visible;
+    pointer-events: auto;
 }
 .modal.show {
   opacity: 1;
@@ -938,7 +956,7 @@
         width: calc(100vw - 28px);
         max-height: calc(100dvh - 90px);
         border-radius: 14px;
-        top: calc(95px + (100dvh - 95px) / 2);
+        top: calc(80px + (100dvh - 80px) / 2);
     }
 
     .import-header {
@@ -1511,7 +1529,7 @@ cursor:pointer;
 }
 .ups-file {
     display: flex;
-    flex: row;
+    flex-direction: row;
     justify-content: space-between;
     gap: 30px;
     margin-top: 10px;
@@ -1563,6 +1581,24 @@ cursor:pointer;
 .upload-surface:hover {
   border-color: var(--primary);
   background: #f3f7ff;
+}
+.csv-upload-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.csv-upload-error i {
+    font-size: 15px;
+    flex-shrink: 0;
 }
 
 /* Privacy line */
@@ -1739,6 +1775,8 @@ cursor:pointer;
 }
 
 .import-list-label{
+    display: flex;
+    text-align: center;
     font-size:.95rem;
     font-weight:600;
     color:var(--text);
@@ -1778,7 +1816,7 @@ cursor:pointer;
 /* Mapping Style CSS */
 
 /* ── OVERLAY ── */
-.mpmap-overlay {
+/* .mpmap-overlay {
   position: fixed;
   inset: 0;
   background: rgba(2,6,23,0.65);
@@ -1788,16 +1826,17 @@ cursor:pointer;
   transition: opacity .25s, visibility .25s;
   z-index: 10000;
 }
-.mpmap-overlay.open { opacity:1; visibility:visible; }
+.mpmap-overlay.open { opacity:1; visibility:visible; } */
 
 .mpmap-modal {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%,-50%) scale(0.95);
-  width: 100%;
-  max-width: 96vw;
+  width: calc(100% - 40px);
+  max-width: 1080px;
   max-height: 90vh;
+  max-height: 90dvh;
   background: #fff;
   border-radius: 20px;
   box-shadow: 0 32px 80px rgba(0,0,0,.22);
@@ -1805,6 +1844,7 @@ cursor:pointer;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  box-sizing: border-box;
   opacity: 0;
   visibility: hidden;
   transition: opacity .25s, transform .25s, visibility .25s;
@@ -1882,13 +1922,16 @@ cursor:pointer;
 
 /* ── BODY ── */
 .mpmap-body {
-  flex: 1;
+  flex: 1 1 auto;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 20px 24px;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 /* ── BANNER ── */
@@ -1911,8 +1954,9 @@ cursor:pointer;
 /* ── COLUMN CARDS GRID ── */
 .mpmap-columns-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  width: 100%;
 }
 
 /* ── SINGLE COLUMN CARD ── */
@@ -1924,6 +1968,8 @@ cursor:pointer;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  box-sizing: border-box;
   transition: border-color .2s, box-shadow .2s;
 }
 .mpmap-col-card.is-mapped {
@@ -2040,6 +2086,9 @@ cursor:pointer;
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 30px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .mpmap-field-select:focus {
   border-color: #005bff;
@@ -2061,45 +2110,57 @@ cursor:pointer;
 
 /* ── SUMMARY STRIP ── */
 .mpmap-summary-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 14px 20px;
-  gap: 0;
-  flex-wrap: wrap;
+  padding: 14px 12px;
   margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
+
 .mpmap-sum-item {
-  flex: 1;
+  min-width: 0;
   text-align: center;
-  min-width: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
+
+.mpmap-sum-divider {
+  display: none;
+}
+
 .mpmap-sum-num {
   display: block;
   font-size: 1.5rem;
   font-weight: 800;
   color: #10b981;
-  line-height: 1;
-  margin-bottom: 3px;
-}
-.mpmap-sum-num--muted { color:#94a3b8; }
-.mpmap-sum-num--total { color:#005bff; }
-.mpmap-sum-lbl {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-}
-.mpmap-sum-divider {
-  width: 1px;
-  height: 32px;
-  background: #e2e8f0;
+  line-height: 1.1;
+  margin-bottom: 0;
+  white-space: nowrap;
 }
 
-/* ── FOOTER ── */
+.mpmap-sum-num--muted { color:#94a3b8; }
+.mpmap-sum-num--total { color:#005bff; }
+
+.mpmap-sum-lbl {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: .035em;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .mpmap-footer {
   display: flex;
   justify-content: space-between;
@@ -2264,17 +2325,40 @@ cursor:pointer;
 /* ── RESPONSIVE ── */
 @media(max-width:640px){
   .mpmap-modal {
-    width:100%; max-width:100%;
-    top:auto; bottom:0; left:0;
+    width:calc(100% - 16px);
+    max-width:none;
+    top:max(8px, env(safe-area-inset-top));
+    bottom:max(8px, env(safe-area-inset-bottom));
+    left:8px;
     transform:translateY(100%);
-    border-radius:20px 20px 0 0;
-    max-height:92vh;
+    border-radius:20px;
+    max-height:none;
   }
   .mpmap-modal.open { transform:translateY(0); }
   .mpmap-columns-grid { grid-template-columns:1fr; }
   .mpmap-header { padding:14px 16px; }
   .mpmap-body   { padding:14px 16px; }
   .mpmap-footer { padding:12px 16px; }
+
+  .mpmap-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+    padding: 16px 10px;
+  }
+
+  .mpmap-sum-item {
+    min-height: 54px;
+    gap: 6px;
+  }
+
+  .mpmap-sum-num {
+    font-size: 1.35rem;
+  }
+
+  .mpmap-sum-lbl {
+    font-size: 0.65rem;
+    letter-spacing: .025em;
+  }
 }
 
 
@@ -2627,3 +2711,494 @@ html{
     border-color:#2563eb;
     box-shadow:0 0 0 4px rgba(37,99,235,.15);
 }
+
+
+
+
+
+
+
+
+/* =========================================
+   MAILERPRO IMPORT STEP 2 — RESPONSIVE
+========================================= */
+
+
+/* =========================================
+   CSV IMPORT — STEP 2
+========================================= */
+
+#importForm,
+#importStep2 {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+#importStep2 {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Heading */
+#importStep2 .import-step-header {
+    width: 100%;
+    min-width: 0;
+}
+
+#importStep2 .import-step-header h2 {
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    line-height: 1.35;
+}
+
+#importStep2 .import-step-header p {
+    font-size: .88rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* Upload instructions */
+#importStep2 .step-box-2 {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    box-sizing: border-box;
+    border-radius: 12px;
+}
+
+#importStep2 .step-box-2 > div {
+    flex: 1;
+    min-width: 0;
+}
+
+#importStep2 .step-box-2 h3 {
+    font-size: .95rem;
+    line-height: 1.4;
+}
+
+/* Example CSV download — separate and clear */
+#importStep2 .ups-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    margin-top: 8px;
+}
+
+#importStep2 .ups-file p {
+    flex: 1 1 180px;
+    min-width: 0;
+    margin: 0;
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+#importStep2 .ups-file a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    border: 1px solid #dbe5f3;
+    border-radius: 8px;
+    background: #f7faff;
+    color: var(--primary);
+    font-size: .8rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background .2s, border-color .2s;
+}
+
+#importStep2 .ups-file a:hover {
+    background: #edf4ff;
+    border-color: var(--primary);
+}
+
+/* Upload area */
+#importStep2 .upload-surface {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 145px;
+    padding: 24px 18px;
+    box-sizing: border-box;
+    border: 2px dashed #b8c9e3;
+    border-radius: 14px;
+    background: #fafcff;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, box-shadow .2s;
+}
+
+#importStep2 .upload-surface:hover {
+    border-color: var(--primary);
+    background: #f1f6ff;
+}
+
+#importStep2 .upload-surface:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .2);
+    outline-offset: 3px;
+}
+
+#importStep2 .upload-surface i {
+    margin-bottom: 8px;
+    font-size: 2.2rem;
+    color: var(--primary);
+}
+
+#importStep2 .upload-surface h4 {
+    max-width: 100%;
+    margin: 0 0 5px;
+    font-size: .95rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#importStep2 .upload-surface span {
+    font-size: .82rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* Selected file state — works when class is applied */
+#importStep2 .upload-surface.has-file {
+    border-color: #16a36a;
+    background: #f1fbf6;
+}
+
+#importStep2 .upload-surface.has-file i {
+    color: #16a36a;
+}
+
+#importStep2 .upload-surface.is-dragover {
+    border-color: var(--primary);
+    background: #edf4ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+/* Selected file preview */
+#importStep2 #uploadedFilePreview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 9px !important;
+    padding: 9px 12px;
+    border: 1px solid #dcefe5;
+    border-radius: 9px;
+    background: #f5fbf7;
+    box-sizing: border-box;
+    font-size: .82rem;
+}
+
+#importStep2 #fileNameDisplay {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Privacy note */
+#importStep2 .privacy-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+#importStep2 .privacy-line i {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+#importStep2 .privacy-line p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Mapping and list selection */
+#importStep2 .next-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+#importStep2 .mapping-step {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0 0 20px;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+#importStep2 .map-head {
+    min-width: 0;
+    gap: 8px;
+}
+
+#importStep2 .map-head strong {
+    font-size: .88rem;
+}
+
+#importStep2 .step-2 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 85px;
+    min-height: 34px;
+    padding: 6px 13px;
+    margin: 0;
+    box-sizing: border-box;
+    border-radius: 9px;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+#importStep2 .step-divider {
+    flex: 1;
+    min-width: 12px;
+}
+
+/* Add to List */
+/* Add to List */
+#importStep2 .import-list-section {
+    flex: 1;
+    width: 280px;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 0;
+    margin-bottom: 20px;
+    gap: 6px;
+    box-sizing: border-box;
+}
+
+#importStep2 .import-list-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .85rem;
+    line-height: 1.4;
+    font-weight: 600;
+    margin: 0;
+}
+
+#importStep2 .import-list-select {
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+}
+
+
+/* Back navigation */
+#importStep2 .import-step-navigation {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: -10px;
+    padding: 8px 0 6px;
+    background: #fff;
+    border-top: 1px solid #e8edf4;
+}
+
+#importStep2 #backToStep1Btn {
+    min-width: 100px;
+    min-height: 40px;
+    padding: 8px 16px;
+}
+
+
+
+/* Mobile */
+@media (max-width: 600px) {
+
+    #importStep2 {
+        gap: 14px;
+    }
+
+    #importStep2 .import-step-header h2 {
+        font-size: 1.08rem;
+    }
+
+    #importStep2 .import-step-header p {
+        font-size: .82rem;
+    }
+
+    #importStep2 .step-box-2 {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    #importStep2 .step-number {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        font-size: .85rem;
+    }
+
+    #importStep2 .ups-file {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    #importStep2 .ups-file p {
+        flex: none;
+        width: 100%;
+    }
+
+    #importStep2 .ups-file a {
+        text-align: left;
+        font-size: .8rem;
+    }
+
+    #importStep2 .upload-surface {
+        min-height: 125px;
+        padding: 20px 12px;
+        border-radius: 12px;
+    }
+
+    #importStep2 .upload-surface i {
+        font-size: 2rem;
+    }
+
+    #importStep2 .upload-surface h4 {
+        font-size: .88rem;
+    }
+
+    #importStep2 .privacy-line {
+        gap: 9px;
+        font-size: .77rem;
+    }
+
+    #importStep2 .next-steps {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-top: 2px;
+    }
+
+    #importStep2 .mapping-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        gap: 10px;
+    }
+
+    #importStep2 .mapping-step .map-head {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+    }
+
+    #importStep2 .mapping-step .map-head strong {
+        font-size: .88rem;
+        white-space: nowrap;
+    }
+
+    #importStep2 .mapping-step .step-2 {
+        flex-shrink: 0;
+    }
+    #importStep2 .step-2 {
+        width: auto;
+        min-width: 78px;
+        min-height: 32px;
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    #importStep2 .step-divider {
+        width: 35px;
+        height: 1px;
+        min-width: 0;
+        flex: none;
+        background: var(--border);
+    }
+
+    #importStep2 .import-list-section {
+        width: 100%;
+        max-width: none;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    #importStep2 .import-list-select {
+        height: 44px;
+        min-height: 44px;
+    }
+
+    #importStep2 .import-step-navigation {
+        position: sticky;
+        bottom: 0;
+        margin-top: 0;
+        padding: 9px 0 5px;
+        background: #fff;
+        border-top: 1px solid #e8edf4;
+    }
+
+    #importStep2 #backToStep1Btn {
+        min-width: 100px;
+        min-height: 36px;
+        padding: 6px 16px;
+        margin-bottom: 5px;
+    }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+
+    #importStep2 {
+        gap: 11px;
+    }
+
+    #importStep2 .step-box-2 {
+        padding: 10px;
+    }
+
+    #importStep2 .upload-surface {
+        min-height: 115px;
+        padding: 17px 10px;
+    }
+
+    #importStep2 .privacy-line {
+        font-size: .74rem;
+    }
+
+    #importStep2 .ups-file a {
+        font-size: .77rem;
+    }
+}
+

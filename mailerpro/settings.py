@@ -12,6 +12,7 @@ from pathlib import Path
 import os
 import dj_database_url
 from dotenv import load_dotenv
+import ssl
 
 # Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -51,6 +52,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'storages',
     'accounts',
     'core',
     'dashboard',
@@ -248,6 +250,65 @@ LOGGING = {
         "django": {
             "handlers": ["console"],
             "level": "INFO",
+        },
+    },
+}
+
+
+
+
+
+# Celery background task configuration
+CELERY_BROKER_URL = os.environ.get("REDIS_URL")
+
+# Do not store task results in Redis
+CELERY_TASK_IGNORE_RESULT = True
+
+# Retry broker connection when Celery starts
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# Require valid TLS certificates for Redis connections
+CELERY_BROKER_USE_SSL = {
+    "ssl_cert_reqs": ssl.CERT_REQUIRED,
+}
+
+# Allow long-running tasks to be recovered if a worker disappears
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "visibility_timeout": 3600,
+}
+
+
+
+
+# Cloudflare R2 storage for private CSV imports
+
+R2_ACCESS_KEY_ID = os.environ.get("CLOUDFLARE_R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = os.environ.get("CLOUDFLARE_R2_SECRET_ACCESS_KEY")
+R2_BUCKET_NAME = os.environ.get("CLOUDFLARE_R2_BUCKET_NAME")
+R2_ENDPOINT_URL = os.environ.get("CLOUDFLARE_R2_ENDPOINT_URL")
+R2_REGION = os.environ.get("CLOUDFLARE_R2_REGION", "auto")
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+    "imports": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": R2_ACCESS_KEY_ID,
+            "secret_key": R2_SECRET_ACCESS_KEY,
+            "bucket_name": R2_BUCKET_NAME,
+            "endpoint_url": R2_ENDPOINT_URL,
+            "region_name": R2_REGION,
+            "addressing_style": "path",
+            "signature_version": "s3v4",
+            "default_acl": None,
+            "querystring_auth": True,
+            "file_overwrite": False,
+            "location": "imports",
         },
     },
 }

@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 from django.conf import settings
 
@@ -81,6 +83,120 @@ class Subscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+
+
+
+class ImportJob(models.Model):
+
+    STATUS_CHOICES = [
+        ("queued", "Queued"),
+        ("processing", "Processing"),
+        ("completed", "Completed"),
+        ("failed", "Failed"),
+    ]
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="subscriber_import_jobs"
+    )
+
+    subscriber_list = models.ForeignKey(
+        SubscriberList,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="import_jobs"
+    )
+
+    # Original CSV information
+    original_filename = models.CharField(max_length=255)
+    file_key = models.CharField(max_length=500)
+    file_size = models.PositiveBigIntegerField(default=0)
+
+    # Import configuration
+    subscriber_type = models.CharField(
+        max_length=20,
+        choices=TYPE_CHOICES
+    )
+
+    column_mapping = models.JSONField(default=dict)
+
+    # Job status and progress
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="queued",
+        db_index=True
+    )
+
+    total_rows = models.PositiveBigIntegerField(default=0)
+    processed_rows = models.PositiveBigIntegerField(default=0)
+
+    # Import results
+    created_count = models.PositiveBigIntegerField(default=0)
+    updated_count = models.PositiveBigIntegerField(default=0)
+    skipped_count = models.PositiveBigIntegerField(default=0)
+
+    # Resume position: last successfully committed CSV row
+    last_processed_row = models.PositiveBigIntegerField(default=0)
+
+    error_message = models.TextField(blank=True)
+
+    # Timestamps
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["user", "-created_at"],
+                name="importjob_user_created_idx"
+            ),
+            models.Index(
+                fields=["status", "created_at"],
+                name="importjob_status_created_idx"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Import {self.id} - {self.status}"
+
+
+class ImportProcessedEmail(models.Model):
+
+    job = models.ForeignKey(
+        ImportJob,
+        on_delete=models.CASCADE,
+        related_name="processed_emails"
+    )
+
+    email = models.EmailField(max_length=254)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job", "email"],
+                name="unique_email_per_import_job"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.email} - Import {self.job_id}"
+
 
 
 
