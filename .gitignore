@@ -19,7 +19,7 @@ resume_production_safe.py
 
 # Local backup files
 *.bak
-
+*.before-import-fix
 # Django collected static files
 /staticfiles/
 .vercel

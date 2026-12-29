@@ -1864,11 +1864,13 @@ function openModal(cols, prev) {
   });
 
   /* ── CONFIRM ── */
-  confirmBtn.addEventListener('click', function(){
+confirmBtn.addEventListener('click', function(){
     const form = document.getElementById('importForm');
     if(!form) return;
 
-        if (!csvInput || !csvInput.files || !csvInput.files.length) {
+    const csvInput = form.querySelector('#csvFile');
+
+    if (!csvInput || !csvInput.files || !csvInput.files.length) {
       banner.className = 'mpmap-banner warn';
       bannerTxt.textContent =
         'Please select your CSV file again before importing. Your saved mappings are still available.';
